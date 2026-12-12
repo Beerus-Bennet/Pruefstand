@@ -36,8 +36,8 @@ window.PRUEFSTAND_CONFIG = {
   // in der Admin-Ansicht (admin/). Einrichtung: siehe README.md und supabase/einrichtung.sql.
   // Beide Werte sind öffentlich (sie stehen ohnehin im Browser) – die Zugriffsregeln in der Datenbank schützen die Daten.
   speicher: {
-    supabaseUrl: '',     // z. B. 'https://abcdefghijklmnop.supabase.co'
-    supabaseKey: '',     // „Publishable key“ (sb_publishable_…) oder alter „anon“-Key – NIE den Secret-/service_role-Key!
+    supabaseUrl: 'https://caxmkabpirkgophpmopo.supabase.co',
+    supabaseKey: 'sb_publishable_D-TqIsl41TQez-G772yMXg__-RNiL8g',   // Publishable key – öffentlich, NIE den Secret-Key eintragen
     region: 'EU (Frankfurt am Main)',
     anbieter: 'Supabase Inc., 970 Toa Payoh North #07-04, Singapur 318992'
   },
