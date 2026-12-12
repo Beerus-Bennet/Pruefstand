@@ -134,3 +134,16 @@ html.intro-open .shell{visibility:hidden}
 }
 @media (max-height:620px) and (max-width:999px){.ik-desc{min-height:0;margin-bottom:8px}.ik-dots{display:none}}
 @media (prefers-reduced-motion:reduce){.ik-welcome span,.ik-logo,.ik-sub,.ik-hint-in,#ik-picker.ik-enter .ik-lift{animation:none;opacity:1;transform:none}.ik-trail,.ik-bob{animation:none}.ik-lift{opacity:1;transform:none}}
+/* Viele Tests auf niedrigen Bildschirmen: Liste enger setzen, damit „Öffnen“ sichtbar bleibt */
+@media (min-width:1000px) and (min-height:560px) and (max-height:940px){
+  .ik-modelist{gap:2px;margin-bottom:14px}
+  .ik-modelist button{padding:7px 14px;font-size:15.5px}
+  .ik-modelist svg{width:20px;height:20px}
+  .ik-caption{margin-top:16px}
+  .ik-ask h2{font-size:clamp(36px,3.4vw,60px)}
+  .ik-desc{margin-bottom:12px;font-size:15px}
+}
+@media (min-width:1000px) and (min-height:560px) and (max-height:720px){
+  .ik-ask p{display:none}
+  .ik-modelist button{padding:5px 12px;font-size:14.5px}
+}

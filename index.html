@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prüfstand – IQ-Test und Farbsehtest</title>
-<meta name="claude:search" content="Eine Website mit zwei Tests im Stil einer App: ein adaptiver IQ-Test mit 30 Aufgaben aus acht Denkbereichen und ein Farbsehtest mit Punkttafeln. Teilnehmer geben einen Namen an, machen die Tests und sehen ihre Auswertung; eine Übersicht listet Tests und Ergebnisse. Ruhiges Design mit dunkelblauer App-Leiste, hell und dunkel. Auch Testportal, Intelligenztest oder Quiz-App.">
-<meta name="description" content="Zwei Tests im Browser: der adaptive IQ-Test Kognia mit 30 Aufgaben in 8 Denkbereichen und ein Farbsehtest mit Punkttafeln. Ohne Konto, auch auf dem Handy.">
+<title>Prüfstand – IQ, Farbsehen, Reaktion, Gedächtnis, Hören und Wissen</title>
+<meta name="claude:search" content="Eine Website mit sieben Tests im Stil einer App: ein adaptiver IQ-Test mit 30 Aufgaben aus acht Denkbereichen, ein Farbsehtest mit Punkttafeln, Reaktions-, Gedächtnis- und Hörtest sowie Quizze zu Allgemeinwissen und Biologie. Teilnehmer geben einen Namen an, machen die Tests und sehen ihre Auswertung; eine Übersicht listet Tests und Ergebnisse. Ruhiges Design mit dunkelblauer App-Leiste, hell und dunkel. Auch Testportal, Intelligenztest oder Quiz-App.">
+<meta name="description" content="Sieben Tests im Browser: der adaptive IQ-Test Kognia, Farbsehtest, Reaktionstest, Gedächtnistest, Hörtest, Allgemeinwissen und Biologie. Ohne Konto, auch auf dem Handy.">
 <meta name="theme-color" content="#0F172A">
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
@@ -656,7 +656,7 @@ window.BEREICHE = [{
    APP-RAHMEN: Version, Einstellungen, Bereiche, Tests laden,
    Ergebnisse, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '1.1.1';           // gleicher Wert wie in sw.js
+const APP_VERSION = '1.2.0';           // gleicher Wert wie in sw.js
 const CONFIG = window.PRUEFSTAND_CONFIG || {};
 const SITE = Object.assign({ name: 'Prüfstand', tld: '' }, CONFIG.seite);
 const TESTS = window.TESTS || [];
@@ -864,14 +864,17 @@ const tabButtons = document.querySelectorAll('nav.tabbar button');
 /* ---------- Tests laden (erst beim ersten Öffnen) und einhängen ---------- */
 const defs = {}, mounted = {}, loading = {};
 window.TestHub = { define(id, impl){ defs[id] = impl; } };
+const fileLoads = {};   // gemeinsame Dateien (z. B. tests/gemeinsam/) nur einmal laden
 function loadFile(src){
-  return new Promise((res, rej) => {
+  if (fileLoads[src]) return fileLoads[src];
+  const p = fileLoads[src] = new Promise((res, rej) => {
     const css = /\.css$/.test(src);
     const el = document.createElement(css ? 'link' : 'script');
     if (css) { el.rel = 'stylesheet'; el.href = './' + src; } else { el.src = './' + src; }
-    el.onload = () => res(); el.onerror = () => rej(new Error('Datei fehlt: ' + src));
+    el.onload = () => res(); el.onerror = () => { delete fileLoads[src]; el.remove(); rej(new Error('Datei fehlt: ' + src)); };
     document.head.appendChild(el);
   });
+  return p;
 }
 function setRunning(on){ document.documentElement.classList.toggle('test-running', !!on); }
 function makeContext(meta, panel){
@@ -1257,7 +1260,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-info
     '<h3>1. Verantwortlicher</h3>' + who +
     '<h3>2. Welche Daten wir verarbeiten</h3><ul>' +
       '<li><b>Name:</b> der Name oder Spitzname, den du vor dem ersten Test angibst.</li>' +
-      '<li><b>Testdaten:</b> dein Ergebnis (z. B. geschätzter IQ, Bereichswerte, Farbsehen je Achse), deine Antworten je Aufgabe (richtig oder falsch, Bearbeitungszeit), Datum und Uhrzeit, Zahl der Durchgänge und ein eingelöster Code.</li>' +
+      '<li><b>Testdaten:</b> dein Ergebnis (z. B. geschätzter IQ, Bereichswerte, Farbsehen je Achse, Reaktionszeiten, Gedächtnisspannen, Hörschwellen je Ohr und Tonhöhe), deine Antworten je Aufgabe (richtig oder falsch, Bearbeitungszeit), Datum und Uhrzeit, Zahl der Durchgänge und ein eingelöster Code.</li>' +
       '<li><b>Kennung:</b> eine zufällige Teilnehmerkennung, die dein Browser erzeugt, damit mehrere Ergebnisse derselben Person zugeordnet werden können. Sie enthält keine Angaben über dich.</li>' +
       '<li><b>Bestätigungen:</b> wann du die Kenntnisnahme dieser Datenschutzerklärung und dein Mindestalter bestätigt hast (nur auf deinem Gerät).</li>' +
       '<li><b>Server-Logdaten</b> beim Aufruf der Website (siehe Abschnitt 5).</li></ul>' +

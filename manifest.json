@@ -1,7 +1,7 @@
 {
-  "name": "Prüfstand – IQ-Test und Farbsehtest",
+  "name": "Prüfstand – Tests im Browser",
   "short_name": "Prüfstand",
-  "description": "IQ-Test und Farbsehtest direkt im Browser. Kein Konto nötig.",
+  "description": "IQ-Test, Farbsehtest, Reaktion, Gedächtnis, Hören, Allgemeinwissen und Biologie direkt im Browser. Kein Konto nötig.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",

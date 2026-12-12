@@ -26,6 +26,7 @@
   .ad-tools{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
   .ad-tools input[type=search]{ flex:1; min-width:200px; height:42px; padding:0 13px; font-size:15px; color: var(--text); background: var(--surface); border:1px solid var(--border-strong); border-radius: var(--r); outline:none; }
   .ad-tools input[type=search]:focus{ border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
+  .ad-tools .seg-mini{ flex-wrap:wrap; max-width:100%; }
   .ad-tools .btn{ width:auto; margin:0; min-height:42px; padding:8px 14px; font-size:14px; }
   .ad-table-wrap{ background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow:auto; }
   table.ad{ width:100%; border-collapse:collapse; font-size:14px; }
@@ -39,6 +40,15 @@
   table.ad small{ display:block; color: var(--text-3); font-size:12.5px; margin-top:2px; }
   .ad-tag{ display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; background: var(--primary-50); color: var(--primary); white-space:nowrap; }
   .ad-tag.fs{ background: var(--success-50); color: var(--success-text); }
+  .ad-tag.reaktion{ background: var(--warning-50); color: var(--warning-text); }
+  .ad-tag.gedaechtnis{ background: rgba(139,92,246,.12); color:#6D28D9; }
+  .ad-tag.hoeren{ background: rgba(14,165,233,.12); color:#0369A1; }
+  .ad-tag.wissen, .ad-tag.biologie{ background: var(--danger-50); color: var(--danger-text); }
+  [data-theme="dark"] .ad-tag.gedaechtnis{ color:#C4B5FD; } [data-theme="dark"] .ad-tag.hoeren{ color:#7DD3FC; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .ad-tag.gedaechtnis{ color:#C4B5FD; } :root:not([data-theme="light"]) .ad-tag.hoeren{ color:#7DD3FC; } }
+  .ad-weitere{ display:flex; flex-wrap:wrap; gap:4px 6px; }
+  .ad-weitere span{ font-size:12.5px; white-space:nowrap; color: var(--text-2); }
+  .ad-weitere b{ color: var(--text); font-weight:600; }
   .ad-person-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; margin-bottom:14px; }
   .ad-person-head .section-title{ margin:0; }
   .ad-res{ background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); padding:16px; margin-bottom:12px; box-shadow: var(--shadow-sm); }
@@ -100,7 +110,9 @@ document.getElementById('site-name').textContent = ((CONFIG.seite || {}).name ||
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtDT = t => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const fmtD = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
-const TESTNAME = { iq: 'IQ-Test', farbsehen: 'Farbsehen' };
+const TESTNAME = { iq: 'IQ-Test', farbsehen: 'Farbsehen', reaktion: 'Reaktion', gedaechtnis: 'Gedächtnis', hoeren: 'Hören', wissen: 'Allgemeinwissen', biologie: 'Biologie' };
+// Kurzform des Werts in der Teilnehmerliste
+const kurz = r => r.wert == null ? '–' : r.einheit ? `${r.wert} ${r.einheit}` : `${r.wert}/100`;
 const CATS = { mem: 'Gedächtnis', spa: 'Räumliches Denken', log: 'Logisches Denken', num: 'Zahlenlogik', mat: 'Mustererkennung', ver: 'Sprachverständnis', mth: 'Mathematik', att: 'Konzentration' };
 const ACCESS = { free: 'Gratis', paid: 'Vollzugang', creator: 'Creatorcode', owner: 'Besitzer' };
 
@@ -158,8 +170,8 @@ function people(){
     p.iqRuns = iq.length;
     p.iqDur = iq.length && iq[0].details ? iq[0].details.totalSec : null;
     p.iqTyp = iq.length && iq[0].details ? iq[0].details.denktyp : null;
-    const fs = p.res.filter(r => r.test === 'farbsehen');
-    p.fs = fs.length ? fs[0] : null;
+    // letztes Ergebnis jedes anderen Tests (Liste ist neueste zuerst)
+    p.weitere = Object.keys(TESTNAME).filter(t => t !== 'iq').map(t => p.res.find(r => r.test === t)).filter(Boolean);
   }
   return [...map.values()].sort((a, b) => b.last.localeCompare(a.last));
 }
@@ -231,15 +243,15 @@ function renderList(){
     </div>
     <div class="ad-tools">
       <input type="search" id="q" placeholder="Name suchen" value="${esc(view.q)}">
-      <div class="seg-mini" id="tf">${[['', 'Alle'], ['iq', 'IQ-Test'], ['farbsehen', 'Farbsehen']].map(([v, l]) => `<button type="button" data-v="${v}" class="${view.test === v ? 'active' : ''}">${l}</button>`).join('')}</div>
+      <div class="seg-mini" id="tf">${[['', 'Alle'], ...Object.entries(TESTNAME)].map(([v, l]) => `<button type="button" data-v="${v}" class="${view.test === v ? 'active' : ''}">${l}</button>`).join('')}</div>
       <button type="button" class="btn secondary" id="csv">CSV exportieren</button>
     </div>
     <div class="ad-table-wrap">${list.length ? `<table class="ad"><thead><tr>
-      <th>Name</th><th class="num">Bester IQ</th><th class="num hide-s">Letzter IQ</th><th class="num hide-s">Zeit</th><th class="num hide-s">IQ-Durchg.</th><th class="hide-s">Farbsehen</th><th class="num">Zuletzt</th></tr></thead><tbody>
+      <th>Name</th><th class="num">Bester IQ</th><th class="num hide-s">Letzter IQ</th><th class="num hide-s">Zeit</th><th class="num hide-s">IQ-Durchg.</th><th class="hide-s">Weitere Tests (letztes Ergebnis)</th><th class="num">Zuletzt</th></tr></thead><tbody>
       ${list.map(p => `<tr class="click" data-p="${esc(p.id)}">
         <td><b>${esc(p.name)}</b>${p.iqTyp ? `<small>${esc(p.iqTyp)}</small>` : ''}${p.names.size > 1 ? `<small>auch: ${esc([...p.names].filter(n => n !== p.name).join(', '))}</small>` : ''}</td>
         <td class="num big">${p.bestIQ ?? '–'}</td><td class="num hide-s">${p.lastIQ ?? '–'}</td><td class="num hide-s">${esc(dur(p.iqDur) || '–')}</td><td class="num hide-s">${p.iqRuns || '–'}</td>
-        <td class="hide-s">${p.fs ? `${p.fs.wert ?? '–'} von 100<small>${esc(p.fs.kurzfazit || '')}</small>` : '–'}</td>
+        <td class="hide-s">${p.weitere.length ? `<div class="ad-weitere">${p.weitere.map(r => `<span>${esc(TESTNAME[r.test])} <b>${esc(kurz(r))}</b></span>`).join('')}</div>` : '–'}</td>
         <td class="num">${esc(fmtD(p.last))}</td></tr>`).join('')}
       </tbody></table>` : `<div class="ad-empty">${rows.length ? 'Keine Treffer.' : 'Noch keine Ergebnisse. Sobald jemand einen Test abschließt, erscheint er hier.'}</div>`}</div>`;
   const qi = document.getElementById('q');
@@ -279,6 +291,14 @@ function fsBlock(d){
     ${pl.length ? `<details class="ad-more"><summary>Alle Tafeln (${pl.length})</summary><table class="ad"><thead><tr><th>#</th><th>Tafel</th><th>Zahl</th><th>Antwort</th><th>Ergebnis</th></tr></thead><tbody>
       ${pl.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.art)}</td><td>${t.zahl ?? 'keine'}</td><td>${t.antwort ?? 'keine'}</td><td>${t.ok ? '✓ richtig' : '✗ falsch'}</td></tr>`).join('')}</tbody></table></details>` : ''}`;
 }
+// Einheitliche Darstellung für Reaktion, Gedächtnis, Hören, Allgemeinwissen, Biologie (siehe tests/gemeinsam/gemeinsam.js)
+function stdBlock(d){
+  const kw = Array.isArray(d.kennwerte) ? d.kennwerte : [], bl = Array.isArray(d.balken) ? d.balken : [], tb = d.tabelle && Array.isArray(d.tabelle.zeilen) ? d.tabelle : null;
+  return `<div class="ad-meta">${d.dauerSek != null ? `<span>Benötigte Zeit: <b>${esc(dur(d.dauerSek))}</b></span>` : ''}${kw.map(([k, v]) => `<span>${esc(k)}: <b>${esc(v)}</b></span>`).join('')}${geraet(d) ? `<span>Gerät: <b>${esc(geraet(d))}</b></span>` : ''}</div>
+    ${bl.length ? `<div class="ad-grid">${bl.map(b => `<div class="ad-bar"><div class="l"><span>${esc(b.name)}</span><b>${esc(b.text || '')}</b></div><div class="t"><i style="width:${Math.max(2, Math.min(100, +b.wert || 0))}%"></i></div></div>`).join('')}</div>` : ''}
+    ${tb ? `<details class="ad-more"><summary>Alle Einzelheiten (${tb.zeilen.length})</summary><div style="overflow:auto"><table class="ad"><thead><tr><th>#</th>${(tb.kopf || []).map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>
+      ${tb.zeilen.map((z, i) => `<tr><td>${i + 1}</td>${z.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}`;
+}
 function renderPerson(){
   const p = people().find(x => x.id === view.person);
   if (!p) { view.person = null; return render(); }
@@ -286,10 +306,10 @@ function renderPerson(){
     <div class="ad-person-head" style="margin-top:10px"><p class="section-title">${esc(p.name)}</p><span class="hint" style="margin:0">${p.res.length} ${p.res.length === 1 ? 'Ergebnis' : 'Ergebnisse'} · Kennung ${esc(p.id.slice(0, 8))}</span></div>
     ${p.res.map(r => {
       const d = r.details || {};
-      return `<div class="ad-res"><div class="ad-res-top"><span class="ad-tag ${r.test === 'farbsehen' ? 'fs' : ''}">${esc(TESTNAME[r.test] || r.test)}</span>
+      return `<div class="ad-res"><div class="ad-res-top"><span class="ad-tag ${r.test === 'farbsehen' ? 'fs' : esc(r.test)}">${esc(TESTNAME[r.test] || r.test)}</span>
         <span class="ad-res-val">${r.einheit ? `<small>${esc(r.einheit)}</small>` : ''}${r.wert ?? '–'}</span><b>${esc(r.kurzfazit || '')}</b>
         <time>${esc(fmtDT(r.erstellt))}</time></div>
-        ${r.test === 'iq' ? iqBlock(d) : r.test === 'farbsehen' ? fsBlock(d) : `<div class="ad-meta">${(r.teile || []).map(t => `<span>${esc(t[0])}: <b>${esc(t[1])}</b></span>`).join('')}</div>`}
+        ${r.test === 'iq' ? iqBlock(d) : r.test === 'farbsehen' ? fsBlock(d) : d.kennwerte ? stdBlock(d) : `<div class="ad-meta">${(r.teile || []).map(t => `<span>${esc(t[0])}: <b>${esc(t[1])}</b></span>`).join('')}</div>`}
         <div style="margin-top:10px"><button type="button" class="linkbtn del" data-del="${esc(r.id)}">Ergebnis löschen</button></div></div>`;
     }).join('')}
     <button type="button" class="btn secondary danger" id="delall" style="max-width:360px">Alle Ergebnisse von ${esc(p.name)} löschen</button>`;

@@ -1,9 +1,13 @@
-# Prüfstand – IQ-Test und Farbsehtest
+# Prüfstand – Tests im Browser
 
-Eine Website mit zwei Tests im Browser:
+Eine Website mit sieben Tests im Browser:
 
 - **Kognia IQ-Test** – 30 adaptive Aufgaben aus einem Pool von 139 in 8 Denkbereichen, IQ-Schätzung per Item-Response-Theorie. 1 Gratis-Durchgang mit Kurzauswertung, Vollzugang (ausführliche Auswertung + 2. Durchgang, Zahlung noch Demo). Creatorcode `Bennet10` = voller Zugriff und unbegrenzte Durchgänge.
 - **Farbsehtest** – 17 Punkttafeln, Rot-, Grün- und Blau-Gelb-Sehen.
+- **Reaktionstest** – einfache Reaktion, Wahlreaktion und Hemmung (Go/No-Go), 40 Durchgänge, Werte in Millisekunden.
+- **Gedächtnistest** – Zahlenspanne, Blockspanne (4×4-Raster) und Wiedererkennen von 12 gelernten Wörtern.
+- **Hörtest** – Hörschwelle je Ohr bei 0,5 bis 8 kHz und obere Hörgrenze, Töne live per Web Audio (Kopfhörer nötig).
+- **Allgemeinwissen** und **Biologie** – je 20 Fragen aus einem Pool von 66 bzw. 62, sechs Themenbereiche, 25 Sekunden je Frage.
 
 Vor dem ersten Test geben Teilnehmer einen Namen an und bestätigen Datenschutz und Mindestalter. Nach jedem abgeschlossenen Test gehen Name, Ergebnis und Antworten an eine Supabase-Datenbank, die **nur der Betreiber** lesen kann – in der Admin-Ansicht unter `/admin/`.
 
@@ -18,6 +22,9 @@ Rein statisch (HTML, CSS, JavaScript), läuft auf GitHub Pages, installierbar al
 | `tests/tests.js` | Verzeichnis aller Tests |
 | `tests/iq/` | Kognia IQ-Test |
 | `tests/farbsehen/` | Farbsehtest |
+| `tests/gemeinsam/` | Gemeinsame Bausteine und Quiz-Ablauf für Reaktion, Gedächtnis, Hören, Wissen und Biologie |
+| `tests/reaktion/`, `tests/gedaechtnis/`, `tests/hoeren/` | Reaktions-, Gedächtnis- und Hörtest |
+| `tests/wissen/`, `tests/biologie/` | Fragen für Allgemeinwissen und Biologie (neue Fragen einfach in die Liste schreiben) |
 | `admin/` | Admin-Ansicht (Anmeldung, alle Teilnehmer, Ergebnisse, CSV-Export, Löschen) |
 | `supabase/einrichtung.sql` | Tabelle und Zugriffsregeln für Supabase |
 | `start/` | Startbildschirm mit Lichtring |

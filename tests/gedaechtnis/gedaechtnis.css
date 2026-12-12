@@ -1,0 +1,22 @@
+/* Prüfstand – Gedächtnistest (Klassen mit „gd-“) */
+.gd-words{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+.gd-words span{ background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); padding:14px 8px; text-align:center; font-size:calc(17px * var(--fs)); font-weight:600; letter-spacing:-.01em; }
+.gd-digit{ display:grid; place-items:center; height:clamp(180px, calc(100svh - var(--top) - 360px), 300px); background: var(--surface); border:1px solid var(--border-strong); border-radius: var(--r-lg);
+  font-size:calc(110px * var(--fs)); font-weight:700; letter-spacing:-.04em; color: var(--primary); font-variant-numeric: tabular-nums; margin-bottom:10px; }
+.gd-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; width:min(100%, 380px); margin:0 auto 10px; }
+.gd-grid button{ aspect-ratio:1; border-radius:14px; border:1px solid var(--border-strong); background: var(--surface); cursor:pointer; position:relative; padding:0;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent; box-shadow: var(--shadow-sm); transition: background-color .12s ease, transform .12s ease; font: inherit; }
+.gd-grid button:disabled{ cursor:default; }
+.gd-grid button.lit{ background: var(--primary); border-color: var(--primary); transform: scale(.94); }
+.gd-grid button.tap{ animation: gd-tap .3s ease; }
+@keyframes gd-tap{ 0%{ background: var(--primary-100); transform: scale(.92); } 100%{ background: var(--surface); transform: scale(1); } }
+.gd-grid button.right{ background: var(--success-50); border-color: var(--success); }
+.gd-grid button.show{ background: var(--danger-50); border-color: var(--danger); }
+.gd-grid button[data-n]::after{ content: attr(data-n); position:absolute; inset:0; display:grid; place-items:center; font-weight:700; font-size:calc(18px * var(--fs)); color: var(--text); }
+.gd-pick{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-bottom:4px; }
+.gd-pick button{ font: inherit; min-height:48px; padding:8px 6px; border-radius: var(--r-lg); border:1px solid var(--border-strong); background: var(--surface); color: var(--text);
+  font-size:calc(15px * var(--fs)); font-weight:500; cursor:pointer; touch-action:manipulation; box-shadow: var(--shadow-sm); overflow-wrap:anywhere; }
+.gd-pick button.on{ background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight:600; }
+#gd-run .btn-row{ margin-top:12px; }
+#gd-run #gd-act{ display:block; }
+#gd-run #gd-act .btn{ width:100%; }
