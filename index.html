@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prüfstand – IQ-Test und Farbsehtest</title>
+<meta name="claude:search" content="Eine Website mit zwei Tests im Stil einer App: ein adaptiver IQ-Test mit 30 Aufgaben aus acht Denkbereichen und ein Farbsehtest mit Punkttafeln. Teilnehmer geben einen Namen an, machen die Tests und sehen ihre Auswertung; eine Übersicht listet Tests und Ergebnisse. Ruhiges Design mit dunkelblauer App-Leiste, hell und dunkel. Auch Testportal, Intelligenztest oder Quiz-App.">
+<meta name="description" content="Zwei Tests im Browser: der adaptive IQ-Test Kognia mit 30 Aufgaben in 8 Denkbereichen und ein Farbsehtest mit Punkttafeln. Ohne Konto, auch auf dem Handy.">
+<meta name="theme-color" content="#0F172A">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prüfstand">
+<meta name="application-name" content="Prüfstand">
+<link rel="preload" href="./vendor/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* ===== Designsystem und Bausteine übernommen aus Uni-Kon.net ===== */
+  /* Schrift liegt lokal (vendor/fonts) – keine Anfragen an Google, funktioniert offline */
+  @font-face{ font-family:'Inter'; font-style:normal; font-weight:400; font-display:swap; src:url('./vendor/fonts/inter-latin-400-normal.woff2') format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face{ font-family:'Inter'; font-style:normal; font-weight:400; font-display:swap; src:url('./vendor/fonts/inter-latin-ext-400-normal.woff2') format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face{ font-family:'Inter'; font-style:normal; font-weight:500; font-display:swap; src:url('./vendor/fonts/inter-latin-500-normal.woff2') format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face{ font-family:'Inter'; font-style:normal; font-weight:500; font-display:swap; src:url('./vendor/fonts/inter-latin-ext-500-normal.woff2') format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face{ font-family:'Inter'; font-style:normal; font-weight:600; font-display:swap; src:url('./vendor/fonts/inter-latin-600-normal.woff2') format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face{ font-family:'Inter'; font-style:normal; font-weight:600; font-display:swap; src:url('./vendor/fonts/inter-latin-ext-600-normal.woff2') format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face{ font-family:'Inter'; font-style:normal; font-weight:700; font-display:swap; src:url('./vendor/fonts/inter-latin-700-normal.woff2') format('woff2'); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face{ font-family:'Inter'; font-style:normal; font-weight:700; font-display:swap; src:url('./vendor/fonts/inter-latin-ext-700-normal.woff2') format('woff2'); unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  /* ============================================================
+     Designsystem: neutrale Flächen, eine Akzentfarbe, klare Typografie
+     ============================================================ */
+  :root{
+    --bg:#F3F4F6;              /* App-Hintergrund */
+    --bg-deep:#E5E7EB;         /* Fläche außerhalb der App (Desktop) */
+    --surface:#FFFFFF;
+    --surface-2:#F8F9FB;
+    --border:#E3E6EA;
+    --border-strong:#CDD2D9;
+    --text:#111827;
+    --text-2:#4B5563;
+    --text-3:#6B7280;
+    --text-4:#9CA3AF;
+    --brand:#0F172A;           /* App-Leiste */
+    --primary:#1D4ED8;
+    --primary-hover:#1A43BD;
+    --primary-50:#EEF3FF;
+    --primary-100:#DBE5FE;
+    --primary-ring: rgba(29,78,216,.25);
+    --success:#15803D; --success-50:#ECF7F0; --success-border:#C3E5CF;
+    --danger:#C0321E;  --danger-50:#FDEEEB;  --danger-border:#F4CBC3;
+    --warning:#92590A; --warning-50:#FFF7E8; --warning-border:#F3DDB3;
+    --r-sm:8px; --r:10px; --r-lg:14px;
+    --shadow-sm: 0 1px 2px rgba(15,23,42,.05);
+    --shadow: 0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.04);
+    --shadow-lg: 0 16px 40px rgba(15,23,42,.18), 0 2px 6px rgba(15,23,42,.06);
+    --shell: 520px;
+    --appbar-h: 56px;
+    --top: calc(var(--appbar-h) + env(safe-area-inset-top));
+    --on-primary:#FFFFFF;      /* Schrift auf blauen Schaltflächen */
+    --success-text:#14532D; --danger-text:#8C2413; --warning-text:#6B4205;
+    --track:#D4D8DE; --seg-bg:#E5E8EC; --disabled-bg:#E8EBEF;
+    --tabbar-bg: rgba(255,255,255,.94);
+    --stage-bg:#E2E5EA; --stage-veil: rgba(226,229,234,.82);
+    --zebra:#FAFBFC;
+    --seg-active:#FFFFFF; --toast-bg:#111827;
+    --fs: 1;                   /* Schriftgröße (Einstellungen) */
+    color-scheme: light;
+  }
+  /* Dunkelmodus: automatisch nach Gerät oder fest über die Einstellungen */
+  :root[data-theme="dark"]{ 
+    --bg:#0B111D; --bg-deep:#05080F; --surface:#141B29; --surface-2:#1A2232;
+    --border:#253044; --border-strong:#344058;
+    --text:#E6E9EF; --text-2:#B3BBC8; --text-3:#8A93A3; --text-4:#5F6878;
+    --brand:#0F1626;
+    --primary:#7AA2F7; --primary-hover:#93B4FA; --primary-50: rgba(122,162,247,.13); --primary-100: rgba(122,162,247,.24);
+    --primary-ring: rgba(122,162,247,.38); --on-primary:#0B111D;
+    --success:#4ADE80; --success-50: rgba(74,222,128,.10); --success-border: rgba(74,222,128,.28); --success-text:#86EFAC;
+    --danger:#F87171;  --danger-50: rgba(248,113,113,.10); --danger-border: rgba(248,113,113,.30); --danger-text:#FCA5A5;
+    --warning:#FBBF24; --warning-50: rgba(251,191,36,.10); --warning-border: rgba(251,191,36,.28); --warning-text:#FCD34D;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
+    --shadow: 0 1px 3px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.3);
+    --shadow-lg: 0 16px 40px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.4);
+    --track:#3A4458; --seg-bg:#0D1320; --disabled-bg:#1E2636;
+    --tabbar-bg: rgba(20,27,41,.92);
+    --stage-bg:#0D1320; --stage-veil: rgba(13,19,32,.82);
+    --zebra: rgba(255,255,255,.03);
+    --seg-active:#2A3447; --toast-bg:#2A3447;
+    color-scheme: dark;
+   }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ 
+    --bg:#0B111D; --bg-deep:#05080F; --surface:#141B29; --surface-2:#1A2232;
+    --border:#253044; --border-strong:#344058;
+    --text:#E6E9EF; --text-2:#B3BBC8; --text-3:#8A93A3; --text-4:#5F6878;
+    --brand:#0F1626;
+    --primary:#7AA2F7; --primary-hover:#93B4FA; --primary-50: rgba(122,162,247,.13); --primary-100: rgba(122,162,247,.24);
+    --primary-ring: rgba(122,162,247,.38); --on-primary:#0B111D;
+    --success:#4ADE80; --success-50: rgba(74,222,128,.10); --success-border: rgba(74,222,128,.28); --success-text:#86EFAC;
+    --danger:#F87171;  --danger-50: rgba(248,113,113,.10); --danger-border: rgba(248,113,113,.30); --danger-text:#FCA5A5;
+    --warning:#FBBF24; --warning-50: rgba(251,191,36,.10); --warning-border: rgba(251,191,36,.28); --warning-text:#FCD34D;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
+    --shadow: 0 1px 3px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.3);
+    --shadow-lg: 0 16px 40px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.4);
+    --track:#3A4458; --seg-bg:#0D1320; --disabled-bg:#1E2636;
+    --tabbar-bg: rgba(20,27,41,.92);
+    --stage-bg:#0D1320; --stage-veil: rgba(13,19,32,.82);
+    --zebra: rgba(255,255,255,.03);
+    --seg-active:#2A3447; --toast-bg:#2A3447;
+    color-scheme: dark;
+   } }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; overscroll-behavior-y:none; }
+  html{ -webkit-text-size-adjust:100%; scroll-padding-top: calc(var(--top) + 8px); }
+  body{
+    background: var(--bg-deep); color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size:calc(15px * var(--fs)); line-height:1.45; min-height:100vh;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input, select, textarea{ font-family: inherit; }
+  [hidden]{ display:none !important; }
+  input[type=file]{ display:none; }
+  :focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+  .shell{
+    max-width: var(--shell); margin:0 auto; min-height:100vh; background: var(--bg);
+    display:flex; flex-direction:column;
+  }
+  @media (min-width: 560px){ .shell{ box-shadow: 0 0 0 1px var(--border), 0 20px 50px rgba(15,23,42,.08); } }
+
+  /* ---------- App-Leiste ---------- */
+  header.appbar{
+    position:sticky; top:0; z-index:20; background: var(--brand); color:#fff;
+    padding: env(safe-area-inset-top) 8px 0 16px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; height: var(--appbar-h); }
+  .brand-logo{ width:30px; height:30px; border-radius:8px; display:block; flex-shrink:0; }
+  .brand-home{ padding:0; border:0; background:none; border-radius:8px; cursor:pointer; flex-shrink:0; }
+  .brand .wordmark{ cursor:pointer; }
+  .wordmark{ margin:0; font-size:calc(17px * var(--fs)); font-weight:600; letter-spacing:-.01em; color:#fff; line-height:1; }
+  .wordmark .tld{ color: rgba(255,255,255,.5); font-weight:500; }
+  .hdr-actions{ margin-left:auto; display:flex; align-items:center; gap:4px; }
+  .hdr-btn{
+    width:40px; height:40px; border-radius:10px; border:none; background:transparent; padding:0;
+    color: rgba(255,255,255,.82); display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .hdr-btn svg{ width:22px; height:22px; }
+  .hdr-btn:hover{ background: rgba(255,255,255,.08); color:#fff; }
+  .hdr-btn:active{ background: rgba(255,255,255,.14); }
+  .net-chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:calc(12px * var(--fs)); font-weight:600;
+    padding:5px 10px; border-radius:999px; background: rgba(255,255,255,.08); color:#FCD34D;
+  }
+  .net-chip::before{ content:""; width:6px; height:6px; border-radius:50%; background:#F59E0B; }
+
+  main{ flex:1; padding: 24px 16px 28px; }
+  .tabpanel{ display:none; }
+  .tabpanel.active{ display:block; }
+
+  .section-title{ font-size:calc(22px * var(--fs)); font-weight:700; letter-spacing:-.02em; line-height:1.25; margin:0 0 6px; color: var(--text); }
+  .section-sub{ font-size:calc(14.5px * var(--fs)); color: var(--text-2); margin:0 0 18px; line-height:1.5; }
+
+  /* ---------- Aufklappbare Hinweise ---------- */
+  details.info{ margin:0 0 18px; }
+  details.info summary{
+    cursor:pointer; list-style:none; display:inline-flex; align-items:center; gap:8px;
+    font-size:calc(14px * var(--fs)); font-weight:500; color: var(--primary); padding:2px 0;
+  }
+  details.info summary::-webkit-details-marker{ display:none; }
+  details.info summary::after, .sheet-fmt > summary::after, details.legal > summary::after{
+    content:""; width:7px; height:7px; flex-shrink:0;
+    border-right:1.75px solid currentColor; border-bottom:1.75px solid currentColor;
+    transform: translateY(-2px) rotate(45deg); transition: transform .15s;
+  }
+  details.info[open] summary::after, .sheet-fmt[open] > summary::after, details.legal[open] > summary::after{ transform: translateY(2px) rotate(-135deg); }
+  details.info p{ font-size:calc(13.5px * var(--fs)); color: var(--text-2); line-height:1.6; margin:10px 0 0; }
+  details.info[open]{ padding:14px 16px; background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); }
+
+  .iconbtn{
+    width:34px; height:34px; border-radius: var(--r-sm); border:1px solid transparent; background:transparent;
+    color: var(--text-2); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; line-height:1;
+  }
+  .iconbtn svg{ width:18px; height:18px; }
+  .iconbtn:hover{ background: var(--surface-2); border-color: var(--border); color: var(--text); }
+  .iconbtn:active{ background: var(--bg); }
+  .iconbtn:disabled{ opacity:.35; cursor:default; background:transparent; border-color:transparent; }
+  .iconbtn.lg{ width:38px; height:38px; background: var(--surface); border-color: var(--border); box-shadow: var(--shadow-sm); }
+  .iconbtn.lg:disabled{ background: var(--surface); border-color: var(--border); }
+
+  /* ---------- Formularfelder ---------- */
+  .field-label{ display:block; font-size:calc(13.5px * var(--fs)); font-weight:600; color: var(--text); margin:18px 0 7px; }
+  input[type=text], select{
+    width:100%; height:46px; padding:0 13px; font-size:max(16px, calc(16px * var(--fs))); color: var(--text);
+    background: var(--surface); border:1px solid var(--border-strong); border-radius: var(--r);
+    outline:none; transition: border-color .15s, box-shadow .15s;
+  }
+  input[type=text]::placeholder, textarea::placeholder{ color: var(--text-4); }
+  input[type=text]:focus, select:focus, .sheet textarea:focus{ border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
+  select{
+    appearance:none; -webkit-appearance:none; padding-right:38px; cursor:pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236B7280' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position: right 14px center;
+  }
+
+  /* ---------- Schalter-Zeilen ---------- */
+  .toggle-row{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    padding:13px 14px; margin-top:10px; background: var(--surface);
+    border:1px solid var(--border); border-radius: var(--r-lg);
+  }
+  .toggle-row + .toggle-row{ margin-top:-1px; border-top-left-radius:0; border-top-right-radius:0; }
+  .toggle-row:has(+ .toggle-row){ border-bottom-left-radius:0; border-bottom-right-radius:0; }
+  .toggle-row > span{ font-size:calc(14.5px * var(--fs)); color: var(--text); line-height:1.35; }
+  .toggle-row small{ display:block; font-size:calc(12.5px * var(--fs)); color: var(--text-3); margin-top:3px; line-height:1.4; }
+  .switch{ position:relative; width:46px; height:28px; flex-shrink:0; }
+  .switch input{ position:absolute; inset:0; opacity:0; margin:0; width:100%; height:100%; cursor:pointer; z-index:1; }
+  .switch .track{ position:absolute; inset:0; background: var(--track); border-radius:999px; transition: background-color .2s; }
+  .switch .knob{
+    position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff;
+    box-shadow: 0 1px 3px rgba(15,23,42,.25); transition: transform .2s; pointer-events:none;
+  }
+  .switch input:checked + .track{ background: var(--primary); }
+  .switch input:checked + .track + .knob{ transform: translateX(18px); }
+  .switch input:focus-visible + .track{ box-shadow: 0 0 0 3px var(--primary-ring); }
+
+  /* ---------- Schaltflächen ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; min-height:48px; padding:12px 18px; margin-top:18px;
+    background: var(--primary); color: var(--on-primary); font-size:calc(15.5px * var(--fs)); font-weight:600; letter-spacing:-.005em;
+    border:1px solid var(--primary); border-radius: var(--r); cursor:pointer;
+    box-shadow: var(--shadow-sm); transition: background-color .15s, border-color .15s, color .15s;
+  }
+  .btn svg{ width:18px; height:18px; flex-shrink:0; }
+  .btn:hover{ background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn.secondary{ background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+  .btn.secondary:hover{ background: var(--surface-2); }
+  .btn.teal{ background: var(--primary-50); color: var(--primary); border-color: var(--primary-100); box-shadow:none; }
+  .btn.teal:hover{ background: var(--primary-100); }
+  .btn:disabled, .btn:disabled:hover{ background: var(--disabled-bg); border-color: var(--disabled-bg); color: var(--text-4); box-shadow:none; cursor:default; }
+  .btn.secondary:disabled, .btn.secondary:disabled:hover{ background: var(--surface); border-color: var(--border); color: var(--text-4); }
+  .btn-row{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+  .btn-row .btn{ margin-top:0; padding-left:10px; padding-right:10px; white-space:nowrap; font-size:calc(15px * var(--fs)); }
+  .btn-inline{ margin: 4px 0 2px; }
+  .linkbtn{
+    background:none; border:none; padding:6px 2px; cursor:pointer; font-size:calc(14px * var(--fs)); font-weight:600;
+    color: var(--primary); text-decoration:none;
+  }
+  .linkbtn:hover{ text-decoration:underline; text-underline-offset:3px; }
+  .linkbtn:disabled{ color: var(--text-4); text-decoration:none; cursor:default; }
+
+  /* ---------- Meldungen ---------- */
+  .status{
+    display:none; margin-top:14px; padding:12px 14px; font-size:calc(14px * var(--fs)); line-height:1.5;
+    background: var(--surface); border:1px solid var(--border); border-radius: var(--r); color: var(--text-2);
+  }
+  .status.show{ display:block; }
+  .status.error{ background: var(--danger-50); border-color: var(--danger-border); color: var(--danger-text); }
+  .status.ok{ background: var(--success-50); border-color: var(--success-border); color: var(--success-text); }
+  .hint{ font-size:calc(13px * var(--fs)); color: var(--text-3); margin:8px 2px 0; line-height:1.5; }
+  .hint.warn{ color: var(--danger); }
+  .empty-note{ font-size:calc(14px * var(--fs)); color: var(--text-3); text-align:center; padding:14px 0 2px; margin:0; }
+
+  /* ---------- Tab-Leiste ---------- */
+  nav.tabbar{
+    position:fixed; left:50%; bottom:0; transform:translateX(-50%); width:100%; max-width: var(--shell); z-index:10;
+    display:flex; padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--tabbar-bg); -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+    border-top:1px solid var(--border);
+  }
+  nav.tabbar button{
+    flex:1; background:none; border:none; color: var(--text-3); cursor:pointer; border-radius:10px;
+    display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px 4px;
+    font-size:calc(11.5px * var(--fs)); font-weight:500;
+  }
+  nav.tabbar button.active{ color: var(--primary); font-weight:600; }
+  nav.tabbar svg{ width:24px; height:24px; }
+
+  /* ---------- Fußzeile ---------- */
+  .app-foot{ padding: 4px 16px calc(96px + env(safe-area-inset-bottom)); text-align:center; font-size:calc(12.5px * var(--fs)); color: var(--text-4); }
+  .app-foot nav{ display:flex; flex-wrap:wrap; justify-content:center; gap:0 16px; }
+  .app-foot .linkbtn{ font-size:calc(13px * var(--fs)); font-weight:500; color: var(--text-3); }
+  .app-foot .ver{ margin-top:2px; }
+
+  /* Segment-Umschalter */
+  .seg-mini{ display:inline-flex; gap:2px; padding:3px; background: var(--seg-bg); border-radius: var(--r); }
+  .seg-mini button{
+    padding:7px 12px; min-height:36px; background:transparent; border:none; border-radius:8px; cursor:pointer;
+    font-size:calc(14px * var(--fs)); font-weight:500; color: var(--text-2); transition: background-color .15s, color .15s;
+  }
+  .seg-mini button:hover{ color: var(--text); }
+  .seg-mini button.active{ background: var(--seg-active); color: var(--text); font-weight:600; box-shadow: 0 1px 2px rgba(15,23,42,.12), 0 0 0 .5px rgba(15,23,42,.05); }
+  .seg-full{ display:flex; width:100%; }
+  .seg-full button{ flex:1; }
+  /* ---------- Hinweise (Toasts) ---------- */
+  .toasts{
+    position:fixed; left:50%; transform:translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom));
+    width: calc(100% - 24px); max-width: calc(var(--shell) - 24px); z-index:70;
+    display:flex; flex-direction:column; gap:8px; pointer-events:none;
+  }
+  .toast{
+    pointer-events:auto; display:flex; align-items:center; gap:10px; padding:10px 6px 10px 14px;
+    background: var(--toast-bg); color:#F9FAFB; border-radius:12px; font-size:calc(14px * var(--fs)); line-height:1.4;
+    box-shadow: var(--shadow-lg); animation: toastIn .2s ease-out;
+  }
+  .toast::before{ content:""; width:8px; height:8px; border-radius:50%; background:#34D399; flex-shrink:0; }
+  .toast.error::before{ background:#F87171; }
+  .toast span{ flex:1; }
+  .toast button{ background:none; border:none; color:#93B4FF; font-weight:600; font-size:calc(14px * var(--fs)); cursor:pointer; padding:6px; white-space:nowrap; border-radius:8px; }
+  .toast .x{ color: rgba(249,250,251,.55); display:flex; }
+  .toast .x svg{ width:16px; height:16px; }
+  @keyframes toastIn{ from{ transform: translateY(8px); opacity:0; } }
+  @media (prefers-reduced-motion: reduce){ .toast{ animation:none; } }
+
+  /* ---------- Info & Rechtliches ---------- */
+  .overlay{ position:fixed; inset:0; z-index:60; background: rgba(15,23,42,.45); display:flex; justify-content:center; }
+  .overlay-panel{ width:100%; max-width: var(--shell); height:100%; background: var(--bg); display:flex; flex-direction:column; }
+  .overlay-bar{
+    display:flex; align-items:center; gap:4px; height: var(--top); padding: env(safe-area-inset-top) 12px 0 6px;
+    background: var(--brand); color:#fff; flex-shrink:0;
+  }
+  .overlay-back{
+    display:inline-flex; align-items:center; gap:2px; background:none; border:none; color:#fff; cursor:pointer;
+    font-size:calc(15px * var(--fs)); font-weight:500; padding:8px 10px 8px 4px; border-radius:10px;
+  }
+  .overlay-back svg{ width:22px; height:22px; }
+  .overlay-back:hover{ background: rgba(255,255,255,.08); }
+  .overlay-title{ margin:0 0 0 4px; font-size:calc(17px * var(--fs)); font-weight:600; }
+  .overlay-body{ flex:1; overflow-y:auto; padding:16px 16px calc(28px + env(safe-area-inset-bottom)); overscroll-behavior:none; }
+  .card{
+    background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg);
+    padding:16px; margin-bottom:12px; box-shadow: var(--shadow-sm);
+  }
+  .card-title{ font-size:calc(15px * var(--fs)); font-weight:600; margin:0 0 10px; }
+  .about-head{ display:flex; align-items:center; gap:12px; }
+  .about-head img{ border-radius:12px; }
+  .about-name{ margin:0; font-size:calc(18px * var(--fs)); font-weight:700; letter-spacing:-.01em; }
+  .about-ver{ margin:2px 0 0; font-size:calc(13px * var(--fs)); color: var(--text-3); }
+  .statuslist{ list-style:none; margin:16px 0 0; padding:0; border-top:1px solid var(--border); }
+  .statuslist li{ display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--border); font-size:calc(14px * var(--fs)); }
+  .statuslist li span:nth-child(2){ flex:1; }
+  .statuslist li b{ font-weight:500; font-size:calc(13.5px * var(--fs)); color: var(--text-2); text-align:right; }
+  .statuslist .sdot{ width:8px; height:8px; border-radius:50%; background: var(--text-4); flex-shrink:0; }
+  .statuslist li.ok .sdot{ background:#16A34A; }
+  .statuslist li.busy .sdot{ background:#F59E0B; }
+  .statuslist li.bad .sdot{ background: var(--danger); }
+  .checklist{ list-style:none; margin:0; padding:0; }
+  .checklist li{ position:relative; padding:5px 0 5px 26px; font-size:calc(14px * var(--fs)); line-height:1.5; color: var(--text-2); }
+  .checklist li::before{
+    content:""; position:absolute; left:3px; top:10px; width:11px; height:6px;
+    border-left:2px solid var(--success); border-bottom:2px solid var(--success); transform: rotate(-45deg);
+  }
+  details.legal{ padding:0; }
+  details.legal > summary{
+    cursor:pointer; list-style:none; padding:15px 16px; font-size:calc(15px * var(--fs)); font-weight:600;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+  details.legal > summary::-webkit-details-marker{ display:none; }
+  details.legal > summary::after{ color: var(--text-3); }
+  .legal-body{ padding:0 16px 16px; font-size:calc(14px * var(--fs)); line-height:1.6; color: var(--text-2); }
+  .legal-body h3{ font-size:calc(14px * var(--fs)); font-weight:600; color: var(--text); margin:16px 0 4px; }
+  .legal-body h3:first-child{ margin-top:4px; }
+  .legal-body p{ margin:0 0 8px; }
+  .legal-body ul{ margin:0 0 8px; padding-left:18px; }
+  .legal-body a{ color: var(--primary); }
+  .legal-body .muted{ color: var(--text-3); font-size:calc(12.5px * var(--fs)); }
+  .warnbox{ background: var(--warning-50); color: var(--warning-text); border:1px solid var(--warning-border); border-radius: var(--r); padding:12px 14px; font-size:calc(13.5px * var(--fs)); }
+  .lic{ list-style:none; padding:0 !important; }
+  .lic li{ padding:9px 0; border-bottom:1px solid var(--border); }
+  .lic li:last-child{ border-bottom:none; }
+  .lic b{ font-weight:600; color: var(--text); }
+  /* ---------- Einstellungen ---------- */
+  .set-group{ font-size:calc(12px * var(--fs)); font-weight:600; letter-spacing:.06em; text-transform:uppercase; color: var(--text-3); margin:22px 4px 8px; }
+  .set-group:first-child{ margin-top:4px; }
+  .card .hint{ margin-left:0; margin-right:0; }
+  .set-row{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 0; border-top:1px solid var(--border); }
+  .set-row:first-child, .card-title + .set-row{ border-top:none; padding-top:0; }
+  .set-row > span{ font-size:calc(14.5px * var(--fs)); color: var(--text); line-height:1.35; }
+  .set-row small{ display:block; font-size:calc(12.5px * var(--fs)); color: var(--text-3); margin-top:3px; line-height:1.4; }
+  .set-block{ padding-top:12px; margin-top:12px; border-top:1px solid var(--border); }
+  .set-block > .card-title{ margin-bottom:8px; }
+  .font-steps button{ font-weight:600; line-height:1; color: var(--text); }
+  .font-steps button[data-v="0.9"]{ font-size:calc(12px * var(--fs)); } .font-steps button[data-v="1"]{ font-size:calc(14px * var(--fs)); }
+  .font-steps button[data-v="1.12"]{ font-size:calc(16.5px * var(--fs)); } .font-steps button[data-v="1.25"]{ font-size:calc(19px * var(--fs)); }
+  .font-sample{ margin:12px 0 0; padding:12px 14px; background: var(--surface-2); border:1px solid var(--border); border-radius: var(--r); color: var(--text-2); font-size:calc(14.5px * var(--fs)); line-height:1.5; }
+  .set-actions{ display:grid; gap:10px; margin-top:12px; }
+  .set-actions .btn{ margin-top:0; }
+  .btn.secondary.danger{ color: var(--danger); }
+  .set-links{ padding-top:4px; padding-bottom:4px; }
+  .set-link{
+    display:flex; width:100%; align-items:center; justify-content:space-between; gap:10px; padding:13px 0;
+    background:none; border:none; border-top:1px solid var(--border); color: var(--text); font-size:calc(15px * var(--fs)); cursor:pointer; text-align:left;
+  }
+  .set-link:first-child{ border-top:none; }
+  .set-link svg{ width:18px; height:18px; color: var(--text-4); flex-shrink:0; }
+  .set-ver{ text-align:center; font-size:calc(12.5px * var(--fs)); color: var(--text-4); margin:16px 0 0; }
+  /* ============================================================
+     Prüfstand: Übersicht, Testbereiche, Testmodus
+     ============================================================ */
+  .wordmark .tld:empty{ display:none; }
+  /* Während ein Test läuft: nur der Test, keine Tab-Leiste und Fußzeile */
+  html.test-running nav.tabbar, html.test-running .app-foot{ display:none; }
+  html.test-running main{ padding-top:14px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .t-loading{ display:flex; align-items:center; gap:10px; color: var(--text-3); font-size:calc(14px * var(--fs)); padding:24px 2px; }
+  .t-loading::before{ content:""; width:16px; height:16px; border-radius:50%; border:2px solid var(--border-strong); border-top-color: var(--primary); animation: spin .8s linear infinite; }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+  .section-title.sm{ font-size:calc(18px * var(--fs)); margin-top:28px; }
+  /* Übersicht: Tests */
+  .tlist{ display:grid; gap:10px; }
+  .tcard{
+    display:flex; align-items:center; gap:14px; width:100%; text-align:left; cursor:pointer;
+    padding:14px; background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg);
+    box-shadow: var(--shadow-sm); color: var(--text); font: inherit;
+  }
+  .tcard:hover{ border-color: var(--border-strong); }
+  .tcard:active{ background: var(--surface-2); }
+  .tcard .ticon{ width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background: var(--primary-50); color: var(--primary); flex-shrink:0; }
+  .tcard .ticon svg{ width:24px; height:24px; }
+  .tcard .tmeta{ flex:1; min-width:0; }
+  .tcard .tname{ display:block; font-size:calc(15.5px * var(--fs)); font-weight:600; line-height:1.3; }
+  .tcard .tdesc{ display:block; font-size:calc(13px * var(--fs)); color: var(--text-3); line-height:1.4; margin-top:2px; }
+  .tcard .tinfo{ display:block; font-size:calc(12.5px * var(--fs)); color: var(--text-2); margin-top:6px; font-weight:500; }
+  .tcard > svg{ width:18px; height:18px; color: var(--text-4); flex-shrink:0; }
+  /* Übersicht: Ergebnisse */
+  .rlist{ display:grid; gap:10px; }
+  .rcard{ background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); padding:12px 8px 14px 14px; box-shadow: var(--shadow-sm); }
+  .rtop{ display:flex; align-items:center; gap:8px; font-size:calc(13px * var(--fs)); color: var(--text-3); }
+  .rtop b{ color: var(--text); font-weight:600; font-size:calc(13.5px * var(--fs)); }
+  .rtop time{ margin-left:auto; white-space:nowrap; font-variant-numeric: tabular-nums; }
+  .rtop .iconbtn{ width:32px; height:32px; }
+  .rmain{ display:flex; align-items:center; gap:14px; margin-top:6px; padding-right:6px; }
+  .rscore{ font-size:calc(30px * var(--fs)); font-weight:700; letter-spacing:-.03em; color: var(--primary); line-height:1; min-width:2.2ch; font-variant-numeric: tabular-nums; }
+  .rscore.none{ color: var(--text-4); }
+  .rhead{ margin:0; font-size:calc(14.5px * var(--fs)); font-weight:600; line-height:1.35; }
+  .rparts{ margin:3px 0 0; font-size:calc(12.5px * var(--fs)); color: var(--text-3); line-height:1.4; }
+  .empty-card{ background: var(--surface); border:1px dashed var(--border-strong); border-radius: var(--r-lg); padding:18px 16px; text-align:center; color: var(--text-3); font-size:calc(14px * var(--fs)); line-height:1.5; }
+  /* Teilnahme: Name und Bestätigung vor dem ersten Test */
+  .pg-check{ display:flex; gap:10px; align-items:flex-start; margin-top:12px; font-size:calc(14px * var(--fs)); line-height:1.45; color: var(--text-2); cursor:pointer; }
+  .pg-check input{ width:20px; height:20px; margin:1px 0 0; flex-shrink:0; accent-color: var(--primary); }
+  .pg-check .linkbtn{ padding:0; font-size:inherit; }
+  .rscore small{ display:block; font-size:calc(11px * var(--fs)); font-weight:600; letter-spacing:.04em; color: var(--text-3); margin-bottom:3px; }
+  .confirming{ background: var(--danger-50) !important; border-color: var(--danger-border) !important; color: var(--danger) !important; }
+</style>
+<script>
+/* Design und Schriftgröße vor dem ersten Zeichnen setzen, damit nichts aufblitzt */
+(function(){
+  try {
+    var s = JSON.parse(localStorage.getItem('pruefstand:einstellungen') || '{}'), r = document.documentElement, f = 1;
+    if (s.theme === 'light' || s.theme === 'dark') r.setAttribute('data-theme', s.theme);
+    if (s.fontAuto === false) f = +s.fontScale || 1;
+    else if (/iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+      var e = document.createElement('span'); e.style.font = '-apple-system-body'; r.appendChild(e);
+      var px = parseFloat(getComputedStyle(e).fontSize); r.removeChild(e);
+      if (px > 0) f = Math.min(1.35, Math.max(0.85, px / 17));
+    }
+    r.style.setProperty('--fs', f);
+    // Begrüßung mit Testauswahl – nicht bei Direktsprüngen (?tab=…, #info) und wenn abgeschaltet
+    if (s.intro !== false && !/[?&]tab=/.test(location.search) && location.hash !== '#info') r.classList.add('intro-open');
+  } catch (e) { /* ohne Speicher: Standard */ }
+})();
+</script>
+<link rel="stylesheet" href="./start/start.css">
+<script src="./config.js"></script>
+<script src="./tests/tests.js"></script>
+<script>
+/* Bereiche der Website: Übersicht + alle Tests aus tests/tests.js (gleiche Reihenfolge in Tab-Leiste und Begrüßung) */
+window.BEREICHE = [{
+  id: 'uebersicht', name: 'Übersicht', desc: 'Alle Tests und deine bisherigen Ergebnisse auf einen Blick.',
+  icon: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><path d="M14 15.5h6M14 18.5h4"/>'
+}].concat(window.TESTS || []);
+</script>
+</head>
+<body>
+<div id="intro"></div>
+<script src="./start/start.js"></script>
+<div class="shell">
+
+  <header class="appbar">
+    <div class="brand">
+      <button type="button" class="brand-home" id="brand-home" aria-label="Alle Tests zeigen" title="Alle Tests"><img class="brand-logo" src="./icons/favicon.svg" alt="" width="30" height="30"></button>
+      <h1 class="wordmark" id="wordmark">Prüfstand<span class="tld"></span></h1>
+      <div class="hdr-actions">
+        <span class="net-chip" id="net-chip" hidden>Offline</span>
+        <button type="button" class="hdr-btn" id="settings-open" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="panels">
+    <!-- ================= ÜBERSICHT ================= -->
+    <section id="tab-uebersicht" class="tabpanel active">
+      <p class="section-title">Alle Tests</p>
+      <p class="section-sub">Wähle einen Test. Kein Konto nötig – du gibst nur einen Namen an.</p>
+      <div class="tlist" id="test-list"></div>
+      <p class="section-title sm">Deine Ergebnisse</p>
+      <p class="section-sub">Deine Ergebnisse auf diesem Gerät. Löschen kannst du sie hier einzeln oder in den Einstellungen.</p>
+      <div class="rlist" id="result-list"></div>
+    </section>
+    <!-- Die Bereiche der Tests werden aus tests/tests.js erzeugt und beim ersten Öffnen geladen -->
+  </main>
+
+  <footer class="app-foot">
+    <nav aria-label="Rechtliches">
+      <button type="button" class="linkbtn" data-info="about">Über die App</button>
+      <button type="button" class="linkbtn" data-info="tests">Hinweise zu den Tests</button>
+      <button type="button" class="linkbtn" data-info="privacy">Datenschutz</button>
+      <button type="button" class="linkbtn" data-info="imprint">Impressum</button>
+      <button type="button" class="linkbtn" data-info="licenses">Lizenzen</button>
+    </nav>
+    <div class="ver">Version <span class="app-version"></span></div>
+  </footer>
+
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+
+<!-- ================= EINSTELLUNGEN ================= -->
+<div class="overlay" id="settings" hidden>
+  <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="overlay-bar">
+      <button type="button" class="overlay-back" id="settings-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Zurück</button>
+      <p class="overlay-title" id="settings-title">Einstellungen</p>
+    </div>
+    <div class="overlay-body">
+      <p class="set-group">Darstellung</p>
+      <div class="card">
+        <p class="card-title">Erscheinungsbild</p>
+        <div class="seg-mini seg-full" id="set-theme" role="group" aria-label="Erscheinungsbild">
+          <button type="button" data-v="system">Automatisch</button>
+          <button type="button" data-v="light">Hell</button>
+          <button type="button" data-v="dark">Dunkel</button>
+        </div>
+        <p class="hint" id="set-theme-hint"></p>
+        <div class="set-block">
+          <p class="card-title">Schriftgröße</p>
+          <div class="set-row">
+            <span>Wie auf dem Gerät<small id="set-font-auto-hint"></small></span>
+            <label class="switch"><input type="checkbox" id="set-font-auto"><span class="track"></span><span class="knob"></span></label>
+          </div>
+          <div id="set-font-manual">
+            <div class="seg-mini seg-full font-steps" id="set-font" role="group" aria-label="Schriftgröße">
+              <button type="button" data-v="0.9" aria-label="Klein">A</button>
+              <button type="button" data-v="1" aria-label="Normal">A</button>
+              <button type="button" data-v="1.12" aria-label="Groß">A</button>
+              <button type="button" data-v="1.25" aria-label="Sehr groß">A</button>
+            </div>
+          </div>
+          <p class="font-sample">So groß erscheint Text auf der Website. Die Testtafeln bleiben davon unberührt.</p>
+        </div>
+      </div>
+
+      <p class="set-group">Beim Öffnen</p>
+      <div class="card">
+        <div class="set-row">
+          <span>Begrüßung mit Testauswahl<small>Lichtring und alle Tests zum Antippen. Über das Logo oben links kommst du jederzeit dorthin zurück.</small></span>
+          <label class="switch"><input type="checkbox" id="set-intro"><span class="track"></span><span class="knob"></span></label>
+        </div>
+        <label class="card-title" for="set-start" style="display:block;margin-top:14px">Startbereich</label>
+        <select id="set-start"></select>
+      </div>
+
+      <p class="set-group">Teilnahme</p>
+      <div class="card">
+        <label class="card-title" for="set-name" style="display:block">Dein Name</label>
+        <input type="text" id="set-name" maxlength="40" autocomplete="name" placeholder="Name oder Spitzname">
+        <p class="hint" id="set-name-hint">Wird mit deinen Ergebnissen an den Betreiber übermittelt.</p>
+      </div>
+
+      <p class="set-group">Ergebnisse</p>
+      <div class="card">
+        <div class="set-row">
+          <span>Ergebnisse auf diesem Gerät speichern<small>Erscheinen zusätzlich in der Übersicht auf diesem Gerät.</small></span>
+          <label class="switch"><input type="checkbox" id="set-save"><span class="track"></span><span class="knob"></span></label>
+        </div>
+      </div>
+
+      <p class="set-group">Daten auf diesem Gerät</p>
+      <div class="card">
+        <p class="hint" style="margin-top:0">Einstellungen und gespeicherte Ergebnisse liegen nur auf diesem Gerät – nichts davon verlässt es.</p>
+        <p class="hint" id="set-data-summary"></p>
+        <div class="set-actions">
+          <button type="button" class="btn secondary" id="set-clear-results">Alle Ergebnisse löschen</button>
+          <button type="button" class="btn secondary danger" id="set-reset">Alle Einstellungen zurücksetzen</button>
+        </div>
+        <div class="status" id="set-status"></div>
+      </div>
+
+      <p class="set-group">Info</p>
+      <div class="card set-links">
+        <button type="button" class="set-link" data-info="about">Über die App, Offline-Status und Updates<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" class="set-link" data-info="tests">Hinweise zu den Tests<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" class="set-link" data-info="privacy">Datenschutz<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" class="set-link" data-info="imprint">Impressum<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" class="set-link" data-info="licenses">Open-Source-Lizenzen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+      <p class="set-ver"><span class="site-name">Prüfstand</span> · Version <span class="app-version"></span></p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= INFO & RECHTLICHES ================= -->
+<div class="overlay" id="info" hidden>
+  <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="overlay-bar">
+      <button type="button" class="overlay-back" id="info-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Zurück</button>
+      <p class="overlay-title" id="info-title">Info &amp; Rechtliches</p>
+    </div>
+    <div class="overlay-body" id="info-body">
+      <section class="card" id="info-about">
+        <div class="about-head">
+          <img src="./icons/favicon.svg" width="48" height="48" alt="">
+          <div><p class="about-name site-name">Prüfstand</p><p class="about-ver">Version <span class="app-version"></span></p></div>
+        </div>
+        <ul class="statuslist">
+          <li id="st-offline"><span class="sdot"></span><span>Offline-Betrieb</span><b>wird geprüft …</b></li>
+          <li id="st-storage"><span class="sdot"></span><span>Speicher auf diesem Gerät</span><b>–</b></li>
+        </ul>
+        <button type="button" class="btn" id="install-btn" hidden>App installieren</button>
+        <p class="hint" id="install-hint" hidden></p>
+        <button type="button" class="btn secondary" id="update-btn">Nach Updates suchen</button>
+        <div class="status" id="update-status"></div>
+      </section>
+      <section class="card">
+        <p class="card-title">Datenschutz auf einen Blick</p>
+        <ul class="checklist">
+          <li>Die Tests werden in deinem Browser berechnet und ausgewertet.</li>
+          <li>Nach jedem abgeschlossenen Test gehen dein Name, dein Ergebnis und deine Antworten an den Betreiber. Nur er kann sie einsehen.</li>
+          <li>Gespeichert wird bei einem Datenbank-Anbieter mit Serverstandort in der EU. Kein Konto, keine Cookies, kein Tracking, keine Werbung.</li>
+          <li>Auf Wunsch löscht der Betreiber deine Daten – eine E-Mail genügt.</li>
+        </ul>
+      </section>
+      <details class="card legal" id="info-tests"><summary>Hinweise zu den Tests</summary><div class="legal-body" id="tests-body"></div></details>
+      <details class="card legal" id="info-imprint"><summary>Impressum</summary><div class="legal-body" id="imprint-body"></div></details>
+      <details class="card legal" id="info-privacy"><summary>Datenschutzerklärung</summary><div class="legal-body" id="privacy-body"></div></details>
+      <details class="card legal" id="info-help"><summary>Hilfe &amp; häufige Fragen</summary><div class="legal-body">
+        <h3>Werden meine Antworten übertragen?</h3>
+        <p>Ja, nach jedem abgeschlossenen Test: dein Name, dein Ergebnis und deine Antworten gehen an den Betreiber und werden dort gespeichert. Andere Teilnehmer sehen sie nicht.</p>
+        <h3>Wo sind meine Ergebnisse gespeichert?</h3>
+        <p>Beim Betreiber in einer Datenbank mit Serverstandort in der EU und zusätzlich im Speicher deines Browsers, damit du sie in der Übersicht wiederfindest. Die Kopie auf deinem Gerät kannst du in der Übersicht oder in den Einstellungen löschen; die Löschung beim Betreiber kannst du per E-Mail verlangen.</p>
+        <h3>Funktioniert die App ohne Internet?</h3>
+        <p>Ja. Nach dem ersten Öffnen speichert die App alle Programmteile auf deinem Gerät. Ergebnisse, die offline entstehen, werden übermittelt, sobald du wieder online bist.</p>
+        <h3>Wie installiere ich die App?</h3>
+        <p>iPhone/iPad: In Safari auf „Teilen“ und dann „Zum Home-Bildschirm“ tippen. Android und Computer: im Browsermenü „App installieren“ wählen oder oben auf „App installieren“ tippen, falls angezeigt.</p>
+        <h3>Sind die Ergebnisse eine Diagnose?</h3>
+        <p>Nein. Die Tests dienen der Orientierung und Unterhaltung. Bei Auffälligkeiten wende dich an eine Ärztin, einen Arzt oder eine andere Fachstelle.</p>
+      </div></details>
+      <details class="card legal" id="info-licenses"><summary>Open-Source-Lizenzen</summary><div class="legal-body" id="licenses-body"></div></details>
+    </div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   APP-RAHMEN: Version, Einstellungen, Bereiche, Tests laden,
+   Ergebnisse, Offline, Info & Rechtliches
+   ============================================================ */
+const APP_VERSION = '1.1.0';           // gleicher Wert wie in sw.js
+const CONFIG = window.PRUEFSTAND_CONFIG || {};
+const SITE = Object.assign({ name: 'Prüfstand', tld: '' }, CONFIG.seite);
+const TESTS = window.TESTS || [];
+const BEREICHE = window.BEREICHE || [];
+document.querySelectorAll('.app-version').forEach(el => { el.textContent = APP_VERSION; });
+document.querySelectorAll('.site-name').forEach(el => { el.textContent = SITE.name + SITE.tld; });
+document.getElementById('wordmark').firstChild.textContent = SITE.name;
+document.querySelector('#wordmark .tld').textContent = SITE.tld;
+
+function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) { /* privater Modus */ } }
+function escHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+const svgIcon = (d, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  close: svgIcon('<path d="M6 6l12 12M18 6 6 18"/>', 2),
+  right: svgIcon('<path d="M9 18l6-6-6-6"/>', 2.2),
+  trash: svgIcon('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>')
+};
+function showStatus(el, msg, type){ el.textContent = msg; el.className = 'status show' + (type ? ' ' + type : ''); }
+// Zweistufiges Bestätigen ohne Browser-Dialog: erstes Tippen fragt, zweites führt aus
+function confirmTap(btn, label, fn){
+  btn.addEventListener('click', () => {
+    if (btn.dataset.armed) { clearTimeout(+btn.dataset.armed); delete btn.dataset.armed; btn.textContent = label; btn.classList.remove('confirming'); fn(); return; }
+    btn.textContent = 'Zum Bestätigen erneut tippen'; btn.classList.add('confirming');
+    btn.dataset.armed = String(setTimeout(() => { delete btn.dataset.armed; btn.textContent = label; btn.classList.remove('confirming'); }, 4000));
+  });
+}
+
+/* ---------- Einstellungen (werden nur auf diesem Gerät gespeichert) ---------- */
+const SETTINGS_KEY = 'pruefstand:einstellungen';
+const SETTINGS_DEFAULT = { theme: 'system', fontAuto: true, fontScale: 1, start: 'uebersicht', intro: true, saveResults: true };
+const Settings = (() => {
+  let s = Object.assign({}, SETTINGS_DEFAULT);
+  const saved = lsGet(SETTINGS_KEY);
+  if (saved) { try { Object.assign(s, JSON.parse(saved)); } catch (e) { /* beschädigt: Standard */ } }
+  const subs = [];
+  const save = () => lsSet(SETTINGS_KEY, JSON.stringify(s));
+  return {
+    get: k => s[k],
+    set(k, v){ if (s[k] === v) return; s[k] = v; save(); subs.forEach(f => f(k, v)); },
+    reset(){ s = Object.assign({}, SETTINGS_DEFAULT); save(); Object.keys(s).forEach(k => subs.forEach(f => f(k, s[k]))); },
+    on(f){ subs.push(f); }
+  };
+})();
+const isAppleMobile = () => /iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// Textgröße aus den iPhone-/iPad-Einstellungen (Dynamic Type); andere Geräte: 100 %
+function deviceFontScale(){
+  if (!isAppleMobile()) return 1;
+  try {
+    const e = document.createElement('span');
+    e.style.font = '-apple-system-body';
+    document.documentElement.appendChild(e);
+    const px = parseFloat(getComputedStyle(e).fontSize);
+    e.remove();
+    return px > 0 ? Math.min(1.35, Math.max(0.85, px / 17)) : 1;
+  } catch (e) { return 1; }
+}
+const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+const isDarkNow = () => Settings.get('theme') === 'dark' || (Settings.get('theme') === 'system' && !!(darkQuery && darkQuery.matches));
+function applyAppearance(){
+  const r = document.documentElement, t = Settings.get('theme');
+  if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t); else r.removeAttribute('data-theme');
+  r.style.setProperty('--fs', String(Settings.get('fontAuto') ? deviceFontScale() : (+Settings.get('fontScale') || 1)));
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.content = isDarkNow() ? '#0F1626' : '#0F172A';
+}
+Settings.on(k => { if (k === 'theme' || k === 'fontAuto' || k === 'fontScale') applyAppearance(); });
+if (darkQuery) {
+  const onSystemTheme = () => { applyAppearance(); window.dispatchEvent(new Event('pruefstand:theme')); };
+  if (darkQuery.addEventListener) darkQuery.addEventListener('change', onSystemTheme); else darkQuery.addListener(onSystemTheme);
+}
+applyAppearance();
+
+/* ---------- Hinweise (Toasts) ---------- */
+function toast(msg, opts = {}){
+  const box = document.getElementById('toasts');
+  if (opts.id) { const old = box.querySelector(`[data-id="${opts.id}"]`); if (old) old.remove(); }
+  const el = document.createElement('div');
+  el.className = 'toast' + (opts.type === 'error' ? ' error' : '');
+  el.setAttribute('role', opts.type === 'error' ? 'alert' : 'status');
+  if (opts.id) el.dataset.id = opts.id;
+  const span = document.createElement('span'); span.textContent = msg; el.appendChild(span);
+  const close = () => el.remove();
+  if (opts.action) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = opts.action.label;
+    b.addEventListener('click', () => { close(); opts.action.fn(); });
+    el.appendChild(b);
+  }
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.setAttribute('aria-label', 'Hinweis schließen'); x.innerHTML = ICONS.close;
+  x.addEventListener('click', close); el.appendChild(x);
+  box.appendChild(el);
+  while (box.children.length > 3) box.firstChild.remove();
+  const ms = opts.timeout === undefined ? 5000 : opts.timeout;
+  if (ms) setTimeout(close, ms);
+  return el;
+}
+
+/* ---------- Unerwartete Fehler sichtbar machen statt still zu scheitern ---------- */
+let _lastErrToast = 0;
+function reportUnexpected(err){
+  const msg = String((err && err.message) || err || '');
+  if (/ResizeObserver/i.test(msg)) return;
+  console.error(err);
+  if (Date.now() - _lastErrToast < 4000) return;
+  _lastErrToast = Date.now();
+  toast('Unerwarteter Fehler' + (msg ? ': ' + msg.slice(0, 140) : '') + '. Falls etwas nicht mehr reagiert, lade die Seite neu.', { type: 'error', timeout: 9000, action: { label: 'Neu laden', fn: () => location.reload() } });
+}
+window.addEventListener('error', e => { if (e.error || e.message) reportUnexpected(e.error || e.message); });
+window.addEventListener('unhandledrejection', e => reportUnexpected(e.reason));
+
+/* ---------- Ergebnisse (nur auf diesem Gerät) ---------- */
+const RESULTS_KEY = 'pruefstand:ergebnisse';
+const Results = (() => {
+  let list = [];
+  try { list = JSON.parse(lsGet(RESULTS_KEY) || '[]'); if (!Array.isArray(list)) list = []; } catch (e) { list = []; }
+  const subs = [];
+  const save = () => { lsSet(RESULTS_KEY, JSON.stringify(list)); subs.forEach(f => f(list)); };
+  return {
+    all: () => list.slice(),
+    add(r){ list.unshift(r); if (list.length > 200) list.length = 200; save(); },
+    remove(id){ list = list.filter(r => r.id !== id); save(); },
+    clear(){ list = []; save(); },
+    on(f){ subs.push(f); }
+  };
+})();
+/* ---------- Teilnehmer: Name und Einwilligung (nur auf diesem Gerät gemerkt) ---------- */
+const PRIVACY_VERSION = '2026-12-v2';
+const Participant = (() => {
+  const KEY = 'pruefstand:teilnehmer';
+  let p = {};
+  try { p = JSON.parse(lsGet(KEY) || '{}') || {}; } catch (e) { p = {}; }
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+  if (!p.id) { p.id = uuid(); lsSet(KEY, JSON.stringify(p)); }
+  const save = () => lsSet(KEY, JSON.stringify(p));
+  return {
+    uuid,
+    get id(){ return p.id; },
+    get name(){ return p.name || ''; },
+    ok: () => !!(p.name && p.ack === PRIVACY_VERSION),
+    setName(n){ p.name = String(n || '').replace(/\s+/g, ' ').trim().slice(0, 40); save(); },
+    confirm(n){ p.name = String(n || '').replace(/\s+/g, ' ').trim().slice(0, 40); p.ack = PRIVACY_VERSION; p.ackTs = Date.now(); p.age16 = true; save(); }
+  };
+})();
+
+/* ---------- Betreiber-Speicher (Supabase, nur der Betreiber kann lesen) ----------
+   Eingerichtet über config.js → speicher. Ohne Angaben bleiben Ergebnisse nur auf dem Gerät.
+   Jedes Ergebnis kommt erst in eine Warteschlange auf dem Gerät und wird gesendet, sobald es geht. */
+const Remote = (() => {
+  const cfg = CONFIG.speicher || {};
+  const url = String(cfg.supabaseUrl || '').replace(/\/+$/, ''), key = String(cfg.supabaseKey || '');
+  const enabled = /^https:\/\//.test(url) && key.length > 20;
+  const QKEY = 'pruefstand:warteschlange';
+  const headers = () => Object.assign({ apikey: key, 'Content-Type': 'application/json' }, /^eyJ/.test(key) ? { Authorization: 'Bearer ' + key } : {});
+  const loadQ = () => { try { const q = JSON.parse(lsGet(QKEY) || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } };
+  const saveQ = q => lsSet(QKEY, JSON.stringify(q.slice(-50)));
+  let flushing = null;
+  async function send(row){
+    const res = await fetch(url + '/rest/v1/ergebnisse', { method: 'POST', headers: Object.assign(headers(), { Prefer: 'return=minimal' }), body: JSON.stringify(row) });
+    if (res.ok || res.status === 409) return true;          // 409: schon gespeichert (erneuter Versuch)
+    if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) { console.error('Ergebnis abgelehnt', res.status, await res.text().catch(() => '')); return true; }
+    throw new Error('HTTP ' + res.status);
+  }
+  function flush(){
+    if (!enabled || flushing || navigator.onLine === false) return flushing || Promise.resolve();
+    flushing = (async () => {
+      let q = loadQ();
+      while (q.length) {
+        try { await send(q[0]); } catch (e) { break; }
+        q = loadQ().filter(x => x.id !== q[0].id); saveQ(q);
+      }
+    })().finally(() => { flushing = null; });
+    return flushing;
+  }
+  window.addEventListener('online', () => flush());
+  if (enabled) setTimeout(flush, 1500);
+  return {
+    enabled,
+    submit(row){ if (!enabled) return false; const q = loadQ(); q.push(row); saveQ(q); flush(); return true; },
+    pending: () => loadQ().length,
+    async iqDistribution(){
+      const res = await fetch(url + '/rest/v1/rpc/iq_verteilung', { method: 'POST', headers: headers(), body: '{}' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const d = await res.json();
+      return (Array.isArray(d) ? d : []).map(x => typeof x === 'object' && x ? Object.values(x)[0] : x);
+    }
+  };
+})();
+const fmtDate = t => new Date(t).toLocaleString('de-DE', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+/* ---------- Bereiche: Tab-Leiste und Testbereiche aus dem Verzeichnis ---------- */
+const MAX_TABS = 5;   // Übersicht + vier Tests – weitere Tests erreicht man über Übersicht und Begrüßung
+const panelsEl = document.getElementById('panels');
+TESTS.forEach(t => {
+  const s = document.createElement('section');
+  s.id = 'tab-' + t.id; s.className = 'tabpanel'; s.dataset.test = t.id;
+  s.innerHTML = '<div class="t-loading">Test wird geladen …</div>';
+  panelsEl.appendChild(s);
+});
+document.getElementById('tabbar').innerHTML = BEREICHE.slice(0, MAX_TABS).map(b =>
+  `<button type="button" data-tab="${escHtml(b.id)}">${svgIcon(b.icon)}${escHtml(b.name)}</button>`).join('');
+document.getElementById('set-start').innerHTML = BEREICHE.map(b => `<option value="${escHtml(b.id)}">${escHtml(b.name)}</option>`).join('') +
+  '<option value="last">Zuletzt genutzter Bereich</option>';
+const tabButtons = document.querySelectorAll('nav.tabbar button');
+
+/* ---------- Tests laden (erst beim ersten Öffnen) und einhängen ---------- */
+const defs = {}, mounted = {}, loading = {};
+window.TestHub = { define(id, impl){ defs[id] = impl; } };
+function loadFile(src){
+  return new Promise((res, rej) => {
+    const css = /\.css$/.test(src);
+    const el = document.createElement(css ? 'link' : 'script');
+    if (css) { el.rel = 'stylesheet'; el.href = './' + src; } else { el.src = './' + src; }
+    el.onload = () => res(); el.onerror = () => rej(new Error('Datei fehlt: ' + src));
+    document.head.appendChild(el);
+  });
+}
+function setRunning(on){ document.documentElement.classList.toggle('test-running', !!on); }
+function makeContext(meta, panel){
+  return {
+    meta, panel, toast, escHtml, settings: Settings,
+    openInfo: section => openInfo(section),
+    running: setRunning,
+    isActive: () => panel.classList.contains('active') && !document.documentElement.classList.contains('intro-open') && settingsEl.hidden && infoEl.hidden,
+    remote: Remote,
+    participant: Participant,
+    // r: { score (Zahl oder null), display (optional, z. B. „112“), unit (optional, z. B. „IQ“), headline, parts: [[Bezeichnung, Wert], …], details (optional, beliebige Daten für den Betreiber) }
+    // Rückgabe: { local: true/false, remote: true/false }
+    saveResult(r){
+      const parts = (r.parts || []).map(p => [String(p[0]), String(p[1])]);
+      const score = r.score == null || !isFinite(r.score) ? null : Math.round(r.score);
+      const local = !!Settings.get('saveResults');
+      if (local) Results.add({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), test: meta.id, date: Date.now(),
+        score, display: r.display ? String(r.display) : null, unit: r.unit ? String(r.unit) : null, headline: String(r.headline || ''), parts });
+      const remote = Remote.submit({ id: Participant.uuid(), teilnehmer_id: Participant.id, name: Participant.name || 'Ohne Namen', test: meta.id,
+        wert: score, einheit: r.unit ? String(r.unit).slice(0, 12) : null, kurzfazit: String(r.headline || '').slice(0, 200), teile: parts,
+        details: Object.assign({}, r.details || {}, { geraet: { art: matchMedia('(pointer: coarse)').matches ? 'Handy/Tablet' : 'Computer', breite: window.innerWidth, hoehe: window.innerHeight, dunkel: isDarkNow() } }), version: APP_VERSION, client_zeit: new Date().toISOString() });
+      return { local, remote };
+    }
+  };
+}
+function participantGate(panel, meta){
+  return new Promise(resolve => {
+    panel.innerHTML = `
+      <p class="section-title">${escHtml(meta.titel || meta.name)}</p>
+      <p class="section-sub">Bevor es losgeht: Wie heißt du? Dein Name erscheint zusammen mit deinen Ergebnissen beim Betreiber dieser Website.</p>
+      <form class="card" id="pg-form" novalidate>
+        <label class="field-label" for="pg-name" style="margin-top:0">Name oder Spitzname</label>
+        <input type="text" id="pg-name" maxlength="40" autocomplete="name" placeholder="z. B. Alex M." value="${escHtml(Participant.name)}">
+        <label class="pg-check"><input type="checkbox" id="pg-privacy"><span>Ich habe die <button type="button" class="linkbtn" data-info="privacy">Datenschutzerklärung</button> zur Kenntnis genommen. Mein Name, meine Ergebnisse und Antworten werden an den Betreiber übermittelt und dort gespeichert.</span></label>
+        <label class="pg-check"><input type="checkbox" id="pg-age"><span>Ich bin mindestens 16 Jahre alt oder habe die Zustimmung meiner Eltern.</span></label>
+        <button type="submit" class="btn" id="pg-go">Weiter zum Test</button>
+        <p class="hint warn" id="pg-msg" hidden></p>
+      </form>`;
+    const f = panel.querySelector('#pg-form'), msg = panel.querySelector('#pg-msg');
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const n = panel.querySelector('#pg-name').value.replace(/\s+/g, ' ').trim();
+      const say = t => { msg.textContent = t; msg.hidden = false; };
+      if (n.length < 2) return say('Bitte gib einen Namen mit mindestens 2 Zeichen ein.');
+      if (!panel.querySelector('#pg-privacy').checked) return say('Bitte bestätige, dass du die Datenschutzerklärung zur Kenntnis genommen hast.');
+      if (!panel.querySelector('#pg-age').checked) return say('Bitte bestätige dein Alter.');
+      Participant.confirm(n);
+      resolve();
+    });
+  });
+}
+async function ensureTest(id){
+  if (mounted[id]) return mounted[id];
+  const meta = TESTS.find(t => t.id === id), panel = document.getElementById('tab-' + id);
+  if (!meta || !panel) return null;
+  if (!Participant.ok()) {
+    if (!loading['gate:' + id]) loading['gate:' + id] = participantGate(panel, meta);
+    await loading['gate:' + id];
+    panel.innerHTML = '<div class="t-loading">Test wird geladen …</div>';
+  }
+  try {
+    if (!loading[id]) loading[id] = Promise.all((meta.files || []).map(loadFile));
+    await loading[id];
+    const impl = defs[id];
+    if (!impl) throw new Error('Test „' + meta.name + '“ hat sich nicht angemeldet (TestHub.define fehlt).');
+    panel.innerHTML = '';
+    impl.mount(panel, makeContext(meta, panel));
+    mounted[id] = impl;
+    return impl;
+  } catch (e) {
+    loading[id] = null;
+    panel.innerHTML = `<div class="status show error">Der Test konnte nicht geladen werden. ${navigator.onLine === false ? 'Du bist offline und der Test ist noch nicht auf dem Gerät gespeichert.' : 'Bitte lade die Seite neu.'}</div>`;
+    console.error(e);
+    return null;
+  }
+}
+let currentTabId = null;
+function selectTab(name){
+  const panel = document.getElementById('tab-' + name);
+  if (!panel) return;
+  if (currentTabId && currentTabId !== name && mounted[currentTabId] && mounted[currentTabId].hide) mounted[currentTabId].hide();
+  tabButtons.forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('active', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
+  document.querySelectorAll('.tabpanel').forEach(p => p.classList.toggle('active', p === panel));
+  currentTabId = name;
+  setRunning(false);
+  window.scrollTo(0, 0);
+  lsSet('pruefstand:letzter-bereich', name);
+  if (panel.dataset.test) ensureTest(name).then(impl => { if (impl && impl.show && currentTabId === name) impl.show(); });
+}
+tabButtons.forEach(btn => btn.addEventListener('click', () => selectTab(btn.dataset.tab)));
+
+/* ---------- Übersicht: alle Tests und gespeicherte Ergebnisse ---------- */
+function renderOverview(){
+  const res = Results.all();
+  document.getElementById('test-list').innerHTML = TESTS.map(t => {
+    const last = res.find(r => r.test === t.id);
+    const lastTxt = !last ? '' : last.unit ? `${last.unit} ${last.display || last.score}` : last.score == null ? 'ohne Wert' : last.score + ' von 100';
+    const info = [t.umfang, t.dauer].filter(Boolean).join(' · ') + (last ? ` · zuletzt ${lastTxt}` : '');
+    return `<button type="button" class="tcard" data-open="${escHtml(t.id)}"><span class="ticon">${svgIcon(t.icon)}</span>
+      <span class="tmeta"><span class="tname">${escHtml(t.titel || t.name)}</span><span class="tdesc">${escHtml(t.desc)}</span><span class="tinfo">${escHtml(info)}</span></span>${ICONS.right}</button>`;
+  }).join('');
+  const box = document.getElementById('result-list');
+  if (!res.length) {
+    box.innerHTML = `<div class="empty-card">${Settings.get('saveResults') ? 'Noch keine Ergebnisse. Sie erscheinen hier, sobald du einen Test abgeschlossen hast.' : 'Das Speichern von Ergebnissen ist in den Einstellungen ausgeschaltet.'}</div>`;
+    return;
+  }
+  box.innerHTML = res.map(r => {
+    const t = TESTS.find(x => x.id === r.test) || { name: r.test, icon: '' };
+    return `<div class="rcard"><div class="rtop">${t.icon ? `<span style="display:flex;width:18px;height:18px">${svgIcon(t.icon)}</span>` : ''}<b>${escHtml(t.name)}</b><time>${escHtml(fmtDate(r.date))}</time>
+      <button type="button" class="iconbtn" data-del="${escHtml(r.id)}" aria-label="Ergebnis löschen" title="Ergebnis löschen">${ICONS.trash}</button></div>
+      <div class="rmain"><span class="rscore${r.score == null && !r.display ? ' none' : ''}">${r.unit ? `<small>${escHtml(r.unit)}</small>` : ''}${r.display ? escHtml(r.display) : r.score == null ? '–' : escHtml(r.score)}</span><div><p class="rhead">${escHtml(r.headline)}</p>
+      <p class="rparts">${(r.parts || []).map(p => escHtml(p[0]) + ' ' + escHtml(p[1])).join(' · ')}</p></div></div></div>`;
+  }).join('');
+}
+document.getElementById('test-list').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) selectTab(b.dataset.open); });
+document.getElementById('result-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  Results.remove(b.dataset.del); toast('Ergebnis gelöscht.', { id: 'del' });
+});
+Results.on(renderOverview);
+Settings.on(k => { if (k === 'saveResults') renderOverview(); });
+renderOverview();
+
+/* ---------- Online/Offline ---------- */
+const netChip = document.getElementById('net-chip');
+function updateNet(announce){
+  const off = navigator.onLine === false;
+  netChip.hidden = !off;
+  if (announce) toast(off ? 'Keine Internetverbindung – die Tests funktionieren trotzdem weiter.' : 'Wieder online.', { id: 'net', timeout: off ? 6000 : 2500 });
+}
+window.addEventListener('online', () => updateNet(true));
+window.addEventListener('offline', () => updateNet(true));
+updateNet(false);
+
+/* ---------- Service Worker: Offline-Speicher & Updates ---------- */
+let swReg = null, swStatus = null;
+function setStatusRow(id, state, text){
+  const li = document.getElementById(id);
+  if (!li) return;
+  li.className = state || '';
+  li.querySelector('b').textContent = text;
+}
+function renderSwStatus(){
+  if (!('serviceWorker' in navigator)) { setStatusRow('st-offline', 'bad', 'vom Browser nicht unterstützt'); return; }
+  if (!swStatus) { setStatusRow('st-offline', 'busy', 'wird vorbereitet …'); return; }
+  setStatusRow('st-offline', swStatus.offline ? 'ok' : 'busy', swStatus.offline ? 'bereit' : 'wird vorbereitet …');
+}
+function askSw(type){
+  const target = navigator.serviceWorker && (navigator.serviceWorker.controller || (swReg && swReg.active));
+  if (target) target.postMessage({ type });
+}
+if ('serviceWorker' in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('message', e => {
+    const d = e.data || {};
+    if (d.type !== 'status') return;
+    const wasOffline = swStatus && swStatus.offline;
+    swStatus = d;
+    renderSwStatus();
+    if (d.offline && !wasOffline && !lsGet('pruefstand:offline-bereit')) {
+      lsSet('pruefstand:offline-bereit', '1');
+      toast('Die App ist jetzt auch offline verfügbar.', { id: 'offline-ready' });
+    }
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;   // erste Installation: kein Update
+    toast('Eine neue Version von ' + SITE.name + SITE.tld + ' ist verfügbar.', { id: 'update', timeout: 0, action: { label: 'Neu laden', fn: () => location.reload() } });
+  });
+  window.addEventListener('load', async () => {
+    try {
+      swReg = await navigator.serviceWorker.register('./sw.js');
+      await navigator.serviceWorker.ready;
+      askSw('status');
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+      if (standalone && navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }).catch(() => {});
+    } catch (e) {
+      setStatusRow('st-offline', 'bad', 'nicht verfügbar');
+    }
+  });
+}
+renderSwStatus();
+
+/* ---------- App installieren ---------- */
+let installPrompt = null;
+const installBtn = document.getElementById('install-btn'), installHint = document.getElementById('install-hint');
+function renderInstall(){
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  installBtn.hidden = !installPrompt || standalone;
+  let hint = '';
+  if (standalone) hint = 'Die App ist auf diesem Gerät installiert.';
+  else if (ios) hint = 'Zum Installieren in Safari auf „Teilen“ und dann „Zum Home-Bildschirm“ tippen.';
+  else if (!installPrompt) hint = 'Zum Installieren im Browsermenü „App installieren“ bzw. „Zum Startbildschirm hinzufügen“ wählen.';
+  installHint.textContent = hint;
+  installHint.hidden = !hint;
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; renderInstall(); });
+window.addEventListener('appinstalled', () => { installPrompt = null; renderInstall(); toast(SITE.name + SITE.tld + ' wurde installiert.'); });
+installBtn.addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  try { await installPrompt.userChoice; } catch (e) { /* abgebrochen */ }
+  installPrompt = null; renderInstall();
+});
+renderInstall();
+
+/* ---------- Nach Updates suchen ---------- */
+document.getElementById('update-btn').addEventListener('click', async () => {
+  const st = document.getElementById('update-status');
+  if (navigator.onLine === false) { showStatus(st, 'Keine Internetverbindung – bitte später erneut versuchen.', 'error'); return; }
+  if (!swReg) { showStatus(st, 'Updates werden automatisch beim Öffnen der Seite geladen.'); return; }
+  showStatus(st, 'Suche nach Updates …');
+  try {
+    await swReg.update();
+    if (swReg.installing || swReg.waiting) showStatus(st, 'Eine neue Version wird geladen – gleich erscheint ein Hinweis zum Neuladen.', 'ok');
+    else showStatus(st, `Du nutzt die aktuelle Version (${APP_VERSION}).`, 'ok');
+  } catch (e) {
+    showStatus(st, 'Die Suche nach Updates ist fehlgeschlagen. Bitte später erneut versuchen.', 'error');
+  }
+});
+
+/* ---------- Info & Rechtliches ---------- */
+const infoEl = document.getElementById('info');
+const settingsEl = document.getElementById('settings');
+function renderStorage(){
+  if (!(navigator.storage && navigator.storage.estimate)) { setStatusRow('st-storage', '', 'unbekannt'); return; }
+  navigator.storage.estimate().then(est => {
+    const mb = (est.usage || 0) / 1048576;
+    setStatusRow('st-storage', '', mb < 0.1 ? 'unter 0,1 MB' : mb.toFixed(1).replace('.', ',') + ' MB');
+  }).catch(() => setStatusRow('st-storage', '', 'unbekannt'));
+}
+function openInfo(section){
+  if (infoEl.hidden) {
+    infoEl.hidden = false;
+    document.body.style.overflow = 'hidden';
+    try { history.pushState({ hubInfo: true }, '', '#info'); } catch (e) { /* egal */ }
+  }
+  renderSwStatus(); renderInstall(); renderStorage(); askSw('status');
+  const body = document.getElementById('info-body');
+  const target = section && section !== 'about' ? document.getElementById('info-' + section) : null;
+  if (target && target.tagName === 'DETAILS') target.open = true;
+  requestAnimationFrame(() => { body.scrollTop = target ? target.offsetTop - 8 : 0; });
+  document.getElementById('info-close').focus({ preventScroll: true });
+}
+function hideInfo(){
+  infoEl.hidden = true;
+  if (settingsEl.hidden) document.body.style.overflow = '';
+}
+function closeInfo(){
+  if (history.state && history.state.hubInfo) history.back(); else hideInfo();
+}
+window.addEventListener('popstate', () => { if (!infoEl.hidden) hideInfo(); });
+document.getElementById('info-close').addEventListener('click', closeInfo);
+infoEl.addEventListener('click', e => { if (e.target === infoEl) closeInfo(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !infoEl.hidden) closeInfo(); });
+// Info-Links überall (auch in Tests): <button data-info="tests|privacy|imprint|about|licenses">
+document.addEventListener('click', e => { const b = e.target.closest('[data-info]'); if (b) openInfo(b.dataset.info); });
+
+/* ---------- Einstellungsfenster ---------- */
+(() => {
+  const $ = id => document.getElementById(id);
+  const segActive = (id, v) => document.querySelectorAll('#' + id + ' button').forEach(b => {
+    const on = b.dataset.v === String(v);
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const pct = f => Math.round(f * 100) + ' %';
+  function render(){
+    const t = Settings.get('theme');
+    segActive('set-theme', t);
+    $('set-theme-hint').textContent = t === 'system'
+      ? `Folgt der Einstellung deines Geräts – gerade ${darkQuery && darkQuery.matches ? 'dunkel' : 'hell'}.`
+      : t === 'dark' ? 'Die App bleibt immer dunkel.' : 'Die App bleibt immer hell.';
+    const auto = !!Settings.get('fontAuto');
+    $('set-font-auto').checked = auto;
+    $('set-font-manual').hidden = auto;
+    $('set-font-auto-hint').textContent = isAppleMobile()
+      ? `Übernimmt die Textgröße aus den Einstellungen deines Geräts (gerade ${pct(deviceFontScale())}).`
+      : 'Nutzt die Standardgröße deines Browsers.';
+    segActive('set-font', Settings.get('fontScale'));
+    $('set-start').value = Settings.get('start');
+    $('set-intro').checked = Settings.get('intro') !== false;
+    $('set-save').checked = !!Settings.get('saveResults');
+    if (document.activeElement !== $('set-name')) $('set-name').value = Participant.name;
+    $('set-name-hint').textContent = Remote.enabled ? 'Wird mit deinen Ergebnissen an den Betreiber übermittelt.' + (Remote.pending() ? ` Noch nicht gesendet: ${Remote.pending()}.` : '') : 'Wird mit deinen Ergebnissen gespeichert.';
+    renderSummary();
+  }
+  function renderSummary(){
+    const n = Results.all().length;
+    $('set-data-summary').textContent = n ? `Gespeichert: ${n} ${n === 1 ? 'Ergebnis' : 'Ergebnisse'}.` : '';
+    $('set-data-summary').hidden = !n;
+    $('set-clear-results').disabled = !n;
+  }
+  document.querySelectorAll('#set-theme button').forEach(b => b.addEventListener('click', () => Settings.set('theme', b.dataset.v)));
+  $('set-font-auto').addEventListener('change', e => {
+    if (!e.target.checked && Settings.get('fontAuto')) Settings.set('fontScale', [0.9, 1, 1.12, 1.25].reduce((a, v) => Math.abs(v - deviceFontScale()) < Math.abs(a - deviceFontScale()) ? v : a, 1));
+    Settings.set('fontAuto', e.target.checked);
+  });
+  document.querySelectorAll('#set-font button').forEach(b => b.addEventListener('click', () => Settings.set('fontScale', +b.dataset.v)));
+  $('set-start').addEventListener('change', e => Settings.set('start', e.target.value));
+  $('set-intro').addEventListener('change', e => Settings.set('intro', e.target.checked));
+  $('set-save').addEventListener('change', e => Settings.set('saveResults', e.target.checked));
+  $('set-name').addEventListener('change', e => { const n = e.target.value.replace(/\s+/g, ' ').trim(); if (n.length >= 2) { Participant.setName(n); toast('Name gespeichert.', { id: 'name' }); } else e.target.value = Participant.name; });
+  Settings.on(render);
+  Results.on(renderSummary);
+  window.addEventListener('pruefstand:theme', render);
+  confirmTap($('set-clear-results'), 'Alle Ergebnisse löschen', () => {
+    Results.clear();
+    showStatus($('set-status'), 'Alle Ergebnisse wurden gelöscht.', 'ok');
+  });
+  confirmTap($('set-reset'), 'Alle Einstellungen zurücksetzen', () => {
+    Settings.reset();
+    showStatus($('set-status'), 'Alle Einstellungen wurden zurückgesetzt.', 'ok');
+  });
+
+  function openSettings(){
+    if (settingsEl.hidden) {
+      settingsEl.hidden = false;
+      document.body.style.overflow = 'hidden';
+      try { history.pushState({ hubSettings: true }, '', '#einstellungen'); } catch (e) { /* egal */ }
+    }
+    $('set-status').className = 'status';
+    render();
+    settingsEl.querySelector('.overlay-body').scrollTop = 0;
+    $('settings-close').focus({ preventScroll: true });
+  }
+  function hideSettings(){
+    settingsEl.hidden = true;
+    if (infoEl.hidden) document.body.style.overflow = '';
+  }
+  function closeSettings(){
+    if (history.state && history.state.hubSettings) history.back(); else hideSettings();
+  }
+  $('settings-open').addEventListener('click', openSettings);
+  $('settings-close').addEventListener('click', closeSettings);
+  window.addEventListener('popstate', () => {
+    if (settingsEl.hidden) return;
+    if (history.state && history.state.hubSettings) document.body.style.overflow = 'hidden';   // Info geschlossen, Einstellungen bleiben
+    else if (infoEl.hidden) hideSettings();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !settingsEl.hidden && infoEl.hidden) closeSettings(); });
+  if (location.hash === '#einstellungen') {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ }
+    openSettings();
+  }
+})();
+
+(function renderLegal(){
+  const a = CONFIG.anbieter || {};
+  const host = CONFIG.hosting || {};
+  const line = v => v ? escHtml(v) + '<br>' : '';
+  const hasImprint = !!(a.name && a.strasse && a.ort && a.email);
+  const address = line(a.name) + line(a.zusatz) + line(a.strasse) + line(a.ort) + (a.land && a.land !== 'Deutschland' ? line(a.land) : '');
+  let imp = '';
+  if (!hasImprint) {
+    imp += '<p class="warnbox">Die Anbieterangaben sind noch nicht vollständig hinterlegt. Betreiber: bitte Name, Anschrift und E-Mail in der Datei <b>config.js</b> eintragen.</p>';
+  }
+  if (a.name) {
+    imp += '<h3>Angaben gemäß § 5 DDG</h3><p>' + address + '</p>';
+    if (a.vertreten) imp += '<p>' + escHtml(a.vertreten) + '</p>';
+    imp += '<h3>Kontakt</h3><p>' + (a.telefon ? 'Telefon: ' + escHtml(a.telefon) + '<br>' : '') +
+      (a.email ? 'E-Mail: <a href="mailto:' + escHtml(a.email) + '">' + escHtml(a.email) + '</a>' : '') + '</p>';
+    if (a.register) imp += '<h3>Registereintrag</h3><p>' + escHtml(a.register) + '</p>';
+    if (a.ustId) imp += '<h3>Umsatzsteuer-ID</h3><p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: ' + escHtml(a.ustId) + '</p>';
+    if (a.wirtschaftsId) imp += '<h3>Wirtschafts-ID</h3><p>' + escHtml(a.wirtschaftsId) + '</p>';
+    if (a.verantwortlich) imp += '<h3>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h3><p>' + escHtml(a.verantwortlich) + '</p>';
+    imp += '<h3>Haftung für Inhalte</h3><p>Die Tests wurden mit Sorgfalt erstellt. Für Richtigkeit und Vollständigkeit der Testergebnisse kann keine Gewähr übernommen werden; sie dienen nur der Orientierung.</p>';
+    imp += '<h3>Verbraucherstreitbeilegung</h3><p>Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>';
+  }
+  document.getElementById('imprint-body').innerHTML = imp;
+
+  document.getElementById('tests-body').innerHTML =
+    '<p>Alle Tests auf dieser Website sind Selbsttests zur Orientierung und Unterhaltung. Sie stellen keine Diagnose und ersetzen keine Untersuchung oder Beratung durch eine Fachperson.</p>' +
+    TESTS.map(t => '<h3>' + escHtml(t.titel || t.name) + '</h3><p>' + escHtml(t.hinweis || '') + '</p>').join('');
+
+  const who = a.name ? '<p>' + address + (a.email ? 'E-Mail: <a href="mailto:' + escHtml(a.email) + '">' + escHtml(a.email) + '</a>' : '') + '</p>' : '<p>Siehe Impressum.</p>';
+  const hostName = escHtml(host.name || 'unseren Hosting-Anbieter');
+  const store = CONFIG.speicher || {};
+  const storeName = escHtml(store.anbieter || 'Supabase Inc., 970 Toa Payoh North #07-04, Singapur 318992');
+  const storeRegion = escHtml(store.region || 'EU (Frankfurt am Main)');
+  const contact = a.email ? '<a href="mailto:' + escHtml(a.email) + '">' + escHtml(a.email) + '</a>' : 'die im Impressum genannte E-Mail-Adresse';
+  document.getElementById('privacy-body').innerHTML =
+    '<h3>1. Verantwortlicher</h3>' + who +
+    '<h3>2. Welche Daten wir verarbeiten</h3><ul>' +
+      '<li><b>Name:</b> der Name oder Spitzname, den du vor dem ersten Test angibst.</li>' +
+      '<li><b>Testdaten:</b> dein Ergebnis (z. B. geschätzter IQ, Bereichswerte, Farbsehen je Achse), deine Antworten je Aufgabe (richtig oder falsch, Bearbeitungszeit), Datum und Uhrzeit, Zahl der Durchgänge und ein eingelöster Code.</li>' +
+      '<li><b>Kennung:</b> eine zufällige Teilnehmerkennung, die dein Browser erzeugt, damit mehrere Ergebnisse derselben Person zugeordnet werden können. Sie enthält keine Angaben über dich.</li>' +
+      '<li><b>Bestätigungen:</b> wann du die Kenntnisnahme dieser Datenschutzerklärung und dein Mindestalter bestätigt hast (nur auf deinem Gerät).</li>' +
+      '<li><b>Server-Logdaten</b> beim Aufruf der Website (siehe Abschnitt 5).</li></ul>' +
+    '<h3>3. Zwecke und Rechtsgrundlagen</h3><ul>' +
+      '<li><b>Durchführung und Auswertung der Tests:</b> Art. 6 Abs. 1 lit. b DSGVO (Nutzungsvertrag).</li>' +
+      '<li><b>Speicherung der Ergebnisse beim Betreiber:</b> damit wir die Teilnahmen nachvollziehen, die Aufgaben kalibrieren und die Tests verbessern können, auf Grundlage unseres berechtigten Interesses an fairen und genauen Tests, Art. 6 Abs. 1 lit. f DSGVO. Du kannst jederzeit widersprechen (Abschnitt 8).</li>' +
+      '<li><b>Vergleich mit anderen Teilnehmern:</b> beim IQ-Test berechnen wir aus allen gespeicherten IQ-Werten eine anonyme Verteilung. Namen werden dabei nicht angezeigt.</li>' +
+      '<li><b>Betrieb und Sicherheit der Website:</b> Art. 6 Abs. 1 lit. f DSGVO.</li></ul>' +
+    '<h3>4. Wer deine Daten sieht und wo sie liegen</h3><p>Deine Ergebnisse werden nach jedem abgeschlossenen Test an unsere Datenbank übermittelt. Lesen kann sie ausschließlich der Betreiber nach Anmeldung; andere Teilnehmer und Besucher haben keinen Zugriff. Die Datenbank betreibt ' + storeName + ' als Auftragsverarbeiter (Art. 28 DSGVO) mit Serverstandort ' + storeRegion + '. Soweit dabei ein Zugriff aus Drittländern möglich ist, erfolgt er auf Grundlage von Standardvertragsklauseln (Art. 46 DSGVO). Wir verkaufen keine Daten und geben sie nicht zu Werbezwecken weiter.</p>' +
+    '<h3>5. Bereitstellung der Website (Server-Logdateien)</h3><p>Die Website wird über ' + hostName + (host.anbieter ? ' (' + escHtml(host.anbieter) + ')' : '') + ' ausgeliefert. Beim Abruf verarbeitet der Hosting-Anbieter technisch notwendige Daten: IP-Adresse, Datum und Uhrzeit, abgerufene Datei, übertragene Datenmenge, Browser und Betriebssystem sowie ggf. die zuvor besuchte Seite. Dies dient der Auslieferung und der Sicherheit des Angebots (Art. 6 Abs. 1 lit. f DSGVO). Werden dabei Daten in die USA übermittelt, geschieht dies auf Grundlage des Angemessenheitsbeschlusses zum EU-US Data Privacy Framework (Art. 45 DSGVO) bzw. von Standardvertragsklauseln (Art. 46 DSGVO).' +
+      (host.datenschutz ? ' Weitere Informationen: <a href="' + escHtml(host.datenschutz) + '" target="_blank" rel="noopener">Datenschutzhinweise des Hosting-Anbieters</a>.' : '') + '</p>' +
+    '<h3>6. Speicherung auf deinem Gerät</h3><p>Im lokalen Speicher deines Browsers (localStorage) legt die Website deinen Namen, deine Teilnehmerkennung, deine Bestätigungen, deine Einstellungen, beim IQ-Test die bereits gesehenen Aufgaben, die Zahl deiner Durchgänge und deinen Zugangsstatus sowie – wenn erlaubt – eine Kopie deiner Ergebnisse ab. Noch nicht gesendete Ergebnisse warten dort, bis eine Verbindung besteht. Für den Offline-Betrieb speichert der Browser die Programmdateien (Service Worker/Cache). Diese Speicherung ist für die gewünschten Funktionen unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies, Analyse- oder Werbedienste setzen wir nicht ein; Schriften werden nicht von fremden Servern geladen.</p>' +
+    '<h3>7. Speicherdauer</h3><p>Testergebnisse speichern wir, solange sie für die genannten Zwecke nötig sind, und löschen sie spätestens 24 Monate nach deiner letzten Teilnahme oder früher auf deinen Wunsch. Zusammengefasste, anonyme Statistiken können wir darüber hinaus behalten.</p>' +
+    '<h3>8. Deine Rechte</h3><p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). <b>Widerspruchsrecht:</b> Der Verarbeitung auf Grundlage unseres berechtigten Interesses kannst du jederzeit widersprechen (Art. 21). Eine formlose E-Mail an ' + contact + ' genügt; nenne dabei deinen Namen, damit wir deine Einträge finden. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO).</p>' +
+    '<h3>9. Kein Diagnoseinstrument, Mindestalter</h3><p>Die Ergebnisse werden automatisch berechnet und dienen der Unterhaltung und Selbsteinschätzung. Sie haben keine rechtliche oder ähnlich erhebliche Wirkung für dich (Art. 22 DSGVO). Die Website richtet sich an Personen ab 16 Jahren; Jüngere nur mit Zustimmung ihrer Eltern.</p>' +
+    '<p class="muted">Stand: ' + escHtml(CONFIG.datenschutzStand || '') + '</p>';
+
+  const LIBS = [
+    ['three.js r128 (Startbildschirm)', 'three.js-Autoren', 'MIT', 'vendor/three/LICENSE.txt'],
+    ['Schrift „Inter“', 'Rasmus Andersson', 'SIL OFL 1.1', 'vendor/fonts/LICENSE-Inter.txt']
+  ];
+  document.getElementById('licenses-body').innerHTML =
+    '<p>' + escHtml(SITE.name + SITE.tld) + ' nutzt die folgende Open-Source-Software. Vielen Dank an alle Beteiligten. Die Tests selbst – Aufgaben, Tafeln, Grafiken, Auswertung und Texte – sind eigene Werke.</p><ul class="lic">' +
+    LIBS.map(l => `<li><b>${escHtml(l[0])}</b><br><span class="muted">${escHtml(l[1])} · ${escHtml(l[2])} · <a href="./${l[3]}" target="_blank" rel="noopener">Lizenztext</a></span></li>`).join('') + '</ul>';
+  if (!hasImprint) console.warn(SITE.name + ': Impressum unvollständig – bitte config.js ausfüllen.');
+})();
+if (location.hash === '#info') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } openInfo('about'); }
+
+/* Logo und Name in der Kopfleiste: zurück zur Testauswahl */
+(() => {
+  const open = () => { if (window.HubIntro) window.HubIntro.show({ splash: false }); };
+  document.getElementById('brand-home').addEventListener('click', open);
+  document.getElementById('wordmark').addEventListener('click', open);
+})();
+
+/* Startbereich: Direktsprung (?tab=farbsehen, App-Verknüpfungen) oder aus den Einstellungen */
+(() => {
+  const t = new URLSearchParams(location.search).get('tab');
+  const start = Settings.get('start') === 'last' ? lsGet('pruefstand:letzter-bereich') : Settings.get('start');
+  const pick = [t, start, 'uebersicht'].find(id => id && document.getElementById('tab-' + id));
+  selectTab(pick);
+})();
+</script>
+</body>
+</html>

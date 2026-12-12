@@ -1,0 +1,26 @@
+{
+  "name": "Prüfstand – IQ-Test und Farbsehtest",
+  "short_name": "Prüfstand",
+  "description": "IQ-Test und Farbsehtest direkt im Browser. Kein Konto nötig.",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "de",
+  "dir": "ltr",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "categories": ["health", "education", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Alle Tests und Ergebnisse", "short_name": "Übersicht", "url": "./index.html?tab=uebersicht", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "IQ-Test starten", "short_name": "IQ-Test", "url": "./index.html?tab=iq", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Farbsehtest starten", "short_name": "Farbsehen", "url": "./index.html?tab=farbsehen", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

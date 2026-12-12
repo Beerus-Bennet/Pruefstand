@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin – Prüfstand</title>
+<meta name="theme-color" content="#0F172A">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="../icons/favicon.svg">
+<link rel="stylesheet" href="basis.css">
+<style>
+  :root{ --shell: 1120px; }
+  .shell{ min-height:100vh; }
+  main{ padding: 24px 20px 48px; }
+  .ad-login{ max-width:420px; margin:6vh auto 0; }
+  .ad-login input[type=email], .ad-login input[type=password]{
+    width:100%; height:46px; padding:0 13px; font-size:16px; color: var(--text); background: var(--surface);
+    border:1px solid var(--border-strong); border-radius: var(--r); outline:none;
+  }
+  .ad-login input:focus{ border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
+  .ad-kpis{ display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:10px; margin: 4px 0 18px; }
+  .ad-kpi{ background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); padding:14px 16px; box-shadow: var(--shadow-sm); }
+  .ad-kpi b{ display:block; font-size:26px; font-weight:700; letter-spacing:-.02em; font-variant-numeric: tabular-nums; }
+  .ad-kpi span{ font-size:13px; color: var(--text-3); }
+  .ad-tools{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+  .ad-tools input[type=search]{ flex:1; min-width:200px; height:42px; padding:0 13px; font-size:15px; color: var(--text); background: var(--surface); border:1px solid var(--border-strong); border-radius: var(--r); outline:none; }
+  .ad-tools input[type=search]:focus{ border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
+  .ad-tools .btn{ width:auto; margin:0; min-height:42px; padding:8px 14px; font-size:14px; }
+  .ad-table-wrap{ background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow:auto; }
+  table.ad{ width:100%; border-collapse:collapse; font-size:14px; }
+  table.ad th{ text-align:left; font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color: var(--text-3); padding:11px 14px; border-bottom:1px solid var(--border); white-space:nowrap; background: var(--surface-2); position:sticky; top:0; }
+  table.ad td{ padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+  table.ad tr:last-child td{ border-bottom:none; }
+  table.ad tbody tr.click{ cursor:pointer; }
+  table.ad tbody tr.click:hover td{ background: var(--zebra); }
+  table.ad .num{ text-align:right; font-variant-numeric: tabular-nums; white-space:nowrap; }
+  table.ad .big{ font-size:17px; font-weight:700; color: var(--primary); }
+  table.ad small{ display:block; color: var(--text-3); font-size:12.5px; margin-top:2px; }
+  .ad-tag{ display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; background: var(--primary-50); color: var(--primary); white-space:nowrap; }
+  .ad-tag.fs{ background: var(--success-50); color: var(--success-text); }
+  .ad-person-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; margin-bottom:14px; }
+  .ad-person-head .section-title{ margin:0; }
+  .ad-res{ background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); padding:16px; margin-bottom:12px; box-shadow: var(--shadow-sm); }
+  .ad-res-top{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+  .ad-res-top time{ margin-left:auto; color: var(--text-3); font-size:13px; font-variant-numeric: tabular-nums; }
+  .ad-res-val{ font-size:30px; font-weight:700; letter-spacing:-.03em; color: var(--primary); line-height:1; }
+  .ad-res-val small{ font-size:12px; font-weight:600; color: var(--text-3); letter-spacing:.04em; margin-right:4px; }
+  .ad-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap:8px 18px; margin-top:14px; }
+  .ad-bar{ font-size:13px; }
+  .ad-bar .l{ display:flex; justify-content:space-between; color: var(--text-2); }
+  .ad-bar .t{ height:6px; border-radius:999px; background: var(--track); margin-top:4px; overflow:hidden; }
+  .ad-bar .t i{ display:block; height:100%; background: var(--primary); border-radius:999px; }
+  .ad-meta{ display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:12px; font-size:13px; color: var(--text-2); }
+  .ad-meta b{ color: var(--text); font-weight:600; }
+  details.ad-more{ margin-top:12px; }
+  details.ad-more summary{ cursor:pointer; color: var(--primary); font-size:13.5px; font-weight:500; }
+  details.ad-more table{ margin-top:8px; font-size:13px; }
+  details.ad-more td, details.ad-more th{ padding:6px 10px; }
+  .ad-res .linkbtn.del{ color: var(--danger); font-size:13px; }
+  .ad-empty{ padding:28px 16px; text-align:center; color: var(--text-3); }
+  .ad-setup ol{ padding-left:20px; margin:8px 0 0; line-height:1.65; color: var(--text-2); font-size:14px; }
+  .ad-setup code{ font-size:13px; background: var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:1px 5px; }
+  @media (max-width: 760px){ .ad-kpis{ grid-template-columns: repeat(2, minmax(0,1fr)); } .hide-s{ display:none; } }
+</style>
+<script>
+(function(){ try { var s = JSON.parse(localStorage.getItem('pruefstand:einstellungen') || '{}'); if (s.theme === 'light' || s.theme === 'dark') document.documentElement.setAttribute('data-theme', s.theme); } catch (e) {} })();
+</script>
+<script src="../config.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header class="appbar">
+    <div class="brand">
+      <a href="../" class="brand-home" aria-label="Zur Website"><img class="brand-logo" src="../icons/favicon.svg" alt="" width="30" height="30"></a>
+      <h1 class="wordmark"><span id="site-name">Prüfstand</span> <span class="tld">Admin</span></h1>
+      <div class="hdr-actions">
+        <button type="button" class="hdr-btn" id="reload" title="Neu laden" aria-label="Neu laden" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+        <button type="button" class="hdr-btn" id="logout" title="Abmelden" aria-label="Abmelden" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="app"><div class="t-loading">Wird geladen …</div></main>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   Admin-Ansicht: alle Teilnehmer und Ergebnisse.
+   Anmeldung über Supabase Auth (E-Mail + Passwort). Lesen dürfen nur Konten,
+   deren E-Mail in der Tabelle admins steht (siehe supabase/einrichtung.sql).
+   ============================================================ */
+const CONFIG = window.PRUEFSTAND_CONFIG || {};
+const ST = CONFIG.speicher || {};
+const URL_ = String(ST.supabaseUrl || '').replace(/\/+$/, ''), KEY = String(ST.supabaseKey || '');
+const SKEY = 'pruefstand:admin-sitzung';
+const app = document.getElementById('app');
+document.getElementById('site-name').textContent = ((CONFIG.seite || {}).name || 'Prüfstand');
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDT = t => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const fmtD = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
+const TESTNAME = { iq: 'IQ-Test', farbsehen: 'Farbsehen' };
+const CATS = { mem: 'Gedächtnis', spa: 'Räumliches Denken', log: 'Logisches Denken', num: 'Zahlenlogik', mat: 'Mustererkennung', ver: 'Sprachverständnis', mth: 'Mathematik', att: 'Konzentration' };
+const ACCESS = { free: 'Gratis', paid: 'Vollzugang', creator: 'Creatorcode', owner: 'Besitzer' };
+
+function toast(msg, err){
+  const box = document.getElementById('toasts'), el = document.createElement('div');
+  el.className = 'toast' + (err ? ' error' : ''); el.innerHTML = '<span></span>'; el.firstChild.textContent = msg;
+  box.appendChild(el); setTimeout(() => el.remove(), err ? 8000 : 3500);
+}
+
+/* ---------- Sitzung ---------- */
+let session = null;
+try { session = JSON.parse(sessionStorage.getItem(SKEY) || 'null'); } catch (e) {}
+const saveSession = s => { session = s; if (s) sessionStorage.setItem(SKEY, JSON.stringify(s)); else sessionStorage.removeItem(SKEY); };
+async function auth(grant, body){
+  const res = await fetch(URL_ + '/auth/v1/token?grant_type=' + grant, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error_description || d.msg || d.message || ('HTTP ' + res.status));
+  return { access: d.access_token, refresh: d.refresh_token, exp: Date.now() + (d.expires_in || 3600) * 1000, email: d.user && d.user.email };
+}
+async function token(){
+  if (!session) throw new Error('nicht angemeldet');
+  if (Date.now() > session.exp - 60000) saveSession(await auth('refresh_token', { refresh_token: session.refresh }));
+  return session.access;
+}
+async function api(path, opts = {}){
+  const res = await fetch(URL_ + '/rest/v1/' + path, Object.assign({}, opts, { headers: Object.assign({ apikey: KEY, Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' }, opts.headers || {}) }));
+  if (res.status === 401) { saveSession(null); render(); throw new Error('Sitzung abgelaufen'); }
+  if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text().catch(() => '')));
+  return res.status === 204 ? null : res.json();
+}
+
+/* ---------- Daten ---------- */
+let rows = [], view = { person: null, q: '', test: '' };
+async function loadAll(){
+  const out = [];
+  for (let off = 0; off < 50000; off += 1000) {
+    const part = await api(`ergebnisse?select=*&order=erstellt.desc&limit=1000&offset=${off}`);
+    out.push(...part);
+    if (part.length < 1000) break;
+  }
+  rows = out;
+}
+function people(){
+  const map = new Map();
+  for (const r of rows) {
+    let p = map.get(r.teilnehmer_id);
+    if (!p) { p = { id: r.teilnehmer_id, name: r.name, names: new Set(), res: [], last: r.erstellt }; map.set(r.teilnehmer_id, p); }
+    p.names.add(r.name); p.res.push(r);
+    if (r.erstellt > p.last) { p.last = r.erstellt; p.name = r.name; }
+  }
+  for (const p of map.values()) {
+    const iq = p.res.filter(r => r.test === 'iq' && r.wert != null);
+    p.bestIQ = iq.length ? Math.max(...iq.map(r => +r.wert)) : null;
+    p.lastIQ = iq.length ? +iq[0].wert : null;
+    p.iqRuns = iq.length;
+    p.iqDur = iq.length && iq[0].details ? iq[0].details.totalSec : null;
+    p.iqTyp = iq.length && iq[0].details ? iq[0].details.denktyp : null;
+    const fs = p.res.filter(r => r.test === 'farbsehen');
+    p.fs = fs.length ? fs[0] : null;
+  }
+  return [...map.values()].sort((a, b) => b.last.localeCompare(a.last));
+}
+
+/* ---------- Ansichten ---------- */
+function render(){
+  document.getElementById('logout').hidden = !session;
+  document.getElementById('reload').hidden = !session;
+  if (!URL_ || !KEY) return renderSetup();
+  if (!session) return renderLogin();
+  if (view.person) return renderPerson();
+  renderList();
+}
+function renderSetup(){
+  app.innerHTML = `<div class="ad-login ad-setup" style="max-width:640px">
+    <p class="section-title">Speicher noch nicht eingerichtet</p>
+    <p class="section-sub">Damit Ergebnisse aller Teilnehmer hier erscheinen, braucht die Website einen Supabase-Speicher.</p>
+    <div class="card"><ol>
+      <li>Kostenloses Projekt auf <b>supabase.com</b> anlegen, Region <b>Frankfurt (eu-central-1)</b>.</li>
+      <li>Im SQL Editor den Inhalt von <code>supabase/einrichtung.sql</code> ausführen.</li>
+      <li>Unter Authentication → Users deinen Nutzer anlegen (E-Mail + Passwort, „Auto Confirm“) und die letzte Zeile des Skripts mit deiner E-Mail ausführen.</li>
+      <li>Project URL und Publishable key in <code>config.js</code> → <code>speicher</code> eintragen.</li>
+    </ol><p class="hint">Ausführlich in der README des Repositorys.</p></div></div>`;
+}
+function renderLogin(){
+  app.innerHTML = `<form class="ad-login" id="login">
+    <p class="section-title">Admin-Anmeldung</p>
+    <p class="section-sub">Nur für den Betreiber. Teilnehmer und Ergebnisse sind ausschließlich nach Anmeldung sichtbar.</p>
+    <div class="card">
+      <label class="field-label" for="em" style="margin-top:0">E-Mail</label><input type="email" id="em" autocomplete="username" required>
+      <label class="field-label" for="pw">Passwort</label><input type="password" id="pw" autocomplete="current-password" required>
+      <button class="btn" type="submit" id="go">Anmelden</button>
+      <div class="status" id="msg"></div>
+    </div></form>`;
+  document.getElementById('login').addEventListener('submit', async e => {
+    e.preventDefault();
+    const go = document.getElementById('go'), msg = document.getElementById('msg');
+    go.disabled = true; go.textContent = 'Anmelden …'; msg.className = 'status';
+    try {
+      saveSession(await auth('password', { email: document.getElementById('em').value.trim(), password: document.getElementById('pw').value }));
+      await refresh();
+    } catch (err) {
+      msg.textContent = /invalid/i.test(err.message) ? 'E-Mail oder Passwort stimmt nicht.' : 'Anmeldung fehlgeschlagen: ' + err.message;
+      msg.className = 'status show error'; go.disabled = false; go.textContent = 'Anmelden';
+    }
+  });
+}
+async function refresh(){
+  app.innerHTML = '<div class="t-loading">Ergebnisse werden geladen …</div>';
+  try { await loadAll(); render(); }
+  catch (e) { if (session) app.innerHTML = `<div class="status show error">Die Ergebnisse konnten nicht geladen werden: ${esc(e.message)}</div>`; }
+}
+function renderList(){
+  const ps = people();
+  const iqs = rows.filter(r => r.test === 'iq' && r.wert != null).map(r => +r.wert);
+  const durs = rows.filter(r => r.test === 'iq' && r.details && r.details.totalSec).map(r => r.details.totalSec);
+  const avgDur = durs.length ? dur(durs.reduce((a, b) => a + b, 0) / durs.length) : '';
+  const avg = iqs.length ? Math.round(iqs.reduce((a, b) => a + b, 0) / iqs.length) : '–';
+  const q = view.q.toLowerCase();
+  const list = ps.filter(p => (!q || [...p.names].some(n => n.toLowerCase().includes(q))) && (!view.test || p.res.some(r => r.test === view.test)));
+  app.innerHTML = `
+    <p class="section-title">Teilnehmer und Ergebnisse</p>
+    <p class="section-sub">Angemeldet als ${esc(session.email || '')}. Klick auf eine Zeile zeigt alle Ergebnisse dieser Person.</p>
+    <div class="ad-kpis">
+      <div class="ad-kpi"><b>${ps.length}</b><span>Teilnehmer</span></div>
+      <div class="ad-kpi"><b>${rows.length}</b><span>Ergebnisse</span></div>
+      <div class="ad-kpi"><b>${iqs.length}</b><span>IQ-Durchgänge${avgDur ? ` · Ø ${esc(avgDur)}` : ''}</span></div>
+      <div class="ad-kpi"><b>${avg}</b><span>Ø IQ</span></div>
+    </div>
+    <div class="ad-tools">
+      <input type="search" id="q" placeholder="Name suchen" value="${esc(view.q)}">
+      <div class="seg-mini" id="tf">${[['', 'Alle'], ['iq', 'IQ-Test'], ['farbsehen', 'Farbsehen']].map(([v, l]) => `<button type="button" data-v="${v}" class="${view.test === v ? 'active' : ''}">${l}</button>`).join('')}</div>
+      <button type="button" class="btn secondary" id="csv">CSV exportieren</button>
+    </div>
+    <div class="ad-table-wrap">${list.length ? `<table class="ad"><thead><tr>
+      <th>Name</th><th class="num">Bester IQ</th><th class="num hide-s">Letzter IQ</th><th class="num hide-s">Zeit</th><th class="num hide-s">IQ-Durchg.</th><th class="hide-s">Farbsehen</th><th class="num">Zuletzt</th></tr></thead><tbody>
+      ${list.map(p => `<tr class="click" data-p="${esc(p.id)}">
+        <td><b>${esc(p.name)}</b>${p.iqTyp ? `<small>${esc(p.iqTyp)}</small>` : ''}${p.names.size > 1 ? `<small>auch: ${esc([...p.names].filter(n => n !== p.name).join(', '))}</small>` : ''}</td>
+        <td class="num big">${p.bestIQ ?? '–'}</td><td class="num hide-s">${p.lastIQ ?? '–'}</td><td class="num hide-s">${esc(dur(p.iqDur) || '–')}</td><td class="num hide-s">${p.iqRuns || '–'}</td>
+        <td class="hide-s">${p.fs ? `${p.fs.wert ?? '–'} von 100<small>${esc(p.fs.kurzfazit || '')}</small>` : '–'}</td>
+        <td class="num">${esc(fmtD(p.last))}</td></tr>`).join('')}
+      </tbody></table>` : `<div class="ad-empty">${rows.length ? 'Keine Treffer.' : 'Noch keine Ergebnisse. Sobald jemand einen Test abschließt, erscheint er hier.'}</div>`}</div>`;
+  const qi = document.getElementById('q');
+  qi.addEventListener('input', () => { view.q = qi.value; const pos = qi.selectionStart; renderList(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); });
+  document.getElementById('tf').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view.test = b.dataset.v; renderList(); } });
+  document.getElementById('csv').addEventListener('click', exportCSV);
+  app.querySelectorAll('[data-p]').forEach(tr => tr.addEventListener('click', () => { view.person = tr.dataset.p; render(); window.scrollTo(0, 0); }));
+}
+const dur = sec => sec == null ? null : `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')} min`;
+const STATUS = { skip: 'übersprungen', zeit: 'Zeit abgelaufen' };
+function bar(label, v, extra){
+  return `<div class="ad-bar"><div class="l"><span>${esc(label)}</span><b>${esc(v)}${extra ? ` <span style="font-weight:400;color:var(--text-3)">· ${esc(extra)}</span>` : ''}</b></div><div class="t"><i style="width:${Math.max(2, Math.min(100, (v - 55) / 90 * 100)).toFixed(0)}%"></i></div></div>`;
+}
+function geraet(d){ const g = d.geraet; return g ? `${g.art}, ${g.breite}×${g.hoehe}${g.dunkel ? ', dunkel' : ''}` : null; }
+function iqBlock(d){
+  const meta = [['Gelöst', d.correct != null ? `${d.correct} / ${d.total}` : null], ['Benötigte Zeit', dur(d.totalSec)], ['90 %-Bereich', d.lo90 ? `${d.lo90}–${d.hi90}` : null],
+    ['Besser als', d.pct != null ? `${String(d.pct).replace('.', ',')} % der Bevölkerung` : null], ['Einstufung', d.band], ['Denktyp', d.denktyp],
+    ['Genutzte Zeit je Aufgabe', d.pace != null ? d.pace + ' %' : null], ['Übersprungen/Zeit abgelaufen', d.skipped],
+    ['Durchgang', d.run], ['Zugang', ACCESS[d.access] || d.access], ['Code', d.creator], ['Gerät', geraet(d)]].filter(x => x[1] != null && x[1] !== '');
+  const ber = Array.isArray(d.bereiche) ? d.bereiche : Object.entries(d.cats || {}).map(([k, iq]) => ({ k, iq }));
+  const ans = Array.isArray(d.ans) ? d.ans : [];
+  const sumBy = {};
+  ans.forEach(a => { const k = a[3] || String(a[0]).split('-')[0]; (sumBy[k] = sumBy[k] || { t: 0, n: 0 }); sumBy[k].t += +a[2] || 0; sumBy[k].n++; });
+  return `<div class="ad-meta">${meta.map(([k, v]) => `<span>${esc(k)}: <b>${esc(v)}</b></span>`).join('')}</div>
+    ${d.staerken && d.staerken.length ? `<div class="ad-meta"><span>Stärken: <b>${esc(d.staerken.join(' · '))}</b></span></div>` : ''}
+    ${d.kennwerte ? `<p class="hint" style="margin:14px 0 0">Kennwerte</p><div class="ad-grid" style="margin-top:6px">${d.kennwerte.map(x => bar(x.name, x.iq)).join('')}</div>` : ''}
+    ${ber.length ? `<p class="hint" style="margin:14px 0 0">Denkbereiche</p><div class="ad-grid" style="margin-top:6px">${ber.sort((a, b) => b.iq - a.iq).map(x => bar(CATS[x.k] || x.k, x.iq,
+      [x.n != null ? `${x.ok}/${x.n} gelöst` : '', sumBy[x.k] ? `Ø ${Math.round(sumBy[x.k].t / sumBy[x.k].n)} s` : ''].filter(Boolean).join(', '))).join('')}</div>` : ''}
+    ${d.schwierigkeit ? `<div class="ad-meta">${d.schwierigkeit.map(x => `<span>${esc(x.n)}: <b>${esc(x.ok)}/${esc(x.all)}</b></span>`).join('')}</div>` : ''}
+    ${ans.length ? `<details class="ad-more"><summary>Alle ${ans.length} Aufgaben mit Zeit und Ergebnis</summary><div style="overflow:auto"><table class="ad"><thead><tr><th>#</th><th>Bereich</th><th>Aufgabe</th><th>Ergebnis</th><th class="num">Zeit</th><th class="num">Limit</th></tr></thead><tbody>
+      ${ans.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(CATS[a[3] || String(a[0]).split('-')[0]] || '')}</td><td>${esc(a[4] || a[0])}<small>${esc(a[0])}</small></td>
+        <td>${a[1] ? '✓ richtig' : a[5] ? '– ' + esc(STATUS[a[5]] || a[5]) : '✗ falsch'}</td><td class="num">${esc(String(a[2]).replace('.', ','))} s</td><td class="num">${a[6] ? esc(a[6]) + ' s' : '–'}</td></tr>`).join('')}</tbody></table></div></details>` : ''}`;
+}
+function fsBlock(d){
+  const ax = Array.isArray(d.achsen) ? d.achsen : [], pl = Array.isArray(d.tafeln) ? d.tafeln : [];
+  return `<div class="ad-meta">${d.dauerSek != null ? `<span>Benötigte Zeit: <b>${esc(dur(d.dauerSek))}</b></span>` : ''}${geraet(d) ? `<span>Gerät: <b>${esc(geraet(d))}</b></span>` : ''}</div><div class="ad-meta">${ax.map(a => `<span>${esc(a.achse)}: <b>${esc(a.richtig)}/${esc(a.von)}</b> · ${esc(a.befund)}</span>`).join('')}${d.leertafelOK === false ? '<span><b>Leertafel nicht bestanden</b></span>' : ''}</div>
+    ${pl.length ? `<details class="ad-more"><summary>Alle Tafeln (${pl.length})</summary><table class="ad"><thead><tr><th>#</th><th>Tafel</th><th>Zahl</th><th>Antwort</th><th>Ergebnis</th></tr></thead><tbody>
+      ${pl.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.art)}</td><td>${t.zahl ?? 'keine'}</td><td>${t.antwort ?? 'keine'}</td><td>${t.ok ? '✓ richtig' : '✗ falsch'}</td></tr>`).join('')}</tbody></table></details>` : ''}`;
+}
+function renderPerson(){
+  const p = people().find(x => x.id === view.person);
+  if (!p) { view.person = null; return render(); }
+  app.innerHTML = `<button type="button" class="linkbtn" id="back">‹ Alle Teilnehmer</button>
+    <div class="ad-person-head" style="margin-top:10px"><p class="section-title">${esc(p.name)}</p><span class="hint" style="margin:0">${p.res.length} ${p.res.length === 1 ? 'Ergebnis' : 'Ergebnisse'} · Kennung ${esc(p.id.slice(0, 8))}</span></div>
+    ${p.res.map(r => {
+      const d = r.details || {};
+      return `<div class="ad-res"><div class="ad-res-top"><span class="ad-tag ${r.test === 'farbsehen' ? 'fs' : ''}">${esc(TESTNAME[r.test] || r.test)}</span>
+        <span class="ad-res-val">${r.einheit ? `<small>${esc(r.einheit)}</small>` : ''}${r.wert ?? '–'}</span><b>${esc(r.kurzfazit || '')}</b>
+        <time>${esc(fmtDT(r.erstellt))}</time></div>
+        ${r.test === 'iq' ? iqBlock(d) : r.test === 'farbsehen' ? fsBlock(d) : `<div class="ad-meta">${(r.teile || []).map(t => `<span>${esc(t[0])}: <b>${esc(t[1])}</b></span>`).join('')}</div>`}
+        <div style="margin-top:10px"><button type="button" class="linkbtn del" data-del="${esc(r.id)}">Ergebnis löschen</button></div></div>`;
+    }).join('')}
+    <button type="button" class="btn secondary danger" id="delall" style="max-width:360px">Alle Ergebnisse von ${esc(p.name)} löschen</button>`;
+  document.getElementById('back').addEventListener('click', () => { view.person = null; render(); });
+  const arm = (btn, label, fn) => btn.addEventListener('click', async () => {
+    if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Zum Bestätigen erneut klicken'; setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = label; } }, 4000); return; }
+    btn.disabled = true;
+    try { await fn(); toast('Gelöscht.'); await refresh(); } catch (e) { toast('Löschen fehlgeschlagen: ' + e.message, true); btn.disabled = false; }
+  });
+  app.querySelectorAll('[data-del]').forEach(b => arm(b, 'Ergebnis löschen', () => api('ergebnisse?id=eq.' + encodeURIComponent(b.dataset.del), { method: 'DELETE', headers: { Prefer: 'return=minimal' } })));
+  const all = document.getElementById('delall');
+  arm(all, all.textContent, () => api('ergebnisse?teilnehmer_id=eq.' + encodeURIComponent(p.id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } }));
+}
+function exportCSV(){
+  const head = ['Datum', 'Name', 'Teilnehmer-ID', 'Test', 'Wert', 'Einheit', 'Kurzfazit', 'Teile', 'Details'];
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = [head.join(';')].concat(rows.map(r => [fmtDT(r.erstellt), r.name, r.teilnehmer_id, TESTNAME[r.test] || r.test, r.wert, r.einheit, r.kurzfazit,
+    (r.teile || []).map(t => t.join(' ')).join(' · '), JSON.stringify(r.details || {})].map(q).join(';')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ergebnisse-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+document.getElementById('logout').addEventListener('click', () => { saveSession(null); rows = []; view.person = null; render(); });
+document.getElementById('reload').addEventListener('click', refresh);
+if (session && URL_ && KEY) refresh(); else render();
+</script>
+</body>
+</html>
