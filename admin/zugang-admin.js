@@ -16,7 +16,7 @@ const nav = () => `<div class="ad-tools zg-adnav" style="margin-bottom:16px"><di
 function bindNav(){
   app.querySelectorAll('[data-zv]').forEach(b => b.addEventListener('click', () => { zView = b.dataset.zv || null; view.person = null; render(); window.scrollTo(0, 0); }));
 }
-const fehlt = e => /42P01|does not exist|404/.test(String(e && e.message))
+const fehlt = e => /42P01|PGRST205|does not exist|Tabelle fehlt|HTTP 404/.test(String(e && e.message))
   ? '<div class="status show error">Die Tabellen für Zugang fehlen noch. Bitte <code>supabase/zugang.sql</code> im SQL Editor ausführen.</div>'
   : `<div class="status show error">Laden fehlgeschlagen: ${esc(e && e.message)}</div>`;
 
