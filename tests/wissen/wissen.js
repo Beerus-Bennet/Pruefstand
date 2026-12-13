@@ -1,7 +1,7 @@
 /* ============================================================
    Prüfstand – Allgemeinwissen
    ------------------------------------------------------------
-   20 Fragen je Durchgang aus einem Pool von 66, aus sechs Bereichen, je Bereich
+   24 Fragen je Durchgang aus einem Pool von 126, aus sechs Bereichen, je Bereich
    möglichst eine leichte, mittlere und schwere Frage. Ablauf in tests/gemeinsam/gemeinsam.js.
    Format: [Bereich, Stufe 1–3, Frage, richtige Antwort, drei falsche Antworten]
    Bitte nur zeitlose Fragen aufnehmen (keine „aktuellen“ Rekorde, Amtsinhaber, Titelzahlen).
@@ -79,16 +79,77 @@ const FRAGEN = [
   ['sport', 2, 'Wie viele Minuten hat ein Tag?', '1440', '1240', '1600', '2400'],
   ['sport', 3, 'Wie viele Punkte zählt ein Touchdown im American Football ohne Zusatzpunkte?', '6', '7', '3', '5'],
   ['sport', 3, 'Wie lange dauert ein NBA-Basketballspiel ohne Verlängerung (reine Spielzeit)?', '48 Minuten', '40 Minuten', '60 Minuten', '32 Minuten'],
-  ['sport', 3, 'Wie nennt man beim Bowling drei Strikes hintereinander?', 'Turkey', 'Hattrick', 'Triple', 'Eagle']
+  ['sport', 3, 'Wie nennt man beim Bowling drei Strikes hintereinander?', 'Turkey', 'Hattrick', 'Triple', 'Eagle'],
+  // ---- Erweiterung v1.3 (neue Fragen nur unten anhängen: gesehene Fragen werden über die Position gemerkt) ----
+  ['geschichte', 1, 'Wer betrat 1969 als erster Mensch den Mond?', 'Neil Armstrong', 'Buzz Aldrin', 'Juri Gagarin', 'Michael Collins'],
+  ['geschichte', 1, 'Welches Volk errichtete die Pyramiden von Gizeh?', 'Die alten Ägypter', 'Die Römer', 'Die Griechen', 'Die Maya'],
+  ['geschichte', 1, 'In welchem Jahr endete der Zweite Weltkrieg in Europa?', '1945', '1944', '1946', '1943'],
+  ['geschichte', 2, 'Wer entwickelte um 1450 den Buchdruck mit beweglichen Metalllettern?', 'Johannes Gutenberg', 'Martin Luther', 'Albrecht Dürer', 'Leonardo da Vinci'],
+  ['geschichte', 2, 'Welche Stadt war von 1949 bis 1990 Regierungssitz der Bundesrepublik Deutschland?', 'Bonn', 'Frankfurt am Main', 'Köln', 'München'],
+  ['geschichte', 2, 'Welcher französische Kaiser wurde 1815 bei Waterloo endgültig besiegt?', 'Napoleon Bonaparte', 'Ludwig XIV.', 'Ludwig XVI.', 'Napoleon III.'],
+  ['geschichte', 2, 'In welchem Jahr begann die Französische Revolution?', '1789', '1776', '1815', '1848'],
+  ['geschichte', 3, 'Wer wurde im Jahr 800 in Rom zum Kaiser gekrönt?', 'Karl der Große', 'Otto der Große', 'Friedrich Barbarossa', 'Konstantin der Große'],
+  ['geschichte', 3, 'Welche Seuche tötete Mitte des 14. Jahrhunderts einen großen Teil der Bevölkerung Europas?', 'Die Pest', 'Die Cholera', 'Die Pocken', 'Die Spanische Grippe'],
+  ['geschichte', 3, 'Wer war der erste Reichskanzler des 1871 gegründeten Deutschen Kaiserreichs?', 'Otto von Bismarck', 'Wilhelm I.', 'Friedrich Ebert', 'Paul von Hindenburg'],
+  ['geografie', 1, 'Welcher Fluss fließt durch Köln?', 'Rhein', 'Elbe', 'Main', 'Donau'],
+  ['geografie', 1, 'Was ist die Hauptstadt von Spanien?', 'Madrid', 'Barcelona', 'Sevilla', 'Lissabon'],
+  ['geografie', 1, 'Auf welchem Kontinent liegt Ägypten?', 'Afrika', 'Asien', 'Europa', 'Südamerika'],
+  ['geografie', 2, 'Welches Gebirge gilt als Grenze zwischen Europa und Asien und verläuft in Russland von Norden nach Süden?', 'Ural', 'Kaukasus', 'Altai', 'Karpaten'],
+  ['geografie', 2, 'Welches Meer liegt zwischen Italien und der Balkanhalbinsel?', 'Adriatisches Meer', 'Ägäisches Meer', 'Tyrrhenisches Meer', 'Schwarzes Meer'],
+  ['geografie', 2, 'Was ist die Hauptstadt der Türkei?', 'Ankara', 'Istanbul', 'Izmir', 'Antalya'],
+  ['geografie', 2, 'Welcher Staat ist flächenmäßig der größte der Erde?', 'Russland', 'Kanada', 'China', 'USA'],
+  ['geografie', 3, 'Welches ist der größte See Afrikas?', 'Viktoriasee', 'Tanganjikasee', 'Malawisee', 'Tschadsee'],
+  ['geografie', 3, 'In welchem Land liegt die Stadt Timbuktu?', 'Mali', 'Niger', 'Senegal', 'Mauretanien'],
+  ['geografie', 3, 'Welcher Fluss mündet bei Cuxhaven in die Nordsee?', 'Elbe', 'Weser', 'Ems', 'Eider'],
+  ['wissenschaft', 1, 'Welcher Planet wird „der Rote Planet“ genannt?', 'Mars', 'Venus', 'Jupiter', 'Merkur'],
+  ['wissenschaft', 1, 'Bei wie viel Grad Celsius gefriert reines Wasser unter Normaldruck?', '0 °C', '4 °C', '−10 °C', '10 °C'],
+  ['wissenschaft', 1, 'Was misst ein Barometer?', 'Den Luftdruck', 'Die Temperatur', 'Die Luftfeuchtigkeit', 'Die Windgeschwindigkeit'],
+  ['wissenschaft', 2, 'Aus welchem chemischen Element bestehen Diamanten?', 'Kohlenstoff', 'Silizium', 'Stickstoff', 'Bor'],
+  ['wissenschaft', 2, 'Welches Gas hat den größten Anteil an der Luft der Erdatmosphäre?', 'Stickstoff', 'Sauerstoff', 'Kohlenstoffdioxid', 'Argon'],
+  ['wissenschaft', 2, 'Wer formulierte im 17. Jahrhundert das allgemeine Gravitationsgesetz?', 'Isaac Newton', 'Galileo Galilei', 'Johannes Kepler', 'Albert Einstein'],
+  ['wissenschaft', 2, 'Wie viele Bit hat ein Byte?', '8', '4', '10', '16'],
+  ['wissenschaft', 3, 'Welches Metall ist bei Raumtemperatur flüssig?', 'Quecksilber', 'Gallium', 'Natrium', 'Zinn'],
+  ['wissenschaft', 3, 'Was gibt der pH-Wert einer Lösung an?', 'Wie sauer oder basisch sie ist', 'Wie viel Salz sie enthält', 'Wie dicht sie ist', 'Wie gut sie Strom leitet'],
+  ['wissenschaft', 3, 'Wie heißt die SI-Einheit der Kraft?', 'Newton', 'Joule', 'Pascal', 'Watt'],
+  ['kultur', 1, 'Wer sammelte die „Kinder- und Hausmärchen“ mit Rotkäppchen und Hänsel und Gretel?', 'Die Brüder Grimm', 'Hans Christian Andersen', 'Wilhelm Hauff', 'Charles Perrault'],
+  ['kultur', 1, 'Wie viele Saiten hat eine gewöhnliche Gitarre?', '6', '4', '5', '8'],
+  ['kultur', 1, 'In welcher Stadt steht der Eiffelturm?', 'Paris', 'Lyon', 'Brüssel', 'Marseille'],
+  ['kultur', 2, 'Wer komponierte „Die vier Jahreszeiten“?', 'Antonio Vivaldi', 'Johann Sebastian Bach', 'Georg Friedrich Händel', 'Joseph Haydn'],
+  ['kultur', 2, 'Wer malte die Deckenfresken der Sixtinischen Kapelle?', 'Michelangelo', 'Raffael', 'Leonardo da Vinci', 'Tizian'],
+  ['kultur', 2, 'Wer schrieb das Drama „Wilhelm Tell“?', 'Friedrich Schiller', 'Johann Wolfgang von Goethe', 'Gotthold Ephraim Lessing', 'Heinrich von Kleist'],
+  ['kultur', 2, 'Aus welchem Land stammt die Gedichtform Haiku?', 'Japan', 'China', 'Korea', 'Indien'],
+  ['kultur', 3, 'Wer schrieb den Roman „Der Steppenwolf“?', 'Hermann Hesse', 'Thomas Mann', 'Franz Kafka', 'Erich Kästner'],
+  ['kultur', 3, 'Wer komponierte den Opernzyklus „Der Ring des Nibelungen“?', 'Richard Wagner', 'Richard Strauss', 'Carl Orff', 'Engelbert Humperdinck'],
+  ['kultur', 3, 'Zu welcher Kunstrichtung zählt der Maler Claude Monet?', 'Impressionismus', 'Expressionismus', 'Kubismus', 'Barock'],
+  ['gesellschaft', 1, 'Ab welchem Alter darf man in Deutschland bei der Bundestagswahl wählen?', '18', '16', '21', '17'],
+  ['gesellschaft', 1, 'Was ist das Grundgesetz?', 'Die Verfassung der Bundesrepublik Deutschland', 'Das Strafgesetzbuch', 'Ein Vertrag der EU', 'Die Geschäftsordnung des Bundestags'],
+  ['gesellschaft', 1, 'Welche Farben hat die deutsche Flagge von oben nach unten?', 'Schwarz, Rot, Gold', 'Schwarz, Gold, Rot', 'Rot, Schwarz, Gold', 'Gold, Rot, Schwarz'],
+  ['gesellschaft', 2, 'Wie heißt das Verfassungsorgan, über das die Bundesländer an der Gesetzgebung des Bundes mitwirken?', 'Bundesrat', 'Bundestag', 'Landtag', 'Bundesversammlung'],
+  ['gesellschaft', 2, 'Wofür steht die Abkürzung „BIP“?', 'Bruttoinlandsprodukt', 'Bundesinvestitionsplan', 'Bruttoindustrieproduktion', 'Bilanz der Importpreise'],
+  ['gesellschaft', 2, 'In welcher Stadt hat das Bundesverfassungsgericht seinen Sitz?', 'Karlsruhe', 'Berlin', 'Leipzig', 'Bonn'],
+  ['gesellschaft', 2, 'Was bezeichnet der Begriff „Deflation“?', 'Einen allgemeinen Rückgang des Preisniveaus', 'Einen Anstieg der Arbeitslosigkeit', 'Eine Abwertung der Währung durch die Zentralbank', 'Ein Haushaltsdefizit des Staates'],
+  ['gesellschaft', 3, 'Was versteht man unter „Gewaltenteilung“?', 'Die Trennung von Gesetzgebung, ausführender Gewalt und Rechtsprechung', 'Die Aufteilung der Steuern zwischen Bund und Ländern', 'Die Trennung von Kirche und Staat', 'Die Verteilung der Sitze im Parlament'],
+  ['gesellschaft', 3, 'Welcher Ökonom veröffentlichte 1776 „Der Wohlstand der Nationen“?', 'Adam Smith', 'Karl Marx', 'John Maynard Keynes', 'David Ricardo'],
+  ['gesellschaft', 3, 'Wie viele Mitglieder hat der UN-Sicherheitsrat?', '15', '5', '10', '20'],
+  ['sport', 1, 'In welcher Sportart gibt es den Elfmeter?', 'Fußball', 'Handball', 'Eishockey', 'Basketball'],
+  ['sport', 1, 'Wie viele Tage hat ein Schaltjahr?', '366', '365', '364', '367'],
+  ['sport', 1, 'Wie lange dauert ein Fußballspiel regulär ohne Nachspielzeit?', '90 Minuten', '80 Minuten', '100 Minuten', '120 Minuten'],
+  ['sport', 2, 'Wie viele Spieler einer Mannschaft stehen beim Volleyball gleichzeitig auf dem Feld?', '6', '5', '7', '8'],
+  ['sport', 2, 'Wie lang ist ein olympisches Schwimmbecken?', '50 m', '25 m', '100 m', '33 m'],
+  ['sport', 2, 'Wie hoch hängt ein Basketballkorb über dem Boden?', '3,05 m', '2,80 m', '3,50 m', '2,50 m'],
+  ['sport', 2, 'Wie viele Punkte erreicht man beim Darts höchstens mit drei Pfeilen?', '180', '150', '171', '200'],
+  ['sport', 3, 'Wie viele Spieler einer Mannschaft stehen beim Rugby Union gleichzeitig auf dem Feld?', '15', '13', '11', '12'],
+  ['sport', 3, 'In welcher Sportart bedeutet „Albatros“ drei Schläge unter Par?', 'Golf', 'Cricket', 'Polo', 'Curling'],
+  ['sport', 3, 'Wie viele Felder hat ein Sudoku in der üblichen Größe?', '81', '64', '72', '100']
 ];
 TestHub.define('wissen', {
   mount(panel, ctx){
     this._v = PT.quiz(panel, ctx, {
-      key: 'aw', fragen: FRAGEN, proRunde: 20, zeit: 25,
+      key: 'aw', fragen: FRAGEN, proRunde: 24, zeit: 25,
       bereiche: { geschichte: 'Geschichte', geografie: 'Geografie', wissenschaft: 'Naturwissenschaft und Technik', kultur: 'Kunst, Literatur und Musik', gesellschaft: 'Politik und Wirtschaft', sport: 'Sport und Alltag' },
       intro: {
         sub: 'Ein Querschnitt durch Geschichte, Geografie, Wissenschaft, Kultur, Politik und Sport. Die Fragen werden schwerer, je weiter du kommst. Am Ende siehst du deinen Wissenswert, deine stärksten Bereiche und alle Lösungen.',
-        wie: ['Jeder Durchgang stellt 20 Fragen aus einem Pool von ' + FRAGEN.length + ', aus jedem der sechs Bereiche ungefähr gleich viele. Fragen, die du schon hattest, kommen erst wieder, wenn alle anderen gestellt wurden.',
+        wie: ['Jeder Durchgang stellt 24 Fragen aus einem Pool von ' + FRAGEN.length + ', aus jedem der sechs Bereiche ungefähr gleich viele. Fragen, die du schon hattest, kommen erst wieder, wenn alle anderen gestellt wurden.',
           'Leichte Fragen zählen einfach, mittlere 1,5-fach und schwere doppelt. Daraus entsteht dein Wissenswert von 0 bis 100.']
       }
     });
