@@ -1,7 +1,7 @@
 /* ============================================================
    Prüfstand – Biologietest
    ------------------------------------------------------------
-   20 Fragen je Durchgang aus einem Pool von 62, aus sechs Bereichen, je Bereich
+   24 Fragen je Durchgang aus einem Pool von 121, aus sechs Bereichen, je Bereich
    möglichst eine leichte, mittlere und schwere Frage. Bereits gestellte Fragen
    kommen erst wieder, wenn der Pool aufgebraucht ist. Ablauf in tests/gemeinsam/gemeinsam.js.
    Format: [Bereich, Stufe 1–3, Frage, richtige Antwort, drei falsche Antworten]
@@ -75,16 +75,76 @@ const FRAGEN = [
   ['arten', 3, 'In welchem Leitgewebe transportieren Pflanzen Wasser von der Wurzel nach oben?', 'Im Xylem', 'Im Phloem', 'In der Epidermis', 'Im Kambium'],
   ['arten', 3, 'Welche Insekten entwickeln sich ohne Puppenstadium (unvollständige Verwandlung)?', 'Heuschrecken', 'Schmetterlinge', 'Käfer', 'Bienen'],
   ['arten', 3, 'Wie nennt man Samenpflanzen, deren Samenanlagen nicht in einem Fruchtknoten eingeschlossen sind, z. B. Nadelbäume?', 'Nacktsamer', 'Bedecktsamer', 'Farnpflanzen', 'Moose'],
-  ['arten', 3, 'Welches Tier ist kein Insekt?', 'Zecke', 'Libelle', 'Ameise', 'Marienkäfer']
+  ['arten', 3, 'Welches Tier ist kein Insekt?', 'Zecke', 'Libelle', 'Ameise', 'Marienkäfer'],
+  // ---- Erweiterung v1.3 (neue Fragen nur unten anhängen: gesehene Fragen werden über die Position gemerkt) ----
+  ['zelle', 1, 'Wie heißt die kleinste Einheit, die alle Merkmale des Lebens zeigt?', 'Die Zelle', 'Das Atom', 'Das Organ', 'Das Gewebe'],
+  ['zelle', 1, 'Mit welchem Gerät macht man Zellen sichtbar, die mit bloßem Auge nicht zu erkennen sind?', 'Mikroskop', 'Stethoskop', 'Teleskop', 'Periskop'],
+  ['zelle', 2, 'In welchem Zellbestandteil liegt bei Pflanzen und Tieren der größte Teil der Erbinformation?', 'Im Zellkern', 'Im Ribosom', 'Im Golgi-Apparat', 'In der Vakuole'],
+  ['zelle', 2, 'Welches Zellorganell baut mit Verdauungsenzymen Stoffe in der Zelle ab?', 'Das Lysosom', 'Der Chloroplast', 'Das Ribosom', 'Das Zentriol'],
+  ['zelle', 2, 'Was entsteht bei der Fotosynthese neben Traubenzucker?', 'Sauerstoff', 'Kohlenstoffdioxid', 'Stickstoff', 'Wasserstoff'],
+  ['zelle', 2, 'Wie heißt der Vorgang, bei dem Zellen mithilfe von Sauerstoff Energie aus Zucker gewinnen?', 'Zellatmung', 'Fotosynthese', 'Gärung', 'Osmose'],
+  ['zelle', 2, 'Wie nennt man den Abbau von Zucker zu Alkohol und Kohlenstoffdioxid durch Hefe?', 'Alkoholische Gärung', 'Milchsäuregärung', 'Zellatmung', 'Fotosynthese'],
+  ['zelle', 3, 'Wie heißt die Zellteilung, bei der Keimzellen mit halbem Chromosomensatz entstehen?', 'Meiose', 'Mitose', 'Zytokinese', 'Knospung'],
+  ['zelle', 3, 'Welches Zellorganell verändert, verpackt und versendet Proteine in kleinen Bläschen?', 'Der Golgi-Apparat', 'Das Mitochondrium', 'Der Zellkern', 'Der Chloroplast'],
+  ['zelle', 3, 'Wie nennt man eine Membran, die nur bestimmte Stoffe hindurchlässt?', 'Selektiv permeabel', 'Impermeabel', 'Vollständig permeabel', 'Isoton'],
+  ['genetik', 1, 'Wie nennt man eine dauerhafte Veränderung des Erbguts?', 'Mutation', 'Mitose', 'Metamorphose', 'Selektion'],
+  ['genetik', 1, 'Wo befindet sich die DNA in einer menschlichen Körperzelle hauptsächlich?', 'Im Zellkern', 'In der Zellmembran', 'Frei im Blut', 'In den Ribosomen'],
+  ['genetik', 2, 'Wie nennt man eine Erbanlage, die sich bei Mischerbigkeit im Merkmal durchsetzt?', 'Dominant', 'Rezessiv', 'Intermediär', 'Haploid'],
+  ['genetik', 2, 'Wie nennt man die verschiedenen Ausprägungen eines Gens?', 'Allele', 'Codons', 'Chromatiden', 'Plasmide'],
+  ['genetik', 2, 'Welche Base paart in der DNA mit Guanin?', 'Cytosin', 'Adenin', 'Thymin', 'Uracil'],
+  ['genetik', 2, 'Wie nennt man erbgleiche Nachkommen eines einzigen Lebewesens?', 'Klone', 'Hybride', 'Mutanten', 'Allele'],
+  ['genetik', 3, 'Was liegt beim Down-Syndrom vor?', 'Das Chromosom 21 liegt dreifach vor', 'Ein X-Chromosom fehlt', 'Ein zusätzliches Y-Chromosom', 'Ein Gen auf Chromosom 7 ist verändert'],
+  ['genetik', 3, 'Mit welchem Verfahren werden kleine DNA-Mengen im Labor millionenfach vervielfältigt?', 'Polymerase-Kettenreaktion (PCR)', 'Gelelektrophorese', 'Zentrifugation', 'Chromatografie'],
+  ['genetik', 3, 'Für welche „Genschere“ wurde 2020 der Nobelpreis für Chemie vergeben?', 'CRISPR/Cas9', 'PCR', 'ELISA', 'Sanger-Sequenzierung'],
+  ['genetik', 3, 'Welches Zahlenverhältnis der Merkmale erwartet man nach Mendel in der zweiten Tochtergeneration eines dominant-rezessiven Erbgangs?', '3 : 1', '1 : 1', '1 : 2 : 1', '9 : 3 : 3 : 1'],
+  ['mensch', 1, 'Welches Organ pumpt das Blut durch den Körper?', 'Das Herz', 'Die Lunge', 'Die Leber', 'Die Niere'],
+  ['mensch', 1, 'Wie viele Zähne hat ein vollständiges Erwachsenengebiss mit Weisheitszähnen?', '32', '28', '30', '36'],
+  ['mensch', 2, 'Wie heißen die Blutgefäße, die das Blut vom Herzen wegführen?', 'Arterien', 'Venen', 'Kapillaren', 'Lymphgefäße'],
+  ['mensch', 2, 'Welches Organ bildet die Gallenflüssigkeit?', 'Die Leber', 'Die Gallenblase', 'Die Bauchspeicheldrüse', 'Der Magen'],
+  ['mensch', 2, 'Welcher Teil des Gehirns steuert vor allem Gleichgewicht und Bewegungskoordination?', 'Das Kleinhirn', 'Das Großhirn', 'Der Hypothalamus', 'Die Hypophyse'],
+  ['mensch', 2, 'Wo wird der größte Teil der Nährstoffe ins Blut aufgenommen?', 'Im Dünndarm', 'Im Magen', 'Im Dickdarm', 'In der Speiseröhre'],
+  ['mensch', 3, 'Welches Vitamin bildet der Körper mithilfe von Sonnenlicht in der Haut?', 'Vitamin D', 'Vitamin C', 'Vitamin A', 'Vitamin B12'],
+  ['mensch', 3, 'Welche Zellen bilden Antikörper?', 'B-Lymphozyten (Plasmazellen)', 'Rote Blutkörperchen', 'Blutplättchen', 'Nervenzellen'],
+  ['mensch', 3, 'Wie heißt die Kontaktstelle, an der ein Signal von einer Nervenzelle auf die nächste übertragen wird?', 'Synapse', 'Axon', 'Dendrit', 'Myelinscheide'],
+  ['mensch', 3, 'Wie heißt der kleinste Knochen des Menschen?', 'Steigbügel', 'Hammer', 'Amboss', 'Kahnbein'],
+  ['oekologie', 1, 'Wie nennt man eine Abfolge wie „Gras – Hase – Fuchs“?', 'Nahrungskette', 'Stoffkreislauf', 'Population', 'Sukzession'],
+  ['oekologie', 1, 'Wie nennt man Lebewesen, die sich von anderen Lebewesen ernähren?', 'Konsumenten', 'Produzenten', 'Destruenten', 'Symbionten'],
+  ['oekologie', 2, 'Wie nennt man eine Beziehung, bei der ein Lebewesen auf Kosten eines anderen lebt?', 'Parasitismus', 'Symbiose', 'Kommensalismus', 'Konkurrenz'],
+  ['oekologie', 2, 'Wie nennt man Tiere, die sich von Pflanzen und von Tieren ernähren?', 'Allesfresser', 'Pflanzenfresser', 'Fleischfresser', 'Aasfresser'],
+  ['oekologie', 2, 'Welches Treibhausgas entsteht vor allem beim Verbrennen von Kohle, Erdöl und Erdgas?', 'Kohlenstoffdioxid', 'Ozon', 'Stickstoff', 'Sauerstoff'],
+  ['oekologie', 2, 'Wie nennt man Lebensgemeinschaft und Lebensraum zusammen?', 'Ökosystem', 'Biotop', 'Population', 'Biozönose'],
+  ['oekologie', 3, 'Wie heißt die natürliche Abfolge von Lebensgemeinschaften, z. B. von einer Brachfläche bis zum Wald?', 'Sukzession', 'Evolution', 'Rotation', 'Migration'],
+  ['oekologie', 3, 'Was beschreibt die „ökologische Nische“ einer Art?', 'Ihre Rolle und Ansprüche im Ökosystem', 'Ihren Unterschlupf', 'Ihr Verbreitungsgebiet', 'Ihre Stellung im Stammbaum'],
+  ['oekologie', 3, 'Wie nennt man Arten, die durch den Menschen in neue Gebiete gelangt sind und sich dort ausbreiten?', 'Neobiota', 'Endemiten', 'Relikte', 'Zeigerarten'],
+  ['evolution', 1, 'Wie heißen versteinerte Überreste von Lebewesen aus früheren Erdzeitaltern?', 'Fossilien', 'Mineralien', 'Kristalle', 'Sedimente'],
+  ['evolution', 1, 'Zu welcher Tiergruppe gehören Frösche?', 'Amphibien', 'Reptilien', 'Fische', 'Säugetiere'],
+  ['evolution', 2, 'Wie nennt Darwin das Prinzip, dass besser angepasste Individuen mehr Nachkommen haben?', 'Natürliche Selektion', 'Mutation', 'Rekombination', 'Gendrift'],
+  ['evolution', 2, 'Welches Fossil gilt als Brückentier zwischen Reptilien und Vögeln?', 'Archaeopteryx', 'Quastenflosser', 'Schnabeltier', 'Pteranodon'],
+  ['evolution', 2, 'Vor wie langer Zeit starben die Dinosaurier – abgesehen von den Vögeln – aus?', 'Vor etwa 66 Millionen Jahren', 'Vor etwa 6,6 Millionen Jahren', 'Vor etwa 660 Millionen Jahren', 'Vor etwa 66.000 Jahren'],
+  ['evolution', 2, 'Welches heute lebende Tier ist mit dem Menschen am engsten verwandt?', 'Schimpanse', 'Gorilla', 'Orang-Utan', 'Gibbon'],
+  ['evolution', 3, 'Wie nennt man Organe mit gleicher Funktion, aber unterschiedlichem Ursprung, z. B. Flügel von Vögeln und Insekten?', 'Analoge Organe', 'Homologe Organe', 'Rudimentäre Organe', 'Atavismen'],
+  ['evolution', 3, 'Wie nennt man die Aufspaltung einer Art in viele an verschiedene Lebensräume angepasste Arten, z. B. bei den Darwinfinken?', 'Adaptive Radiation', 'Konvergenz', 'Gendrift', 'Domestikation'],
+  ['evolution', 3, 'Von welchen Lebewesen stammen die Chloroplasten nach der Endosymbiontentheorie ab?', 'Von Cyanobakterien', 'Von Pilzen', 'Von Viren', 'Von Amöben'],
+  ['evolution', 3, 'Zu welcher Gruppe gehören Haie?', 'Knorpelfische', 'Knochenfische', 'Meeressäuger', 'Amphibien'],
+  ['arten', 1, 'Wie viele Beine hat eine Spinne?', '8', '6', '10', '4'],
+  ['arten', 1, 'Welcher Teil der Pflanze nimmt vor allem Wasser aus dem Boden auf?', 'Die Wurzel', 'Das Blatt', 'Die Blüte', 'Der Stängel'],
+  ['arten', 1, 'Welcher dieser Vögel kann nicht fliegen?', 'Pinguin', 'Albatros', 'Mauersegler', 'Kolibri'],
+  ['arten', 2, 'Was entwickelt sich bei Blütenpflanzen nach der Befruchtung aus dem Fruchtknoten?', 'Die Frucht', 'Die Wurzel', 'Das Blatt', 'Die Knospe'],
+  ['arten', 2, 'Welches dieser Tiere hält einen echten Winterschlaf?', 'Igel', 'Eichhörnchen', 'Reh', 'Fuchs'],
+  ['arten', 2, 'Zu welcher Tiergruppe gehören Tintenfische?', 'Weichtiere', 'Fische', 'Krebstiere', 'Nesseltiere'],
+  ['arten', 2, 'Wie nennt man Tiere wie Eidechsen, deren Körpertemperatur von der Umgebung abhängt?', 'Wechselwarm', 'Gleichwarm', 'Warmblütig', 'Endotherm'],
+  ['arten', 3, 'In welchem Leitgewebe transportieren Pflanzen Zucker aus den Blättern in andere Pflanzenteile?', 'Im Phloem', 'Im Xylem', 'Im Kambium', 'Im Kork'],
+  ['arten', 3, 'Welches dieser Tiere ist ein Reptil?', 'Krokodil', 'Salamander', 'Molch', 'Axolotl'],
+  ['arten', 3, 'Wie nennt man Pflanzen, die in trockenen Gebieten Wasser in dicken Blättern oder Stämmen speichern?', 'Sukkulenten', 'Epiphyten', 'Halophyten', 'Hydrophyten']
 ];
 TestHub.define('biologie', {
   mount(panel, ctx){
     this._v = PT.quiz(panel, ctx, {
-      key: 'bio', fragen: FRAGEN, proRunde: 20, zeit: 25,
+      key: 'bio', fragen: FRAGEN, proRunde: 24, zeit: 25,
       bereiche: { zelle: 'Zellbiologie', genetik: 'Genetik', mensch: 'Mensch und Körper', oekologie: 'Ökologie', evolution: 'Evolution und Systematik', arten: 'Pflanzen und Tiere' },
       intro: {
         sub: 'Wie gut kennst du dich in der Biologie aus? Du bekommst Fragen von der Zelle bis zum Ökosystem, von leicht bis schwer. Am Ende siehst du deinen Wissenswert, deine Stärken und alle Lösungen.',
-        wie: ['Jeder Durchgang stellt 20 Fragen aus einem Pool von ' + FRAGEN.length + ', aus jedem der sechs Bereiche ungefähr gleich viele. Fragen, die du schon hattest, kommen erst wieder, wenn alle anderen gestellt wurden.',
+        wie: ['Jeder Durchgang stellt 24 Fragen aus einem Pool von ' + FRAGEN.length + ', aus jedem der sechs Bereiche ungefähr gleich viele. Fragen, die du schon hattest, kommen erst wieder, wenn alle anderen gestellt wurden.',
           'Leichte Fragen zählen einfach, mittlere 1,5-fach und schwere doppelt. Daraus entsteht dein Wissenswert von 0 bis 100.']
       }
     });

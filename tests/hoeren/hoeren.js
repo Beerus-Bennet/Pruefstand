@@ -6,12 +6,16 @@
    2. Hörschwelle je Ohr bei 1, 2, 4, 8 kHz, 0,5 kHz und erneut 1 kHz (Kontrolle):
       ein pulsierender Ton wird stetig leiser (7 dB/s ab −30 dBFS); man drückt, sobald er weg ist.
    3. Obere Hörgrenze: ein Ton gleitet von 8 auf 20 kHz; man drückt, sobald er nicht mehr zu hören ist (2×).
+   4. Tonhöhen unterscheiden: zwei kurze Töne, war der zweite höher oder tiefer? Der Abstand wird nach
+      zwei richtigen Antworten kleiner und nach einer falschen größer (12 Durchgänge); Ergebnis ist der
+      kleinste sicher erkannte Unterschied in Prozent. Fließt nicht in den Hörwert ein.
    Pegel sind relativ (dBFS), weil Gerät und Kopfhörer unbekannt sind. Ausgewertet werden daher
    Unterschiede: zwischen den Ohren, zwischen tiefen und hohen Tönen und die obere Hörgrenze.
    ============================================================ */
 (() => {
 const START_DB = -30, FLOOR_DB = -100, RATE = 7, SWEEP_DB = -24, SWEEP_F0 = 8000, SWEEP_F1 = 20000, SWEEP_SEK = 24;
 const FREQS = [1000, 2000, 4000, 8000, 500];
+const N_PITCH = 12, PITCH_START = 6;   // Durchgänge und Startabstand in Prozent
 // typische Hörschwelle je Frequenz relativ zu 1 kHz (nach Bezugsschwellen für Kopfhörer, gerundet)
 const OFF = { 500: 4.5, 1000: 0, 2000: 2, 4000: 2.5, 8000: 6 };
 const EAR = { '-1': 'Linkes Ohr', '1': 'Rechtes Ohr', '0': 'Beide Ohren' };
@@ -58,6 +62,13 @@ function tone({ freq, ear = 0, db = START_DB, rate = 0, floor = FLOOR_DB, pulse 
   };
 }
 
+function pitchHint(p){
+  if (p == null) return 'nicht gemessen';
+  if (p <= 0.6) return 'sehr fein';
+  if (p <= 1.5) return 'fein';
+  if (p <= 3) return 'üblicher Bereich';
+  return 'eher grob';
+}
 function ageHint(f){
   if (f >= 17000) return 'typisch für junge Menschen unter etwa 25 Jahren';
   if (f >= 16000) return 'typisch bis etwa 30 Jahre';
@@ -87,14 +98,15 @@ TestHub.define('hoeren', {
     panel.innerHTML = `
 <div class="pt-intro" id="hr-intro">${PT.intro({
   titel: ctx.meta.titel,
-  sub: 'Wie gut hörst du hohe und tiefe Töne – und hören beide Ohren gleich? Der Test misst deine Hörschwelle bei fünf Tonhöhen je Ohr und deine obere Hörgrenze.',
+  sub: 'Wie gut hörst du hohe und tiefe Töne – hören beide Ohren gleich, und wie fein unterscheidest du Tonhöhen? Der Test misst deine Hörschwelle bei fünf Tonhöhen je Ohr, deine obere Hörgrenze und dein Gehör für Tonhöhen.',
   vorher: ok ? '' : '<p class="warnbox">Dein Browser kann keine Töne erzeugen. Bitte nutze einen aktuellen Browser wie Chrome, Firefox, Safari oder Edge.</p>',
-  facts: [['3', 'Teile'], ['4 Min.', 'Dauer'], ['14', 'Messungen']],
-  steps: [['Einstellen', 'Lautstärke einstellen und prüfen, ob links und rechts stimmen.'], ['Hörschwelle', 'Ein Ton wird immer leiser. Drücke, sobald du ihn nicht mehr hörst.'], ['Hörgrenze', 'Ein Ton wird immer höher. Drücke, sobald er verschwindet.']],
+  facts: [['4', 'Teile'], ['6 Min.', 'Dauer'], ['26', 'Messungen']],
+  steps: [['Einstellen', 'Lautstärke einstellen und prüfen, ob links und rechts stimmen.'], ['Hörschwelle', 'Ein Ton wird immer leiser. Drücke, sobald du ihn nicht mehr hörst.'], ['Hörgrenze', 'Ein Ton wird immer höher. Drücke, sobald er verschwindet.'], ['Tonhöhen', 'Zwei kurze Töne: War der zweite höher oder tiefer?']],
   prep: ['Kopfhörer aufsetzen – ohne Kopfhörer ist der Test nicht aussagekräftig', 'Ruhiger Raum, Geräuschunterdrückung und Klangverbesserer aus', 'Am iPhone: Stummschalter aus, sonst bleibt es still', 'Zu Beginn leise einstellen – bei Unbehagen sofort abbrechen'],
   wie: ['Die Töne werden live auf deinem Gerät erzeugt. Für die Hörschwelle wird ein pulsierender Ton gleichmäßig leiser, bis du ihn nicht mehr hörst. So entsteht für jedes Ohr eine Hörkurve von 500 bis 8000 Hertz.',
     'Weil Gerät und Kopfhörer unbekannt sind, kann der Test keine absoluten Werte in Dezibel Hörverlust angeben. Er vergleicht deshalb: deine Ohren miteinander, hohe mit tiefen Tönen und die höchste Frequenz, die du noch hörst. Die obere Hörgrenze sinkt mit dem Alter ganz natürlich.',
-    'Die Messung bei 1000 Hertz wird am Ende wiederholt; weichen beide stark voneinander ab, ist das Ergebnis unsicher.'],
+    'Die Messung bei 1000 Hertz wird am Ende wiederholt; weichen beide stark voneinander ab, ist das Ergebnis unsicher.',
+    'Zum Schluss hörst du jeweils zwei kurze Töne. Der Unterschied wird kleiner, solange du richtig liegst. So ergibt sich, ab wie viel Prozent Tonhöhenunterschied du sicher hörst – ungeübte Erwachsene meist bei 1 bis 3 %, geübte Musiker deutlich darunter.'],
   fuss: 'Selbsttest zur Orientierung, kein Hörtest beim HNO-Arzt oder Hörakustiker.'
 })}</div>
 <div id="hr-run" hidden>
@@ -113,6 +125,7 @@ TestHub.define('hoeren', {
     <p class="warnbox" id="hr-rnote" hidden></p>
   </div>
   <div id="hr-kv"></div>
+  <div class="card" id="hr-pcard"><p class="card-title">Tonhöhen unterscheiden</p><div id="hr-pitch"></div></div>
   <div class="card"><p class="card-title">Deine Hörkurve</p><div id="hr-chart"></div><p class="hint">Oben: so gut wie dein bester Wert. Je weiter unten ein Punkt liegt, desto lauter musste der Ton sein. Abweichungen bis etwa 10 dB sind normal.</p></div>
   <div class="btn-row"><button type="button" class="btn" data-pt="again">Nochmal testen</button><button type="button" class="btn secondary" data-pt="copy">Ergebnis kopieren</button></div>
   <p class="hint" id="hr-saved"></p>
@@ -121,10 +134,10 @@ TestHub.define('hoeren', {
 </div>`;
     const $ = id => panel.querySelector('#hr-' + id);
     const V = PT.views(panel, ctx, { intro: $('intro'), run: $('run'), result: $('result') });
-    let run = 0, t0 = 0, cur = null, wake = null, R = null, meas = [], sides = [];
+    let run = 0, t0 = 0, cur = null, wake = null, R = null, meas = [], sides = [], pitch = [];
     const alive = my => my === run && V.current === 'run';
     const sleep = async (ms, my) => { await PT.wait(ms); if (!alive(my)) throw new Error('abbruch'); };
-    const TOTAL = 3 + FREQS.length * 2 + 2 + 2;
+    const TOTAL = 3 + FREQS.length * 2 + 2 + 2 + N_PITCH;
     let step = 0;
     function head(phase, task){ step++; $('count').textContent = `Schritt ${Math.min(step, TOTAL)} von ${TOTAL}`; $('bar').style.width = ((step - 1) / TOTAL * 100) + '%'; $('phase').textContent = phase; $('task').textContent = task; $('msg').textContent = ''; }
     function playing(on, ear = 0){ $('stage').classList.toggle('on', !!on); $('el').classList.toggle('on', !!on && ear <= 0); $('er').classList.toggle('on', !!on && ear >= 0); }
@@ -136,7 +149,7 @@ TestHub.define('hoeren', {
     function stopTone(){ if (cur) { cur.stop(); cur = null; } playing(false); }
 
     async function setup(my){
-      head('Teil 1 von 3 · Einstellen', 'Setze die Kopfhörer auf. Stelle die Lautstärke deines Geräts so ein, dass du den Ton deutlich, aber angenehm leise hörst.');
+      head('Teil 1 von 4 · Einstellen', 'Setze die Kopfhörer auf. Stelle die Lautstärke deines Geräts so ein, dass du den Ton deutlich, aber angenehm leise hörst.');
       $('info').textContent = '1000 Hz · beide Ohren';
       cur = tone({ freq: 1000, ear: 0, db: START_DB, maxSek: 120 }); playing(true, 0);
       await ask([['ok', 'Lautstärke passt', ' '], ['none', 'Ich höre nichts']], my).then(async v => {
@@ -144,7 +157,7 @@ TestHub.define('hoeren', {
         if (v === 'none') { $('msg').textContent = 'Erhöhe die Lautstärke und prüfe Stummschalter und Bluetooth-Verbindung.'; await sleep(400, my); step--; return setup(my); }
       });
       for (const ear of PT.shuffle([-1, 1])) {
-        head('Teil 1 von 3 · Seiten prüfen', 'Auf welcher Seite hörst du den Ton?');
+        head('Teil 1 von 4 · Seiten prüfen', 'Auf welcher Seite hörst du den Ton?');
         $('info').textContent = '1000 Hz';
         cur = tone({ freq: 1000, ear, db: START_DB, maxSek: 60 }); playing(true, 0);
         const v = await ask([['-1', 'Links'], ['1', 'Rechts'], ['0', 'Beide gleich']], my);
@@ -155,7 +168,7 @@ TestHub.define('hoeren', {
       }
     }
     async function threshold(ear, freq, my, idx){
-      head('Teil 2 von 3 · Hörschwelle', 'Der Ton wird immer leiser. Drücke, sobald du ihn nicht mehr hörst.');
+      head('Teil 2 von 4 · Hörschwelle', 'Der Ton wird immer leiser. Drücke, sobald du ihn nicht mehr hörst.');
       $('info').textContent = `${EAR[ear]} · ${PT.num(freq)} Hz`;
       $('btns').innerHTML = ''; await sleep(600 + Math.random() * 900, my);
       cur = tone({ freq, ear, db: START_DB, rate: RATE }); playing(true, ear);
@@ -170,7 +183,7 @@ TestHub.define('hoeren', {
       await sleep(m.sofort ? 1400 : 350, my);
     }
     async function sweep(k, my){
-      head('Teil 3 von 3 · Obere Hörgrenze', 'Der Ton wird immer höher. Drücke, sobald du ihn nicht mehr hörst.');
+      head('Teil 3 von 4 · Obere Hörgrenze', 'Der Ton wird immer höher. Drücke, sobald du ihn nicht mehr hörst.');
       $('info').textContent = `Beide Ohren · Durchgang ${k} von 2`;
       $('btns').innerHTML = ''; await sleep(800, my);
       cur = tone({ freq: SWEEP_F0, ear: 0, db: SWEEP_DB, pulse: false, sweep: [SWEEP_F0, SWEEP_F1, SWEEP_SEK], maxSek: SWEEP_SEK + 1 }); playing(true, 0);
@@ -185,9 +198,30 @@ TestHub.define('hoeren', {
       await sleep(1100, my);
       return { f: Math.round(f), sek: Math.round(sek * 10) / 10, sofort: v !== 'end' && sek < 1 };
     }
+    // ---- Teil 4: Tonhöhen unterscheiden (2-runter-1-hoch-Treppe, Abstand in Prozent)
+    async function pitchPart(my){
+      let d = PITCH_START, streak = 0;
+      for (let k = 1; k <= N_PITCH; k++) {
+        head('Teil 4 von 4 · Tonhöhen unterscheiden', 'Du hörst zwei kurze Töne. War der zweite höher oder tiefer als der erste?');
+        $('info').textContent = `Durchgang ${k} von ${N_PITCH}`;
+        $('btns').innerHTML = ''; await sleep(700, my);
+        const base = 700 + Math.random() * 600, up = Math.random() < 0.5, f2 = base * (up ? 1 + d / 100 : 1 / (1 + d / 100));
+        for (const f of [base, f2]) {
+          cur = tone({ freq: f, ear: 0, db: START_DB + 6, pulse: false, maxSek: 2 }); playing(true, 0);
+          await sleep(450, my); stopTone(); await sleep(350, my);
+        }
+        const tA = Date.now();
+        const v = await ask([['up', 'Höher', ' '], ['down', 'Tiefer', ' ']], my);
+        const ok = (v === 'up') === up;
+        pitch.push({ d: Math.round(d * 100) / 100, up, ok, base: Math.round(base), sek: Math.round((Date.now() - tA) / 100) / 10 });
+        $('msg').textContent = ok ? 'Richtig.' : 'Leider nicht.';
+        if (ok) { if (++streak >= 2) { d = Math.max(0.1, d * 0.7); streak = 0; } } else { d = Math.min(30, d * 1.5); streak = 0; }
+        await sleep(500, my);
+      }
+    }
     async function start(){
       if (!audio()) { ctx.toast('Dein Browser kann keine Töne erzeugen.', { type: 'error', id: 'hr-err' }); return; }
-      const my = ++run; t0 = Date.now(); meas = []; sides = []; step = 0;
+      const my = ++run; t0 = Date.now(); meas = []; sides = []; pitch = []; step = 0;
       V.show('run');
       try {
         await setup(my);
@@ -196,6 +230,7 @@ TestHub.define('hoeren', {
           await threshold(ear, 1000, my, 1);
         }
         const s1 = await sweep(1, my), s2 = await sweep(2, my);
+        await pitchPart(my);
         finish([s1, s2]);
       } catch (e) { stopTone(); if (e.message !== 'abbruch') throw e; }
     }
@@ -229,18 +264,26 @@ TestHub.define('hoeren', {
       if (retMax > 12) notes.push(`Die Kontrollmessung bei 1000 Hz wich um ${Math.round(retMax)} dB ab. Das Ergebnis ist daher unsicher; ein ruhigerer Raum hilft.`);
       if (sofort >= 3) notes.push(`${sofort}-mal hast du direkt zu Beginn gedrückt. Stelle die Lautstärke etwas höher ein.`);
       if (boden >= 3) notes.push(`${boden}-mal war der Ton bis zum Schluss hörbar. Stelle die Lautstärke für den nächsten Versuch etwas leiser ein.`);
-      R = { idx, head, upper, asym: Math.round(asym), sec };
+      // kleinster sicher erkannter Unterschied: geometrisches Mittel der Abstände in der zweiten Hälfte
+      const late = pitch.slice(Math.floor(pitch.length / 2));
+      const pThr = late.length ? Math.round(Math.exp(PT.mean(late.map(x => Math.log(x.d)))) * 10) / 10 : null;
+      const pOk = pitch.filter(x => x.ok).length;
+      R = { idx, head, upper, asym: Math.round(asym), sec, pThr };
       $('ridx').textContent = idx; $('rhead').textContent = head; $('rtext').textContent = text;
       $('rnote').textContent = notes.join(' '); $('rnote').hidden = !notes.length;
       $('kv').innerHTML = PT.kv([['Obere Hörgrenze', khz(upper)], ['Einordnung', ageHint(upper).replace(/^typisch /, '').replace(/ – .*/, '')], ['Seitenunterschied', `${Math.round(asym)} dB`], ['Hohe Töne gegenüber tiefen', hfMax >= 3 ? `${Math.round(hfMax)} dB schwächer` : 'gleich gut']]);
       $('chart').innerHTML = chart(L, Rr);
+      $('pitch').innerHTML = PT.kv([['kleinster erkannter Unterschied', pThr == null ? '–' : PT.num(pThr, 1) + ' %'], ['richtig beantwortet', `${pOk} von ${pitch.length}`]]) +
+        PT.bars([{ name: 'Tonhöhengehör', wert: pThr == null ? 0 : PT.clamp((Math.log(8) - Math.log(pThr)) / (Math.log(8) - Math.log(0.3)) * 100, 0, 100), text: pitchHint(pThr) }]) +
+        '<p class="hint">Ungeübte Erwachsene hören meist Unterschiede ab 1 bis 3 %, geübte Musiker oft schon unter 0,5 %. Ein Halbton entspricht etwa 6 %. Übung, ein ruhiger Raum und gute Kopfhörer verbessern den Wert. Dieser Teil fließt nicht in den Hörwert ein.</p>';
       const EK = { '-1': 'Links', '1': 'Rechts' };
       const rows = meas.map(m => [EK[m.ear], PT.num(m.freq) + ' Hz' + (m.wiederholung ? ' (Kontrolle)' : ''), PT.num(m.db, 1) + ' dBFS', PT.num(m.sek, 1) + ' s', m.boden ? 'bis zum Ende hörbar' : m.sofort ? 'sofort gedrückt' : '']);
       sw.forEach((x, k) => rows.push(['Beide', 'Hörgrenze ' + (k + 1), khz(Math.round(x.f / 100) * 100), PT.num(x.sek, 1) + ' s', x.sofort ? 'sofort gedrückt' : '']));
+      pitch.forEach((x, k) => rows.push(['Beide', `Tonhöhe ${k + 1} (${PT.num(x.base)} Hz)`, `${PT.num(x.d, 1)} % ${x.up ? 'höher' : 'tiefer'}`, x.sek != null ? PT.num(x.sek, 1) + ' s' : '–', x.ok ? 'richtig' : 'falsch']));
       $('rows').innerHTML = PT.table(['Ohr', 'Ton', 'Schwelle', 'Zeit', 'Hinweis'], rows, ['', '', 'n', 'n', '']) + '<p class="hint" style="margin-top:10px">dBFS: Pegel relativ zur höchsten Lautstärke des Geräts. Je kleiner (negativer) die Zahl, desto leiser war der Ton noch hörbar.</p>';
-      const saved = ctx.saveResult({ score: idx, headline: head, parts: [['Hörgrenze', khz(upper)], ['Seitenunterschied', `${Math.round(asym)} dB`]],
-        details: { dauerSek: sec, hoergrenzeHz: upper, seitenunterschiedDb: Math.round(asym), seitenunterschied8kDb: Math.round(asym8), hochtonDb: Math.round(hfMax), links: L, rechts: Rr, seitenOK, kontrolleDb: Math.round(retMax),
-          kennwerte: [['Obere Hörgrenze', khz(upper)], ['Seitenunterschied (0,5–4 kHz)', `${Math.round(asym)} dB`], ['Hohe vs. tiefe Töne', `${Math.round(hfMax)} dB`], ['Kontrollmessung 1 kHz', `±${Math.round(retMax)} dB`], ['Seitenprüfung', seitenOK ? 'richtig' : 'falsch'], ['Einordnung', ageHint(upper)]],
+      const saved = ctx.saveResult({ ansicht: $('result'), score: idx, headline: head, parts: [['Hörgrenze', khz(upper)], ['Seitenunterschied', `${Math.round(asym)} dB`], ['Tonhöhe', pThr == null ? '–' : PT.num(pThr, 1) + ' %']],
+        details: { dauerSek: sec, hoergrenzeHz: upper, seitenunterschiedDb: Math.round(asym), seitenunterschied8kDb: Math.round(asym8), hochtonDb: Math.round(hfMax), links: L, rechts: Rr, seitenOK, kontrolleDb: Math.round(retMax), tonhoeheProzent: pThr, tonhoeheRichtig: pOk,
+          kennwerte: [['Obere Hörgrenze', khz(upper)], ['Seitenunterschied (0,5–4 kHz)', `${Math.round(asym)} dB`], ['Hohe vs. tiefe Töne', `${Math.round(hfMax)} dB`], ['Kontrollmessung 1 kHz', `±${Math.round(retMax)} dB`], ['Seitenprüfung', seitenOK ? 'richtig' : 'falsch'], ['Einordnung', ageHint(upper)], ['Tonhöhenunterschied', pThr == null ? '–' : PT.num(pThr, 1) + ' % (' + pitchHint(pThr) + ')']],
           balken: FREQS.slice().sort((a, b) => a - b).flatMap(f => [{ name: `Links ${PT.num(f)} Hz`, wert: Math.round(100 - L[f] / 60 * 100), text: `${L[f]} dB unter Bestwert` }, { name: `Rechts ${PT.num(f)} Hz`, wert: Math.round(100 - Rr[f] / 60 * 100), text: `${Rr[f]} dB unter Bestwert` }]),
           tabelle: { kopf: ['Ohr', 'Ton', 'Schwelle', 'Zeit', 'Hinweis'], zeilen: rows } } });
       $('saved').textContent = PT.savedText(saved); $('saved').hidden = !PT.savedText(saved);
@@ -259,7 +302,7 @@ TestHub.define('hoeren', {
       const a = b.dataset.pt;
       if (a === 'go' || a === 'again') start();
       else if (a === 'cancel') cancel('Test abgebrochen.');
-      else if (a === 'copy' && R) PT.copy(ctx, `Hörtest: Hörwert ${R.idx}/100 · obere Hörgrenze ${khz(R.upper)} · Seitenunterschied ${R.asym} dB · ${R.head}`);
+      else if (a === 'copy' && R) PT.copy(ctx, `Hörtest: Hörwert ${R.idx}/100 · obere Hörgrenze ${khz(R.upper)} · Seitenunterschied ${R.asym} dB · Tonhöhen ab ${R.pThr == null ? '–' : PT.num(R.pThr, 1) + ' %'} · ${R.head}`);
     });
     this._v = V; this._cancel = () => { if (V.current === 'run') cancel('Hörtest abgebrochen.'); };
     V.show('intro');

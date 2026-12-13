@@ -440,6 +440,22 @@
   .pg-check{ display:flex; gap:10px; align-items:flex-start; margin-top:12px; font-size:calc(14px * var(--fs)); line-height:1.45; color: var(--text-2); cursor:pointer; }
   .pg-check input{ width:20px; height:20px; margin:1px 0 0; flex-shrink:0; accent-color: var(--primary); }
   .pg-check .linkbtn{ padding:0; font-size:inherit; }
+  .rcard.tap{ cursor:pointer; transition: border-color .15s, box-shadow .15s; }
+  .rcard.tap:hover{ border-color: var(--border-strong); }
+  .rcard.tap:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+  .rmore{ display:flex; align-items:center; gap:2px; margin:8px 6px 0 0; justify-content:flex-end; color: var(--primary); font-size:calc(13px * var(--fs)); font-weight:600; }
+  .rmore svg{ width:16px; height:16px; }
+  .rd-back{ display:inline-flex; align-items:center; gap:2px; padding:0; margin:2px 0 10px; font-weight:600; }
+  .rd-back svg{ width:18px; height:18px; transform:rotate(180deg); }
+  .rd-head{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .rd-head .ticon{ flex:none; }
+  .rd-head .section-title{ margin:0; }
+  .rd-head .section-sub{ margin:2px 0 0; }
+  .rd-body{ margin-bottom:6px; }
+  .rd-body > .pt-result, .rd-body > .fs-result{ display:block; }
+  .rd-foot{ margin-top:18px; }
+  .rd-old .rmain{ margin-top:0; }
+  .rd-old .hint{ margin:12px 0 0; }
   .rscore small{ display:block; font-size:calc(11px * var(--fs)); font-weight:600; letter-spacing:.04em; color: var(--text-3); margin-bottom:3px; }
   .confirming{ background: var(--danger-50) !important; border-color: var(--danger-border) !important; color: var(--danger) !important; }
 </style>
@@ -497,9 +513,11 @@ window.BEREICHE = [{
       <p class="section-sub" id="uebersicht-sub">Wähle einen Test. Kein Konto nötig – du gibst nur einen Namen an.</p>
       <div class="tlist" id="test-list"></div>
       <p class="section-title sm">Deine Ergebnisse</p>
-      <p class="section-sub">Deine Ergebnisse auf diesem Gerät. Löschen kannst du sie hier einzeln oder in den Einstellungen.</p>
+      <p class="section-sub">Deine Ergebnisse auf diesem Gerät. Tippe ein Ergebnis an, um die vollständige Auswertung noch einmal zu sehen. Löschen kannst du sie hier einzeln oder in den Einstellungen.</p>
       <div class="rlist" id="result-list"></div>
     </section>
+    <!-- ================= EIN FRÜHERES ERGEBNIS (Übersicht → Ergebnis antippen) ================= -->
+    <section id="tab-ergebnis" class="tabpanel" aria-label="Gespeichertes Ergebnis"><div id="res-detail"></div></section>
     <!-- Die Bereiche der Tests werden aus tests/tests.js erzeugt und beim ersten Öffnen geladen -->
   </main>
 
@@ -783,9 +801,25 @@ const Results = (() => {
   let list = [];
   try { list = JSON.parse(lsGet(RESULTS_KEY) || '[]'); if (!Array.isArray(list)) list = []; } catch (e) { list = []; }
   const subs = [];
-  const save = () => { lsSet(RESULTS_KEY, JSON.stringify(list)); subs.forEach(f => f(list)); };
+  const strip = (r, keys) => keys.forEach(k => { delete r[k]; });
+  // Ausführliche Auswertungen brauchen Platz: Ansicht für die letzten 60, Daten für die letzten 120 Ergebnisse.
+  // Ist der Speicher trotzdem voll, fallen sie bei den ältesten Ergebnissen weg; Wert und Kurzfazit bleiben.
+  const save = () => {
+    list.slice(60).forEach(r => strip(r, ['ansicht']));
+    list.slice(120).forEach(r => strip(r, ['details', 'lokal']));
+    for (let k = 0; k < 8; k++) {
+      try { localStorage.setItem(RESULTS_KEY, JSON.stringify(list)); break; }
+      catch (e) {
+        const big = list.filter(r => r.ansicht || r.details || r.lokal);
+        if (!big.length) break;
+        big.slice(-Math.max(1, Math.ceil(big.length / 3))).forEach(r => strip(r, ['ansicht', 'details', 'lokal']));
+      }
+    }
+    subs.forEach(f => f(list));
+  };
   return {
     all: () => list.slice(),
+    get: id => list.find(r => r.id === id) || null,
     add(r){ list.unshift(r); if (list.length > 200) list.length = 200; save(); },
     remove(id){ list = list.filter(r => r.id !== id); save(); },
     clear(){ list = []; save(); },
@@ -901,6 +935,17 @@ function loadFile(src){
   });
   return p;
 }
+// Momentaufnahme einer Auswertung: ohne Knöpfe zum Neustarten/Kopieren, ohne ausgeblendete Teile und ohne ids (die gibt es im Test schon)
+function snapshotView(el){
+  if (!el || !el.cloneNode) return null;
+  const c = el.cloneNode(true);
+  c.removeAttribute('hidden');
+  c.querySelectorAll('[hidden], .btn-row, [data-pt], [id$="-saved"], script, canvas').forEach(x => x.remove());
+  c.querySelectorAll('details[open]').forEach(x => x.removeAttribute('open'));
+  [c, ...c.querySelectorAll('[id]')].forEach(x => x.removeAttribute('id'));
+  const html = c.outerHTML;
+  return html.length > 120000 ? null : html;
+}
 function setRunning(on){ document.documentElement.classList.toggle('test-running', !!on); }
 function makeContext(meta, panel){
   return {
@@ -922,14 +967,21 @@ function makeContext(meta, panel){
       hinweisHTML: text => Zugang.hinweisHTML(text),
       on: fn => Zugang.on(fn)
     },
-    // r: { score (Zahl oder null), display (optional, z. B. „112“), unit (optional, z. B. „IQ“), headline, parts: [[Bezeichnung, Wert], …], details (optional, beliebige Daten für den Betreiber) }
+    // Frühere Ergebnisse dieses Tests auf dem Gerät: letztes() → Eintrag oder null, oeffnen(id) zeigt die gespeicherte Auswertung
+    ergebnisse: { letztes: () => Results.all().find(x => x.test === meta.id) || null, alle: () => Results.all().filter(x => x.test === meta.id), oeffnen: id => openResult(id) },
+    // r: { score (Zahl oder null), display (optional, z. B. „112“), unit (optional, z. B. „IQ“), headline, parts: [[Bezeichnung, Wert], …],
+    //      details (optional, beliebige Daten für den Betreiber – werden auch auf dem Gerät gespeichert),
+    //      ansicht (optional, das Element mit der Auswertung: wird als Momentaufnahme gespeichert und beim Antippen in der Übersicht wieder gezeigt),
+    //      lokal (optional, Daten nur für dieses Gerät, z. B. für renderSaved des Tests) }
     // Rückgabe: { local: true/false, remote: true/false }
     saveResult(r){
       const parts = (r.parts || []).map(p => [String(p[0]), String(p[1])]);
       const score = r.score == null || !isFinite(r.score) ? null : Math.round(r.score);
       const local = !!Settings.get('saveResults');
+      const plain = v => { try { return v == null ? null : JSON.parse(JSON.stringify(v)); } catch (e) { return null; } };
       if (local) Results.add({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), test: meta.id, date: Date.now(),
-        score, display: r.display ? String(r.display) : null, unit: r.unit ? String(r.unit) : null, headline: String(r.headline || ''), parts });
+        score, display: r.display ? String(r.display) : null, unit: r.unit ? String(r.unit) : null, headline: String(r.headline || ''), parts,
+        details: plain(r.details), lokal: plain(r.lokal), ansicht: snapshotView(r.ansicht), version: APP_VERSION });
       const durchgang = Zugang.durchgang(meta.id); Zugang.fertig(meta.id);
       const remote = (!Zugang.aktiv || durchgang) && Remote.submit({ id: Participant.uuid(), teilnehmer_id: Participant.id, durchgang_id: durchgang || undefined, name: Participant.name || 'Ohne Namen', test: meta.id,
         wert: score, einheit: r.unit ? String(r.unit).slice(0, 12) : null, kurzfazit: String(r.headline || '').slice(0, 200), teile: parts,
@@ -1022,17 +1074,87 @@ function renderOverview(){
   }
   box.innerHTML = res.map(r => {
     const t = TESTS.find(x => x.id === r.test) || { name: r.test, icon: '' };
-    return `<div class="rcard"><div class="rtop">${t.icon ? `<span style="display:flex;width:18px;height:18px">${svgIcon(t.icon)}</span>` : ''}<b>${escHtml(t.name)}</b><time>${escHtml(fmtDate(r.date))}</time>
+    const more = r.ansicht || r.lokal || r.details;
+    return `<div class="rcard tap" role="button" tabindex="0" data-view="${escHtml(r.id)}" aria-label="${escHtml(t.name)}, ${escHtml(fmtDate(r.date))}: Auswertung ansehen"><div class="rtop">${t.icon ? `<span style="display:flex;width:18px;height:18px">${svgIcon(t.icon)}</span>` : ''}<b>${escHtml(t.name)}</b><time>${escHtml(fmtDate(r.date))}</time>
       <button type="button" class="iconbtn" data-del="${escHtml(r.id)}" aria-label="Ergebnis löschen" title="Ergebnis löschen">${ICONS.trash}</button></div>
       <div class="rmain"><span class="rscore${r.score == null && !r.display ? ' none' : ''}">${r.unit ? `<small>${escHtml(r.unit)}</small>` : ''}${r.display ? escHtml(r.display) : r.score == null ? '–' : escHtml(r.score)}</span><div><p class="rhead">${escHtml(r.headline)}</p>
-      <p class="rparts">${(r.parts || []).map(p => escHtml(p[0]) + ' ' + escHtml(p[1])).join(' · ')}</p></div></div></div>`;
+      <p class="rparts">${(r.parts || []).map(p => escHtml(p[0]) + ' ' + escHtml(p[1])).join(' · ')}</p></div></div>
+      <div class="rmore">${more ? 'Auswertung ansehen' : 'Ergebnis ansehen'}${ICONS.right}</div></div>`;
   }).join('');
 }
 document.getElementById('test-list').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) selectTab(b.dataset.open); });
 document.getElementById('result-list').addEventListener('click', e => {
-  const b = e.target.closest('[data-del]'); if (!b) return;
-  Results.remove(b.dataset.del); toast('Ergebnis gelöscht.', { id: 'del' });
+  const b = e.target.closest('[data-del]');
+  if (b) { Results.remove(b.dataset.del); toast('Ergebnis gelöscht.', { id: 'del' }); return; }
+  const c = e.target.closest('[data-view]'); if (c) openResult(c.dataset.view);
 });
+document.getElementById('result-list').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-view]')) { e.preventDefault(); openResult(e.target.dataset.view); }
+});
+
+/* ---------- Ein früheres Ergebnis mit der vollständigen Auswertung von damals ----------
+   Reihenfolge: 1. renderSaved des Tests (z. B. IQ-Test: zeigt die ausführliche Auswertung nur mit Vollzugang),
+   2. gespeicherte Momentaufnahme der Auswertung, 3. für ältere Ergebnisse nur Wert, Kurzfazit und Teilwerte. */
+const resDetail = document.getElementById('res-detail');
+let detailId = null;
+function showResultPanel(){
+  if (currentTabId && currentTabId !== 'ergebnis' && mounted[currentTabId] && mounted[currentTabId].hide) mounted[currentTabId].hide();
+  tabButtons.forEach(b => { const on = b.dataset.tab === 'uebersicht'; b.classList.toggle('active', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
+  document.querySelectorAll('.tabpanel').forEach(p => p.classList.toggle('active', p.id === 'tab-ergebnis'));
+  currentTabId = 'ergebnis'; setRunning(false); window.scrollTo(0, 0);
+}
+function oldResultView(r){
+  return `<div class="rcard rd-old"><div class="rmain"><span class="rscore${r.score == null && !r.display ? ' none' : ''}">${r.unit ? `<small>${escHtml(r.unit)}</small>` : ''}${r.display ? escHtml(r.display) : r.score == null ? '–' : escHtml(r.score)}</span><div><p class="rhead">${escHtml(r.headline)}</p>
+    <p class="rparts">${(r.parts || []).map(p => escHtml(p[0]) + ' ' + escHtml(p[1])).join(' · ')}</p></div></div>
+    <p class="hint">Für dieses Ergebnis ist keine ausführliche Auswertung auf dem Gerät gespeichert. Das betrifft Ergebnisse vor Version 1.3 und sehr alte Ergebnisse, wenn der Speicher knapp wird. Neue Ergebnisse kannst du hier vollständig ansehen.</p></div>`;
+}
+async function openResult(id, push = true){
+  const r = Results.get(id); if (!r) return;
+  const t = TESTS.find(x => x.id === r.test) || { id: r.test, name: r.test, titel: r.test, icon: '', files: [] };
+  detailId = id;
+  showResultPanel();
+  if (push) { try { history.pushState({ hubResult: id }, '', '#ergebnis'); } catch (e) { /* egal */ } }
+  resDetail.innerHTML = `<button type="button" class="linkbtn rd-back" data-rd="back">${ICONS.right}Übersicht</button>
+    <div class="rd-head">${t.icon ? `<span class="ticon">${svgIcon(t.icon)}</span>` : ''}<div><p class="section-title">${escHtml(t.titel || t.name)}</p><p class="section-sub">Ergebnis vom ${escHtml(fmtDate(r.date))}</p></div></div>
+    <div class="rd-body" id="rd-body"><div class="t-loading">Auswertung wird geladen …</div></div>
+    <div class="btn-row rd-foot"><button type="button" class="btn" data-open="${escHtml(t.id)}">Test erneut machen</button><button type="button" class="btn secondary danger" id="rd-del">Ergebnis löschen</button></div>`;
+  confirmTap(document.getElementById('rd-del'), 'Ergebnis löschen', () => { Results.remove(id); toast('Ergebnis gelöscht.', { id: 'del' }); closeResult(); });
+  const body = document.getElementById('rd-body');
+  let done = false;
+  try {
+    if (TESTS.includes(t)) {
+      // Tests mit eigener Darstellung (renderSaved) werden eingehängt; sonst genügen die Stildateien für die Momentaufnahme
+      if (r.lokal && Participant.ok()) await ensureTest(t.id);
+      else await Promise.all((t.files || []).map(loadFile));
+    }
+    if (detailId !== id || currentTabId !== 'ergebnis') return;
+    const impl = defs[t.id];
+    if (r.lokal && impl && impl.renderSaved) done = impl.renderSaved(body, r) === true;
+  } catch (e) { console.error(e); }
+  if (detailId !== id || currentTabId !== 'ergebnis') return;
+  if (!done && r.ansicht) { body.innerHTML = r.ansicht; done = true; }
+  if (!done) body.innerHTML = oldResultView(r);
+}
+function closeResult(){
+  if (history.state && history.state.hubResult) history.back(); else backToOverview();
+}
+function backToOverview(){
+  const id = detailId; detailId = null;
+  selectTab('uebersicht');
+  const card = id && document.querySelector(`#result-list [data-view="${CSS.escape(id)}"]`);
+  if (card) { card.scrollIntoView({ block: 'center' }); card.focus({ preventScroll: true }); }
+}
+resDetail.addEventListener('click', e => {
+  if (e.target.closest('[data-rd="back"]')) return closeResult();
+  const o = e.target.closest('[data-open]');
+  if (o) { detailId = null; try { if (history.state && history.state.hubResult) history.replaceState(null, '', location.pathname + location.search); } catch (err) { /* egal */ } selectTab(o.dataset.open); }
+});
+window.addEventListener('popstate', () => {
+  const st = history.state;
+  if (st && st.hubResult && Results.get(st.hubResult) && currentTabId !== 'ergebnis' && infoEl.hidden && settingsEl.hidden) openResult(st.hubResult, false);
+  else if (currentTabId === 'ergebnis' && !(st && st.hubResult)) backToOverview();
+});
+Results.on(() => { if (currentTabId === 'ergebnis' && detailId && !Results.get(detailId)) closeResult(); });
 Results.on(renderOverview);
 Settings.on(k => { if (k === 'saveResults') renderOverview(); });
 renderOverview();
@@ -1362,6 +1484,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-info
     LIBS.map(l => `<li><b>${escHtml(l[0])}</b><br><span class="muted">${escHtml(l[1])} · ${escHtml(l[2])} · <a href="./${l[3]}" target="_blank" rel="noopener">Lizenztext</a></span></li>`).join('') + '</ul>';
   if (!hasImprint) console.warn(SITE.name + ': Impressum unvollständig – bitte config.js ausfüllen.');
 })();
+if (location.hash === '#ergebnis') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } }
 if (location.hash === '#info') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ } openInfo('about'); }
 
 /* Logo und Name in der Kopfleiste: zurück zur Testauswahl */

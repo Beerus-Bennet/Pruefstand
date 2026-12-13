@@ -178,7 +178,7 @@ function quiz(panel, ctx, cfg){
     const rows = ans.map((a, k) => [k + 1, { html: `${esc(a.f.q)}<br><small style="color:var(--text-3)">${esc(cfg.bereiche[a.f.b])} · ${STUFE[a.f.s]}</small>` }, a.pick == null ? '–' : a.pick, a.f.ok,
       { html: a.ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>' }, num(a.sec, 1) + ' s']);
     $('rows').innerHTML = table(['#', 'Frage', 'Deine Antwort', 'Richtig', '', 'Zeit'], rows, ['n', 'w', '', '', '', 'n']);
-    const saved = ctx.saveResult({ score: idx, headline: head, parts: [['Richtig', `${right}/${ans.length}`], ['Zeit', dur(sec)]],
+    const saved = ctx.saveResult({ ansicht: $('result'), score: idx, headline: head, parts: [['Richtig', `${right}/${ans.length}`], ['Zeit', dur(sec)]],
       details: { dauerSek: sec, prozent: idx, richtig: right, fragenAnzahl: ans.length,
         kennwerte: [['Richtig', `${right} / ${ans.length}`], ['Wissenswert', `${idx} / 100`], ['Ø Zeit je Frage', num(avg, 1) + ' s'], ...byS.map(([n, v]) => ['Stufe ' + n, v])],
         balken: byB.map(b => ({ name: b.name, wert: Math.round(b.wert), text: b.text })),

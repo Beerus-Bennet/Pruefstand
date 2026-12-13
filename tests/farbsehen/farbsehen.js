@@ -8,6 +8,8 @@
    Farbabstand im CIE-u′v′-Raum festgelegt; zufälliges Helligkeitsrauschen
    verhindert, dass die Zahl über hell/dunkel erkannt wird.
    Ablauf: 2 Einstiegstafeln, 5 Rot-, 5 Grün-, 4 Blau-Gelb-Stufen, 1 Leertafel.
+   Danach Teil 2 „Farbabstufungen“: 10 Raster aus 16 Feldern, eines weicht im Farbton ab (immer feiner).
+   Teil 2 fließt nicht in den Farbsehen-Index ein, sondern wird getrennt ausgewiesen.
    ============================================================ */
 (() => {
 // lineares sRGB -> LMS (Smith-Pokorny-Grundlagen, Matrix nach Viénot, Brettel und Mollon 1999)
@@ -39,6 +41,19 @@ const KS = [[0.94, 0.97, 1, 1.03, 1.06], [0.9, 0.95, 1, 1.05, 1.1], [0.85, 0.92,
 const AX = [{ n: 'Rot-Achse', k: 'Rot', s: 'Protan', h: '#c8553d' }, { n: 'Grün-Achse', k: 'Grün', s: 'Deutan', h: '#4f8a3a' }, { n: 'Blau-Gelb-Achse', k: 'Blau-Gelb', s: 'Tritan', h: '#3d6fc8' }];
 const NUMS = [12, 15, 16, 26, 29, 35, 42, 45, 57, 58, 64, 73, 74, 83, 86, 92, 96, 3, 5, 6, 7, 8, 9];
 const STATE = ['im üblichen Bereich', 'Grenzbereich', 'auffällig'];
+// Farbabstufungen: Farbtonabstand in Grad (HSL) je Stufe, von grob nach fein
+const HUE_STEPS = [14, 9, 6, 4.5, 3.5, 2.5, 2, 1.5, 1.2, 1], HUE_N = 16;
+function hueTrials(){
+  return HUE_STEPS.map(d => { const h = Math.random() * 360, s = 45 + Math.random() * 20, l = 50 + Math.random() * 12;
+    return { d, h, s, l, odd: Math.floor(Math.random() * HUE_N), sign: Math.random() < 0.5 ? -1 : 1 }; });
+}
+function hueBand(fine){
+  if (fine == null) return 'Auch die groben Abstufungen fielen schwer – prüfe Helligkeit und Farbfilter.';
+  if (fine <= 1.5) return 'Sehr feine Farbunterscheidung';
+  if (fine <= 3) return 'Feine Farbunterscheidung';
+  if (fine <= 6) return 'Übliche Farbunterscheidung';
+  return 'Eher grobe Farbunterscheidung';
+}
 
 function makeTest(seed){
   const r = rng(seed), pick = a => a[Math.floor(r() * a.length)], nums = NUMS.slice();
@@ -145,9 +160,9 @@ TestHub.define('farbsehen', {
     panel.innerHTML = `
 <div class="fs-intro" id="fs-intro">
   <p class="section-title">${ctx.escHtml(ctx.meta.titel)}</p>
-  <p class="section-sub">In jeder Punkttafel steckt eine Zahl, die sich nur durch ihren Farbton vom Hintergrund abhebt. Tippe ein, was du siehst. Am Ende bekommst du deinen Farbsehen-Index und eine Auswertung für drei Farbachsen.</p>
+  <p class="section-sub">In jeder Punkttafel steckt eine Zahl, die sich nur durch ihren Farbton vom Hintergrund abhebt. Tippe ein, was du siehst. Danach suchst du in Farbrastern das eine Feld, das minimal anders aussieht. Am Ende bekommst du deinen Farbsehen-Index, eine Auswertung für drei Farbachsen und deine feinste erkannte Farbabstufung.</p>
   <figure class="fs-paper fs-demo"><div class="fs-cap"><span>Beispieltafel</span><span>hier steht 12</span></div><canvas id="fs-demo" role="img" aria-label="Beispieltafel aus farbigen Punkten mit der Zahl 12"></canvas></figure>
-  <ul class="fs-facts"><li><b>${total}</b>Tafeln</li><li><b>3 Min.</b>Dauer</li><li><b>3</b>Farbachsen</li></ul>
+  <ul class="fs-facts"><li><b>${total}</b>Tafeln</li><li><b>${HUE_STEPS.length}</b>Farbraster</li><li><b>4 Min.</b>Dauer</li></ul>
   <div class="card fs-prep"><p class="card-title">Vor dem Start</p><ul class="checklist">
     <li>Bildschirmhelligkeit hoch, Night Shift, True Tone und Blaulichtfilter aus</li>
     <li>Brille oder Kontaktlinsen tragen, keine getönten Gläser</li>
@@ -157,12 +172,14 @@ TestHub.define('farbsehen', {
   <details class="info"><summary>Wie funktioniert der Test?</summary>
     <p>Unser Auge hat drei Zapfentypen für langes, mittleres und kurzes Licht. Jede Testtafel verändert die Zahl gegenüber dem Hintergrund nur für einen dieser Zapfentypen. Fehlt er oder arbeitet er abgeschwächt, verschwindet die Zahl.</p>
     <p>Die Helligkeit der Punkte schwankt zufällig, damit die Zahl nicht über hell und dunkel zu erkennen ist. Jede Farbachse hat Stufen von grob bis sehr fein; eine Leertafel ohne Zahl zeigt, ob geraten wurde.</p>
+    <p>Im zweiten Teil zeigt ein Raster 16 gleich wirkende Farbfelder. Eines weicht im Farbton ab, von Raster zu Raster feiner. Das misst, wie fein du Farbtöne unterscheidest; in den Farbsehen-Index fließt es nicht ein.</p>
     <p>Alle Tafeln werden bei jedem Durchlauf neu auf deinem Gerät berechnet. Grundlage ist ein Zapfenmodell nach Smith und Pokorny; die Stufen sind als Farbabstände im CIE-u′v′-Farbraum festgelegt.</p></details>
   <p class="hint">Selbsttest zur Orientierung, keine ärztliche Untersuchung. <button type="button" class="linkbtn" data-info="tests">Hinweise zum Test</button></p>
 </div>
 <div id="fs-run" hidden>
   <div class="fs-top"><span id="fs-count">Tafel 1 von ${total}</span><button type="button" class="linkbtn" id="fs-cancel">Abbrechen</button></div>
   <div class="fs-progress"><i id="fs-bar"></i></div>
+  <div id="fs-pl">
   <figure class="fs-paper fs-plate"><canvas id="fs-plate" role="img" aria-label="Farbtafel aus Punkten, in der eine Zahl versteckt sein kann"></canvas></figure>
   <div class="fs-ans"><label for="fs-entry">Welche Zahl siehst du?</label><output id="fs-entry" class="fs-entry" aria-live="polite">–</output></div>
   <div class="fs-pad" id="fs-pad">
@@ -170,6 +187,8 @@ TestHub.define('farbsehen', {
     <button type="button" data-k="del" aria-label="Löschen">${BACK}</button><button type="button" data-k="0">0</button><button type="button" class="fs-ok" id="fs-ok" data-k="ok" disabled>Weiter</button>
   </div>
   <button type="button" class="btn secondary fs-none" id="fs-none">Ich sehe keine Zahl</button>
+  </div>
+  <div id="fs-hue" hidden><p class="fs-hq">Welches Feld sieht anders aus? Tippe es an.</p><div class="fs-hgrid" id="fs-hgrid"></div></div>
 </div>
 <div class="fs-result" id="fs-result" hidden>
   <div class="card fs-score">
@@ -180,6 +199,8 @@ TestHub.define('farbsehen', {
   </div>
   <div class="card"><p class="card-title">Erkannte Stufen je Farbachse</p><div id="fs-axes"></div>
     <p class="hint">Gefüllter Kreis: erkannt. Leerer Kreis: nicht erkannt. Links grobe, rechts feine Farbunterschiede.</p></div>
+  <div class="card"><p class="card-title">Feine Farbabstufungen</p><div id="fs-hres"></div>
+    <p class="hint">Gefüllter Kreis: abweichendes Feld gefunden. Links grobe, rechts sehr feine Farbtonunterschiede. Fließt nicht in den Index ein.</p></div>
   <div class="btn-row"><button type="button" class="btn" id="fs-again">Nochmal testen</button><button type="button" class="btn secondary" id="fs-copy">Ergebnis kopieren</button></div>
   <p class="hint" id="fs-saved"></p>
   <details class="info" style="margin-top:14px"><summary>Alle Antworten ansehen</summary><div class="fs-scroll"><table class="fs-table">
@@ -188,7 +209,8 @@ TestHub.define('farbsehen', {
 </div>`;
     const $ = id => panel.querySelector('#' + id);
     const views = { intro: $('fs-intro'), run: $('fs-run'), result: $('fs-result') };
-    let view = 'intro', plates = [], ans = [], sek = [], i = 0, entry = '', R = null, this_t0 = 0, tTafel = 0;
+    let view = 'intro', plates = [], ans = [], sek = [], i = 0, entry = '', R = null, this_t0 = 0, tTafel = 0, mode = 'plate', hues = [], hi = 0, hueAns = [];
+    const steps = () => plates.length + HUE_STEPS.length;
     const demoP = buildPlate({ kind: 'demo', d: 0, num: 12, seed: 424242 });
 
     function show(v){
@@ -202,16 +224,29 @@ TestHub.define('farbsehen', {
     function renderPlate(){
       const p = buildPlate(plates[i]); entry = ''; upd();
       $('fs-count').textContent = `Tafel ${i + 1} von ${plates.length}`;
-      $('fs-bar').style.width = (i / plates.length * 100) + '%';
+      $('fs-bar').style.width = (i / steps() * 100) + '%';
       draw($('fs-plate'), p); tTafel = Date.now();
     }
     function start(){
       plates = makeTest(1 + Math.floor(Math.random() * 2e9)); ans = []; sek = []; i = 0; this_t0 = Date.now();
+      mode = 'plate'; hues = hueTrials(); hi = 0; hueAns = []; $('fs-pl').hidden = false; $('fs-hue').hidden = true;
       show('run'); renderPlate();
     }
     function submit(a){
       ans[i] = a; sek[i] = Math.round((Date.now() - tTafel) / 100) / 10; i++;
-      if (i >= plates.length) finish(); else renderPlate();
+      if (i >= plates.length) { mode = 'hue'; $('fs-pl').hidden = true; $('fs-hue').hidden = false; renderHue(); } else renderPlate();
+    }
+    // ---- Teil 2: Farbabstufungen
+    function renderHue(){
+      const t = hues[hi], col = dh => `hsl(${((t.h + dh) % 360 + 360) % 360} ${t.s.toFixed(1)}% ${t.l.toFixed(1)}%)`;
+      $('fs-count').textContent = `Farbraster ${hi + 1} von ${hues.length}`;
+      $('fs-bar').style.width = ((plates.length + hi) / steps() * 100) + '%';
+      $('fs-hgrid').innerHTML = Array.from({ length: HUE_N }, (_, k) => `<button type="button" data-h="${k}" style="background:${k === t.odd ? col(t.sign * t.d) : col(0)}" aria-label="Feld ${k + 1}"></button>`).join('');
+    }
+    function pickHue(k){
+      const t = hues[hi]; hueAns.push({ d: t.d, ok: k === t.odd });
+      hi++;
+      if (hi >= hues.length) finish(); else renderHue();
     }
     function finish(){
       R = score(plates, ans);
@@ -223,12 +258,16 @@ TestHub.define('farbsehen', {
       $('fs-axes').innerHTML = AX.map((a, ax) => `<div class="fs-ax"><div class="fs-axh"><b>${a.n}</b><span>${a.s} · ${R.c[ax]} von ${R.n[ax]}</span></div>
         <div class="fs-dots">${R.lv[ax].map((ok, l) => `<i class="${ok ? 'on' : ''}" style="--h:${a.h}" title="Stufe ${l + 1}: ${ok ? 'erkannt' : 'nicht erkannt'}"></i>`).join('')}</div>
         <div class="fs-axs">${STATE[R.stA[ax]]}</div></div>`).join('');
+      const hueOk = hueAns.filter(x => x.ok).length, fine = hueAns.filter(x => x.ok).reduce((m, x) => Math.min(m, x.d), Infinity), fineV = isFinite(fine) ? fine : null;
+      $('fs-hres').innerHTML = `<div class="fs-ax"><div class="fs-axh"><b>${hueBand(fineV)}</b><span>${hueOk} von ${hueAns.length} gefunden</span></div>
+        <div class="fs-dots fs-hdots">${hueAns.map(x => `<i class="${x.ok ? 'on' : ''}" style="--h:var(--primary)" title="${String(x.d).replace('.', ',')}°: ${x.ok ? 'gefunden' : 'nicht gefunden'}"></i>`).join('')}</div>
+        <div class="fs-axs">Feinster gefundener Unterschied: ${fineV == null ? '–' : String(fineV).replace('.', ',') + '° Farbton'}</div></div>`;
       $('fs-rows').innerHTML = plates.map((p, k) => {
         const a = ans[k] ?? null, art = p.kind === 'demo' ? 'Einstieg' : p.kind === 'catch' ? 'Leertafel' : `${AX[p.ax].k}, Stufe ${p.lv + 1}`;
         return `<tr><td class="n">${k + 1}</td><td>${ctx.escHtml(art)}</td><td class="n">${p.num ?? 'keine'}</td><td class="n">${a === null ? 'keine' : ctx.escHtml(a)}</td><td>${p.ok ? '✓ richtig' : '✗ falsch'}</td></tr>`;
-      }).join('');
-      const saved = R.demoOK && ctx.saveResult({ score: R.idx, headline: head, parts: AX.map((a, ax) => [a.k, `${R.c[ax]}/${R.n[ax]}`]),
-        details: { idx: R.idx, dauerSek: this_t0 ? Math.round((Date.now() - this_t0) / 1000) : null, achsen: AX.map((a, ax) => ({ achse: a.k, richtig: R.c[ax], von: R.n[ax], befund: STATE[R.stA[ax]] })), leertafelOK: !!R.catchOK,
+      }).join('') + hueAns.map((x, k) => `<tr><td class="n">${plates.length + k + 1}</td><td>Farbraster ${k + 1}</td><td class="n">${String(x.d).replace('.', ',')}°</td><td class="n">–</td><td>${x.ok ? '✓ gefunden' : '✗ nicht gefunden'}</td></tr>`).join('');
+      const saved = R.demoOK && ctx.saveResult({ ansicht: $('fs-result'), score: R.idx, headline: head, parts: [...AX.map((a, ax) => [a.k, `${R.c[ax]}/${R.n[ax]}`]), ['Abstufungen', `${hueOk}/${hueAns.length}`]],
+        details: { idx: R.idx, dauerSek: this_t0 ? Math.round((Date.now() - this_t0) / 1000) : null, achsen: AX.map((a, ax) => ({ achse: a.k, richtig: R.c[ax], von: R.n[ax], befund: STATE[R.stA[ax]] })), leertafelOK: !!R.catchOK, farbabstufungen: { gefunden: hueOk, von: hueAns.length, feinsteGrad: fineV, stufen: hueAns },
           tafeln: plates.map((p, k) => ({ art: p.kind === 'demo' ? 'Einstieg' : p.kind === 'catch' ? 'Leertafel' : `${AX[p.ax].k} ${p.lv + 1}`, zahl: p.num ?? null, antwort: ans[k] ?? null, ok: !!p.ok, sek: sek[k] ?? null })) } });
       $('fs-saved').textContent = !saved ? '' : saved.remote ? 'Ergebnis gespeichert und an den Betreiber übermittelt.' : saved.local ? 'Gespeichert in der Übersicht auf diesem Gerät.' : '';
       $('fs-saved').hidden = !saved || (!saved.remote && !saved.local);
@@ -239,6 +278,7 @@ TestHub.define('farbsehen', {
     $('fs-again').addEventListener('click', start);
     $('fs-cancel').addEventListener('click', () => { show('intro'); ctx.toast('Test abgebrochen.', { id: 'fs-cancel', timeout: 2500 }); });
     $('fs-none').addEventListener('click', () => submit(null));
+    $('fs-hgrid').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b && view === 'run' && mode === 'hue') pickHue(+b.dataset.h); });
     $('fs-pad').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       const k = b.dataset.k;
@@ -248,7 +288,7 @@ TestHub.define('farbsehen', {
       upd();
     });
     document.addEventListener('keydown', e => {
-      if (view !== 'run' || !ctx.isActive() || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (view !== 'run' || mode !== 'plate' || !ctx.isActive() || e.metaKey || e.ctrlKey || e.altKey) return;
       if (/^[0-9]$/.test(e.key)) { if (entry.length < 2) entry += e.key; upd(); e.preventDefault(); }
       else if (e.key === 'Backspace') { entry = entry.slice(0, -1); upd(); e.preventDefault(); }
       else if (e.key === 'Enter') { if (entry) submit(parseInt(entry, 10)); e.preventDefault(); }
@@ -256,7 +296,7 @@ TestHub.define('farbsehen', {
     });
     $('fs-copy').addEventListener('click', async () => {
       if (!R) return;
-      const txt = `Farbsehtest: Farbsehen-Index ${R.demoOK ? R.idx : '–'}/100 · Rot ${R.c[0]}/5 · Grün ${R.c[1]}/5 · Blau-Gelb ${R.c[2]}/4 · ${$('fs-rhead').textContent}`;
+      const txt = `Farbsehtest: Farbsehen-Index ${R.demoOK ? R.idx : '–'}/100 · Rot ${R.c[0]}/5 · Grün ${R.c[1]}/5 · Blau-Gelb ${R.c[2]}/4 · Abstufungen ${hueAns.filter(x => x.ok).length}/${hueAns.length} · ${$('fs-rhead').textContent}`;
       try { await navigator.clipboard.writeText(txt); ctx.toast('Ergebnis kopiert.', { id: 'fs-copy', timeout: 2500 }); }
       catch (err) { ctx.toast('Kopieren ist hier nicht möglich.', { id: 'fs-copy', type: 'error', timeout: 3000 }); }
     });
