@@ -1,7 +1,10 @@
 /* Prüfstand – Zugang: Dialoge, Kaufhinweis, Konto in den Einstellungen */
 html.zg-kurz [data-voll]{ display:none !important; }
 html:not(.zg-kurz) [data-voll-hinweis]{ display:none !important; }
+/* Gratis: in den Ergebnissen nur die Kurzauswertung (Wert, Einstufung, Text) – Einzelheiten nur mit Vollversion */
+html.zg-kurz :is(.pt-result, .fs-result) > :not(.pt-score, .fs-score, .btn-row, .hint, [data-voll-hinweis]){ display:none !important; }
 html.zg-offen, html.zg-offen body{ overflow:hidden; }
+.zg-fertig :is([data-pt="again"], #fs-again){ display:none !important; }
 
 .zg-modal{ position:fixed; inset:0; z-index:80; background: rgba(15,23,42,.5); display:flex; align-items:center; justify-content:center; padding:16px; overflow-y:auto; }
 .zg-box{ position:relative; width:100%; max-width:460px; max-height:calc(100vh - 32px); overflow-y:auto; background: var(--bg, #fff); color: var(--text);

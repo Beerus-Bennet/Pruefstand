@@ -245,7 +245,7 @@ function init(h){
   function limitDialog(test, r){
     const name = testName(test);
     const mehrMitVoll = !r.voll && r.mitVoll > r.erlaubt ? r.mitVoll - r.erlaubt : 0;
-    const d = dialog(`<h2 class="zg-h">${r.erlaubt === 1 ? `Du hast den ${esc(name)} schon gemacht` : `Alle Durchgänge im ${esc(name)} genutzt`}</h2>
+    const d = dialog(`<h2 class="zg-h">${r.erlaubt === 1 ? `Du hast „${esc(name)}“ schon gemacht` : `Alle Durchgänge für „${esc(name)}“ genutzt`}</h2>
       <p>${r.erlaubt === 1 ? 'Jeder Test kann einmal gemacht werden, damit die Ergebnisse vergleichbar bleiben.' : `Du hast ${r.gemacht} von ${r.erlaubt} Durchgängen genutzt.`}
       ${r.voll ? '' : mehrMitVoll ? ` Mit der Vollversion bekommst du ${mehrMitVoll === 1 ? 'einen weiteren Durchgang' : mehrMitVoll + ' weitere Durchgänge'} und die ausführliche Auswertung.` : ' Mit der Vollversion siehst du die ausführliche Auswertung aller Tests, die du gemacht hast.'}</p>
       ${r.voll ? '' : `<button type="button" class="btn" data-zg-kaufen>Vollversion freischalten · ${esc(cfg.preis)}</button>`}
@@ -270,6 +270,31 @@ function init(h){
       toast(konto ? 'Der Test konnte nicht gestartet werden. Bitte versuche es gleich noch einmal.' : 'Bitte melde dich erneut an.', { id: 'zg-start', type: 'error', timeout: 5000 });
       return false;
     }
+  }
+
+  /* ---------- In einen Test einbinden (ohne dass der Test etwas davon wissen muss) ----------
+     • Start-Knöpfe: erst die Datenbank fragen, dann den Klick an den Test weitergeben.
+     • Ergebnis: Kaufhinweis unter die Kurzauswertung setzen; den Rest blendet zugang.css für Gratis-Spieler aus. */
+  const START_SEL = '[data-pt="go"],[data-pt="again"],#fs-go,#fs-again,#startBtn,#againBtn,[data-zg-start]';
+  function einbinden(panel, test){
+    if (!aktiv || !panel || panel.__zg) return;
+    panel.__zg = true;
+    panel.addEventListener('click', async e => {
+      const b = e.target.closest(START_SEL);
+      if (!b || !panel.contains(b) || b.closest('.zg-modal')) return;
+      if (b.__zgFrei) { b.__zgFrei = false; return; }
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (b.__zgLaeuft) return;
+      b.__zgLaeuft = true;
+      try { if (await starten(test)) { b.__zgFrei = true; b.click(); } } finally { b.__zgLaeuft = false; b.__zgFrei = false; }
+    }, true);
+    // „Nochmal testen“ ausblenden, wenn keine Durchgänge mehr übrig sind
+    const fertig = () => panel.classList.toggle('zg-fertig', !!konto && api.gemacht(test) >= api.erlaubt(test));
+    subs.push(fertig); fertig();
+    panel.querySelectorAll('.pt-result > .pt-score, .fs-result > .fs-score').forEach(el => {
+      const n = el.nextElementSibling;
+      if (!(n && n.matches('[data-voll-hinweis]'))) el.insertAdjacentHTML('afterend', api.hinweisHTML());
+    });
   }
 
   /* ---------- Einstellungen: Konto & Vollversion ---------- */
@@ -330,7 +355,7 @@ function init(h){
     erlaubt: test => !aktiv || (status && status.unbegrenzt) ? Infinity : lim(test),
     durchgang: test => durchgaenge[test] || null,
     fertig: test => { delete durchgaenge[test]; },
-    starten, laden, anmelden, anmeldeFormular, kaufen, codeDialog, headers, rpc,
+    starten, einbinden, laden, anmelden, anmeldeFormular, kaufen, codeDialog, headers, rpc,
     on(f){ subs.push(f); },
     hinweisHTML(text){
       if (!aktiv) return '';

@@ -42,7 +42,7 @@ async function viewCreator(){
   const n = {}; sp.forEach(s => { if (s.creator_code) n[s.creator_code] = (n[s.creator_code] || 0) + 1; });
   app.innerHTML = nav() + `
     <p class="section-title">Creatorcodes</p>
-    <p class="section-sub">Spieler geben den Code vor dem ersten Test oder in den Einstellungen ein. Der Creator meldet sich unter <a href="../creator/" target="_blank" rel="noopener">/creator/</a> mit der hier eingetragenen E-Mail an und sieht alle Spieler mit seinem Code. <b>Universalcode</b> = keine Limits und Vollversion gratis (z. B. Bennet10).</p>
+    <p class="section-sub">Spieler geben den Code vor dem ersten Test oder in den Einstellungen ein. Der Creator meldet sich unter <a href="../creator/" target="_blank" rel="noopener">/creator/</a> mit der hier eingetragenen E-Mail an und sieht alle Spieler mit seinem Code. <b>Universalcode</b> = keine Limits und Vollversion gratis.</p>
     <form class="card" id="cf" style="margin-bottom:16px">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">
         <label>Code<input class="zg-in" name="code" required maxlength="24" placeholder="z. B. streamer10" autocomplete="off"></label>

@@ -2,7 +2,7 @@
 
 Eine Website mit sieben Tests im Browser:
 
-- **Kognia IQ-Test** – 30 adaptive Aufgaben aus einem Pool von 139 in 8 Denkbereichen, IQ-Schätzung per Item-Response-Theorie. 1 Gratis-Durchgang mit Kurzauswertung, Vollzugang (ausführliche Auswertung + 2. Durchgang, Zahlung noch Demo). Creatorcode `Bennet10` = voller Zugriff und unbegrenzte Durchgänge.
+- **Kognia IQ-Test** – 30 adaptive Aufgaben aus einem Pool von 139 in 8 Denkbereichen, IQ-Schätzung per Item-Response-Theorie. 1 Gratis-Durchgang mit Kurzauswertung, mit Vollversion ausführliche Auswertung + 2. Durchgang.
 - **Farbsehtest** – 17 Punkttafeln, Rot-, Grün- und Blau-Gelb-Sehen.
 - **Reaktionstest** – einfache Reaktion, Wahlreaktion und Hemmung (Go/No-Go), 40 Durchgänge, Werte in Millisekunden.
 - **Gedächtnistest** – Zahlenspanne, Blockspanne (4×4-Raster) und Wiedererkennen von 12 gelernten Wörtern.
@@ -25,7 +25,10 @@ Rein statisch (HTML, CSS, JavaScript), läuft auf GitHub Pages, installierbar al
 | `tests/gemeinsam/` | Gemeinsame Bausteine und Quiz-Ablauf für Reaktion, Gedächtnis, Hören, Wissen und Biologie |
 | `tests/reaktion/`, `tests/gedaechtnis/`, `tests/hoeren/` | Reaktions-, Gedächtnis- und Hörtest |
 | `tests/wissen/`, `tests/biologie/` | Fragen für Allgemeinwissen und Biologie (neue Fragen einfach in die Liste schreiben) |
-| `admin/` | Admin-Ansicht (Anmeldung, alle Teilnehmer, Ergebnisse, CSV-Export, Löschen) |
+| `admin/` | Admin-Ansicht (Anmeldung, alle Teilnehmer, Ergebnisse, CSV-Export, Löschen; `zugang-admin.js`: Creatorcodes, Spieler & Käufe, Limits) |
+| `creator/` | Creator-Dashboard: Spieler mit dem eigenen Code, Rangliste je Test |
+| `zugang/` | Anmeldung, Limit-Prüfung vor jedem Test, Vollversion, Creatorcodes |
+| `supabase/zugang.sql`, `supabase/functions/` | Datenbankregeln für Zugang und die Stripe-Funktionen `checkout` und `stripe-webhook` |
 | `supabase/einrichtung.sql` | Tabelle und Zugriffsregeln für Supabase |
 | `supabase/ip-erfassung.sql` | IP-Adresse je Ergebnis erfassen (Trigger, Löschung nach 90 Tagen) |
 | `tools/geo_bauen.py`, `.github/workflows/geo-daten.yml` | Standortdaten (DB-IP Lite) für die Admin-Ansicht aufbereiten |
@@ -62,11 +65,47 @@ Die Admin-Ansicht kann zu jedem Ergebnis die IP-Adresse und den ungefähren Ort 
 
 Den Ort schlägt die Admin-Ansicht im Browser nach: Sie lädt nur die kleine Teildatei aus `geo-daten`, in der die Adresse liegt. Die IP-Adresse geht an keinen fremden Dienst. Ältere Ergebnisse (vor Schritt 1) haben keine IP.
 
+## Veröffentlichung: Limits, Vollversion und Creatorcodes
+
+Ist `config.js → zugang.aktiv` eingeschaltet, gilt:
+
+- **Jeder Test einmal gratis** mit Kurzauswertung. Gezählt wird in der Datenbank beim Start (Abbrechen zählt mit), nicht nur im Browser.
+- **Vollversion** (4,99 €, ein Kauf für alle Tests): ausführliche Auswertung in allen Tests, auch rückwirkend, und im IQ-Test ein zweiter Durchgang. Bezahlt wird über Stripe Checkout.
+- **Creatorcodes**: Spieler geben den Code vor dem ersten Test oder in den Einstellungen ein. Der Creator sieht unter `/creator/` alle Spieler mit seinem Code und eine Rangliste je Test (nur Name, Ergebnis, Datum). **Universalcodes** heben alle Limits auf und geben die Vollversion. Codes legst du im Admin unter **Creatorcodes** an – sie stehen nur in der Datenbank, nicht im öffentlichen Quelltext.
+- Wie oft ein Test gratis bzw. mit Vollversion geht, stellst du im Admin unter **Limits** ein. Unter **Spieler & Käufe** kannst du Vollversionen verschenken und Durchgänge zurücksetzen.
+- Anmeldung: `anmeldung: 'geraet'` (Standard) braucht keine E-Mail; Tests und Kauf gelten für Gerät und Browser. `anmeldung: 'email'` meldet Spieler mit einem Code per E-Mail an (gilt auf allen Geräten), braucht aber einen eigenen Mailversand (siehe unten).
+
+### Einrichtung (einmalig)
+
+1. **SQL Editor → New query**: [`supabase/zugang.sql`](supabase/zugang.sql) einfügen, **Run**. (Vorher müssen `einrichtung.sql` und `ip-erfassung.sql` gelaufen sein.)
+2. **Authentication → Sign In / Providers**: **Allow anonymous sign-ins** einschalten (für `anmeldung: 'geraet'`). Empfohlen: unter **Attack Protection** ein Captcha (Cloudflare Turnstile) – ohne kann jemand per Skript beliebig viele Geräte-Konten anlegen.
+3. Im Admin unter **Creatorcodes** deinen Universalcode und die Codes der Creator anlegen (bei Creatorn die E-Mail eintragen, mit der sie sich unter `/creator/` anmelden).
+4. In `config.js → zugang` `aktiv: true` setzen, committen, pushen. Ab jetzt prüft die Website vor jedem Test das Limit, und nur noch Ergebnisse mit gültigem Durchgang werden gespeichert.
+
+Creator melden sich unter `/creator/` mit einem Code per E-Mail an. Bis ein eigener Mailversand eingerichtet ist (Schritt E-Mail unten), schickt Supabase nur an Mitglieder deines Supabase-Teams – lege Creatorn so lange unter **Authentication → Users → Add user** ein Konto mit Passwort an (Haken „Auto Confirm“); die Seite hat „Mit Passwort anmelden“.
+
+### Bezahlung mit Stripe
+
+1. Konto auf [stripe.com](https://stripe.com) anlegen (zuerst im **Testmodus** arbeiten). Unter **Einstellungen → Zahlungsmethoden** gewünschte Methoden einschalten (Karte, PayPal, Apple Pay …), unter **Einstellungen → Rechnungen** dein Rechnungsprofil (Name, Anschrift, ggf. USt-Id; als Kleinunternehmer den Hinweis nach § 19 UStG).
+2. **Entwickler → API-Schlüssel**: den **Geheimschlüssel** (`sk_test_…`, später `sk_live_…`) kopieren. Niemals in `config.js` oder ins Repository!
+3. Supabase → **Edge Functions → Deploy a new function → Via Editor**: Name `checkout`, Inhalt von [`supabase/functions/checkout/index.ts`](supabase/functions/checkout/index.ts), **Deploy**. Danach genauso `stripe-webhook` mit [`supabase/functions/stripe-webhook/index.ts`](supabase/functions/stripe-webhook/index.ts) und bei dieser Function in den Details **Enforce JWT verification ausschalten** (Stripe hat kein Supabase-Login).
+4. Supabase → **Edge Functions → Secrets**: `STRIPE_SECRET_KEY` = Geheimschlüssel, `SEITEN_URL` = `https://beerus-bennet.github.io/Pruefstand/`. Optional `PREIS_CENT` (Standard 499).
+5. Stripe → **Entwickler → Webhooks → Endpunkt hinzufügen**: URL `https://<projekt>.supabase.co/functions/v1/stripe-webhook`, Ereignisse `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`. Das **Signaturgeheimnis** (`whsec_…`) als Secret `STRIPE_WEBHOOK_SECRET` in Supabase eintragen.
+6. In `config.js → zugang` `bezahlung: true` setzen und pushen. Testkauf mit Karte `4242 4242 4242 4242`, beliebiges Datum in der Zukunft, beliebige Prüfziffer. Im Admin unter **Spieler & Käufe** erscheint der Kauf.
+7. Für echtes Geld: Stripe-Konto aktivieren (Identität, Bankkonto), in Stripe in den Live-Modus wechseln, dort Webhook (Schritt 5) neu anlegen und beide Secrets durch die Live-Werte ersetzen.
+
+### Später: Anmeldung per E-Mail-Code
+
+1. Eigene Domain und einen Mailversand (z. B. Resend oder Brevo, beide mit Gratisstufe) einrichten und unter Supabase → **Authentication → Emails → SMTP Settings** eintragen.
+2. Unter **Authentication → Emails → Templates** in „Magic Link“ und „Confirm signup“ den Code einbauen: `Dein Code: {{ .Token }}`.
+3. **Allow new users to sign up** muss an sein (Admin-Rechte hängen ohnehin an der Tabelle `admins`).
+4. In `config.js → zugang` `anmeldung: 'email'` setzen. Bisherige Geräte-Konten melden sich beim nächsten Test neu an.
+
 ## Vor dem öffentlichen Start
 
 - `config.js → anbieter` ausfüllen (Name, Anschrift, E-Mail) – daraus entstehen Impressum und Datenschutzerklärung.
-- AGB und Widerrufsbelehrung im IQ-Test (`tests/iq/iq.js`, orange Platzhalter) ergänzen.
-- Bezahlung ist noch ein Demo (`PAY_DEMO`): echte Zahlung (z. B. Stripe) braucht einen Server-Teil, z. B. eine Supabase Edge Function.
+- AGB und Widerrufsbelehrung entstehen aus `config.js → anbieter` (Info & Rechtliches); bitte prüfen.
+- Bezahlung mit Stripe einrichten (siehe oben) und mit einem Testkauf prüfen.
 - Rechtstexte anwaltlich prüfen lassen.
 
 ## Neue Version veröffentlichen

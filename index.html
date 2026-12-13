@@ -666,7 +666,7 @@ window.BEREICHE = [{
    APP-RAHMEN: Version, Einstellungen, Bereiche, Tests laden,
    Ergebnisse, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '1.2.1';           // gleicher Wert wie in sw.js
+const APP_VERSION = '1.4.0';           // gleicher Wert wie in sw.js
 const CONFIG = window.PRUEFSTAND_CONFIG || {};
 const SITE = Object.assign({ name: 'Prüfstand', tld: '' }, CONFIG.seite);
 const TESTS = window.TESTS || [];
@@ -980,6 +980,7 @@ async function ensureTest(id){
     if (!impl) throw new Error('Test „' + meta.name + '“ hat sich nicht angemeldet (TestHub.define fehlt).');
     panel.innerHTML = '';
     impl.mount(panel, makeContext(meta, panel));
+    if (Zugang.einbinden) Zugang.einbinden(panel, id);
     mounted[id] = impl;
     return impl;
   } catch (e) {
