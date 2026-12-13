@@ -1,0 +1,49 @@
+# Lädt die offene Standort-Datenbank „DB-IP IP to City Lite“ (CC BY 4.0) und legt sie aufbereitet
+# im Branch geo-daten ab. Die Admin-Ansicht schlägt darin den ungefähren Ort einer IP-Adresse nach.
+# Läuft am 3. jedes Monats automatisch; von Hand: Actions → „Geo-Daten aktualisieren“ → Run workflow.
+name: Geo-Daten aktualisieren
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 4 3 * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: geo-daten
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: DB-IP Lite herunterladen
+        run: |
+          for m in "$(date -u +%Y-%m)" "$(date -u -d "$(date -u +%Y-%m-15) -1 month" +%Y-%m)"; do
+            if curl -fsSL -o dbip.csv.gz "https://download.db-ip.com/free/dbip-city-lite-$m.csv.gz"; then
+              echo "STAND=$m" >> "$GITHUB_ENV"; exit 0
+            fi
+          done
+          echo "Download fehlgeschlagen"; exit 1
+
+      - name: Teildateien bauen
+        run: python3 tools/geo_bauen.py dbip.csv.gz geo "$STAND"
+
+      - name: In Branch geo-daten veröffentlichen
+        run: |
+          cd geo
+          cat > README.md <<TXT
+          Standortdaten für die Admin-Ansicht, automatisch erzeugt (Stand $STAND).
+          IP Geolocation by DB-IP (https://db-ip.com), lizenziert unter CC BY 4.0.
+          TXT
+          git init -q -b geo-daten
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Geo-Daten $STAND (DB-IP Lite, CC BY 4.0)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" geo-daten
