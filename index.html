@@ -41,7 +41,7 @@
     --border-strong:#CDD2D9;
     --text:#111827;
     --text-2:#4B5563;
-    --text-3:#6B7280;
+    --text-3:#5F6775;
     --text-4:#9CA3AF;
     --brand:#0F172A;           /* App-Leiste */
     --primary:#1D4ED8;
@@ -170,7 +170,7 @@
   }
   details.info summary::-webkit-details-marker{ display:none; }
   details.info summary::after, .sheet-fmt > summary::after, details.legal > summary::after{
-    content:""; width:7px; height:7px; flex-shrink:0;
+    content:""; width:7px; height:7px; flex-shrink:0; margin-right:2px;
     border-right:1.75px solid currentColor; border-bottom:1.75px solid currentColor;
     transform: translateY(-2px) rotate(45deg); transition: transform .15s;
   }
@@ -241,7 +241,8 @@
   .btn.teal:hover{ background: var(--primary-100); }
   .btn:disabled, .btn:disabled:hover{ background: var(--disabled-bg); border-color: var(--disabled-bg); color: var(--text-4); box-shadow:none; cursor:default; }
   .btn.secondary:disabled, .btn.secondary:disabled:hover{ background: var(--surface); border-color: var(--border); color: var(--text-4); }
-  .btn-row{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+  .btn-row{ display:flex; flex-wrap:wrap; gap:10px; }
+  .btn-row > *{ flex:1 1 calc(50% - 5px); min-width:min(100%, 8.5em); }
   .btn-row .btn{ margin-top:0; padding-left:10px; padding-right:10px; white-space:nowrap; font-size:calc(15px * var(--fs)); }
   .btn-inline{ margin: 4px 0 2px; }
   .linkbtn{
@@ -273,7 +274,7 @@
   nav.tabbar button{
     flex:1; background:none; border:none; color: var(--text-3); cursor:pointer; border-radius:10px;
     display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px 4px;
-    font-size:calc(11.5px * var(--fs)); font-weight:500;
+    font-size:min(calc(11.5px * var(--fs)), 3.3vw); font-weight:500; min-width:0; white-space:nowrap;
   }
   nav.tabbar button.active{ color: var(--primary); font-weight:600; }
   nav.tabbar svg{ width:24px; height:24px; }
@@ -282,7 +283,7 @@
   .app-foot{ padding: 4px 16px calc(96px + env(safe-area-inset-bottom)); text-align:center; font-size:calc(12.5px * var(--fs)); color: var(--text-4); }
   .app-foot nav{ display:flex; flex-wrap:wrap; justify-content:center; gap:0 16px; }
   .app-foot .linkbtn{ font-size:calc(13px * var(--fs)); font-weight:500; color: var(--text-3); }
-  .app-foot .ver{ margin-top:2px; }
+  .app-foot .ver{ margin-top:2px; color: var(--text-3); }
 
   /* Segment-Umschalter */
   .seg-mini{ display:inline-flex; gap:2px; padding:3px; background: var(--seg-bg); border-radius: var(--r); }
@@ -293,7 +294,8 @@
   .seg-mini button:hover{ color: var(--text); }
   .seg-mini button.active{ background: var(--seg-active); color: var(--text); font-weight:600; box-shadow: 0 1px 2px rgba(15,23,42,.12), 0 0 0 .5px rgba(15,23,42,.05); }
   .seg-full{ display:flex; width:100%; }
-  .seg-full button{ flex:1; }
+  .seg-full button{ flex:1 1 0; min-width:0; overflow-wrap:anywhere; }
+  @media (max-width:380px){ .seg-full button{ flex:1 1 auto; padding-left:6px; padding-right:6px; } }
   /* ---------- Hinweise (Toasts) ---------- */
   .toasts{
     position:fixed; left:50%; transform:translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom));
@@ -323,11 +325,11 @@
   }
   .overlay-back{
     display:inline-flex; align-items:center; gap:2px; background:none; border:none; color:#fff; cursor:pointer;
-    font-size:calc(15px * var(--fs)); font-weight:500; padding:8px 10px 8px 4px; border-radius:10px;
+    font-size:calc(15px * var(--fs)); font-weight:500; padding:8px 10px 8px 4px; border-radius:10px; flex-shrink:0;
   }
   .overlay-back svg{ width:22px; height:22px; }
   .overlay-back:hover{ background: rgba(255,255,255,.08); }
-  .overlay-title{ margin:0 0 0 4px; font-size:calc(17px * var(--fs)); font-weight:600; }
+  .overlay-title{ margin:0 0 0 4px; font-size:min(calc(17px * var(--fs)), 5.2vw); font-weight:600; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .overlay-body{ flex:1; overflow-y:auto; padding:16px 16px calc(28px + env(safe-area-inset-bottom)); overscroll-behavior:none; }
   .card{
     background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg);
@@ -408,7 +410,7 @@
   @keyframes spin{ to{ transform: rotate(360deg); } }
   .section-title.sm{ font-size:calc(18px * var(--fs)); margin-top:28px; }
   /* Übersicht: Tests */
-  .tlist{ display:grid; gap:10px; }
+  .tlist{ display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
   .tcard{
     display:flex; align-items:center; gap:14px; width:100%; text-align:left; cursor:pointer;
     padding:14px; background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg);
@@ -419,17 +421,18 @@
   .tcard .ticon{ width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background: var(--primary-50); color: var(--primary); flex-shrink:0; }
   .tcard .ticon svg{ width:24px; height:24px; }
   .tcard .tmeta{ flex:1; min-width:0; }
-  .tcard .tname{ display:block; font-size:calc(15.5px * var(--fs)); font-weight:600; line-height:1.3; }
-  .tcard .tdesc{ display:block; font-size:calc(13px * var(--fs)); color: var(--text-3); line-height:1.4; margin-top:2px; }
+  .tcard .tname{ display:block; overflow-wrap:break-word; -webkit-hyphens:auto; hyphens:auto; font-size:calc(15.5px * var(--fs)); font-weight:600; line-height:1.3; }
+  .tcard .tdesc{ display:block; overflow-wrap:break-word; font-size:calc(13px * var(--fs)); color: var(--text-3); line-height:1.4; margin-top:2px; }
   .tcard .tinfo{ display:block; font-size:calc(12.5px * var(--fs)); color: var(--text-2); margin-top:6px; font-weight:500; }
   .tcard > svg{ width:18px; height:18px; color: var(--text-4); flex-shrink:0; }
+  @media (max-width:360px){ .tcard{ gap:12px; padding:12px; } }
   /* Übersicht: Ergebnisse */
-  .rlist{ display:grid; gap:10px; }
+  .rlist{ display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
   .rcard{ background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); padding:12px 8px 14px 14px; box-shadow: var(--shadow-sm); }
   .rtop{ display:flex; align-items:center; gap:8px; font-size:calc(13px * var(--fs)); color: var(--text-3); }
   .rtop b{ color: var(--text); font-weight:600; font-size:calc(13.5px * var(--fs)); }
-  .rtop time{ margin-left:auto; white-space:nowrap; font-variant-numeric: tabular-nums; }
-  .rtop .iconbtn{ width:32px; height:32px; }
+  .rtop time{ margin-left:auto; min-width:0; text-align:right; font-variant-numeric: tabular-nums; }
+  .rtop .iconbtn{ width:32px; height:32px; flex-shrink:0; }
   .rmain{ display:flex; align-items:center; gap:14px; margin-top:6px; padding-right:6px; }
   .rscore{ font-size:calc(30px * var(--fs)); font-weight:700; letter-spacing:-.03em; color: var(--primary); line-height:1; min-width:2.2ch; font-variant-numeric: tabular-nums; }
   .rscore.none{ color: var(--text-4); }
@@ -684,7 +687,7 @@ window.BEREICHE = [{
    APP-RAHMEN: Version, Einstellungen, Bereiche, Tests laden,
    Ergebnisse, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '1.4.0';           // gleicher Wert wie in sw.js
+const APP_VERSION = '1.4.1';           // gleicher Wert wie in sw.js
 const CONFIG = window.PRUEFSTAND_CONFIG || {};
 const SITE = Object.assign({ name: 'Prüfstand', tld: '' }, CONFIG.seite);
 const TESTS = window.TESTS || [];

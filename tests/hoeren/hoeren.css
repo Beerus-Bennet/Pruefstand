@@ -16,7 +16,7 @@
 .hr-btns .btn{ min-height:64px; margin:0; }
 .hr-chart{ display:block; width:100%; height:auto; }
 .hr-grid{ stroke: var(--border); stroke-width:1; }
-.hr-ax{ fill: var(--text-3); font-size:11px; font-family:inherit; }
+.hr-ax{ fill: var(--text-3); font-size:12.5px; font-family:inherit; }
 .hr-line{ fill:none; stroke-width:2.2; }
 .hr-line.r, .hr-mk.r{ stroke:#DC2626; } .hr-line.l, .hr-mk.l{ stroke:#2563EB; }
 .hr-mk{ fill: var(--surface); stroke-width:2.4; }
