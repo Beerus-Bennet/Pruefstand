@@ -199,8 +199,16 @@ async function token(){
 async function api(path, opts = {}){
   const res = await fetch(URL_ + '/rest/v1/' + path, Object.assign({}, opts, { headers: Object.assign({ apikey: KEY, Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' }, opts.headers || {}) }));
   if (res.status === 401) { saveSession(null); render(); throw new Error('Sitzung abgelaufen'); }
-  if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text().catch(() => '')));
-  return res.status === 204 ? null : res.json();
+  if (!res.ok) {
+    const raw = await res.text().catch(() => ''); let d = {}; try { d = JSON.parse(raw); } catch (e) {}
+    if (d.code === 'PGRST205' || d.code === '42P01') throw new Error('Tabelle fehlt – bitte zuerst supabase/zugang.sql im SQL Editor ausführen (HTTP ' + res.status + ').');
+    if (d.code === '42501') throw new Error('Keine Berechtigung – ist deine E-Mail in der Tabelle admins eingetragen?');
+    throw new Error('HTTP ' + res.status + ' ' + (d.message || raw));
+  }
+  // Antworten mit „Prefer: return=minimal“ (201/204) haben keinen Inhalt – Safari wirft bei res.json() sonst
+  // „The string did not match the expected pattern“, obwohl gespeichert wurde.
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
 }
 
 /* ---------- Daten ---------- */
