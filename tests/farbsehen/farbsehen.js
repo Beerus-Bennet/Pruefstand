@@ -188,7 +188,7 @@ TestHub.define('farbsehen', {
 </div>`;
     const $ = id => panel.querySelector('#' + id);
     const views = { intro: $('fs-intro'), run: $('fs-run'), result: $('fs-result') };
-    let view = 'intro', plates = [], ans = [], i = 0, entry = '', R = null, this_t0 = 0;
+    let view = 'intro', plates = [], ans = [], sek = [], i = 0, entry = '', R = null, this_t0 = 0, tTafel = 0;
     const demoP = buildPlate({ kind: 'demo', d: 0, num: 12, seed: 424242 });
 
     function show(v){
@@ -203,14 +203,14 @@ TestHub.define('farbsehen', {
       const p = buildPlate(plates[i]); entry = ''; upd();
       $('fs-count').textContent = `Tafel ${i + 1} von ${plates.length}`;
       $('fs-bar').style.width = (i / plates.length * 100) + '%';
-      draw($('fs-plate'), p);
+      draw($('fs-plate'), p); tTafel = Date.now();
     }
     function start(){
-      plates = makeTest(1 + Math.floor(Math.random() * 2e9)); ans = []; i = 0; this_t0 = Date.now();
+      plates = makeTest(1 + Math.floor(Math.random() * 2e9)); ans = []; sek = []; i = 0; this_t0 = Date.now();
       show('run'); renderPlate();
     }
     function submit(a){
-      ans[i] = a; i++;
+      ans[i] = a; sek[i] = Math.round((Date.now() - tTafel) / 100) / 10; i++;
       if (i >= plates.length) finish(); else renderPlate();
     }
     function finish(){
@@ -229,7 +229,7 @@ TestHub.define('farbsehen', {
       }).join('');
       const saved = R.demoOK && ctx.saveResult({ score: R.idx, headline: head, parts: AX.map((a, ax) => [a.k, `${R.c[ax]}/${R.n[ax]}`]),
         details: { idx: R.idx, dauerSek: this_t0 ? Math.round((Date.now() - this_t0) / 1000) : null, achsen: AX.map((a, ax) => ({ achse: a.k, richtig: R.c[ax], von: R.n[ax], befund: STATE[R.stA[ax]] })), leertafelOK: !!R.catchOK,
-          tafeln: plates.map((p, k) => ({ art: p.kind === 'demo' ? 'Einstieg' : p.kind === 'catch' ? 'Leertafel' : `${AX[p.ax].k} ${p.lv + 1}`, zahl: p.num ?? null, antwort: ans[k] ?? null, ok: !!p.ok })) } });
+          tafeln: plates.map((p, k) => ({ art: p.kind === 'demo' ? 'Einstieg' : p.kind === 'catch' ? 'Leertafel' : `${AX[p.ax].k} ${p.lv + 1}`, zahl: p.num ?? null, antwort: ans[k] ?? null, ok: !!p.ok, sek: sek[k] ?? null })) } });
       $('fs-saved').textContent = !saved ? '' : saved.remote ? 'Ergebnis gespeichert und an den Betreiber übermittelt.' : saved.local ? 'Gespeichert in der Übersicht auf diesem Gerät.' : '';
       $('fs-saved').hidden = !saved || (!saved.remote && !saved.local);
       show('result');

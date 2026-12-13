@@ -164,7 +164,7 @@ TestHub.define('hoeren', {
       const sec = h.elapsed(), lvl = v === 'floor' ? FLOOR_DB : h.level();
       stopTone(); if (wake) wake = null; $('btns').innerHTML = '';
       if (!alive(my)) throw new Error('abbruch');
-      const m = { ear, freq, db: Math.round(lvl * 10) / 10, sofort: v !== 'floor' && sec < 0.6, boden: v === 'floor', wiederholung: idx > 0 };
+      const m = { ear, freq, sek: Math.round(sec * 10) / 10, db: Math.round(lvl * 10) / 10, sofort: v !== 'floor' && sec < 0.6, boden: v === 'floor', wiederholung: idx > 0 };
       meas.push(m);
       $('msg').textContent = m.sofort ? 'Sehr schnell gedrückt – war der Ton überhaupt hörbar?' : '';
       await sleep(m.sofort ? 1400 : 350, my);
@@ -178,11 +178,12 @@ TestHub.define('hoeren', {
       const tick = setInterval(() => { if (cur === h) $('info').textContent = `Beide Ohren · ${khz(Math.round(h.freq() / 100) * 100)}`; }, 120);
       const v = await Promise.race([ask([['gone', 'Nicht mehr hörbar', ' ']], my), PT.wait(SWEEP_SEK * 1000 + 300).then(() => 'end')]).finally(() => clearInterval(tick));
       const f = v === 'end' ? SWEEP_F1 : h.freq();
+      const sek = h.elapsed();
       stopTone(); if (wake) wake = null; $('btns').innerHTML = '';
       if (!alive(my)) throw new Error('abbruch');
       $('msg').textContent = `Hörgrenze bei etwa ${khz(Math.round(f / 100) * 100)}`;
       await sleep(1100, my);
-      return { f: Math.round(f), sofort: v !== 'end' && h.elapsed() < 1 };
+      return { f: Math.round(f), sek: Math.round(sek * 10) / 10, sofort: v !== 'end' && sek < 1 };
     }
     async function start(){
       if (!audio()) { ctx.toast('Dein Browser kann keine Töne erzeugen.', { type: 'error', id: 'hr-err' }); return; }
@@ -234,14 +235,14 @@ TestHub.define('hoeren', {
       $('kv').innerHTML = PT.kv([['Obere Hörgrenze', khz(upper)], ['Einordnung', ageHint(upper).replace(/^typisch /, '').replace(/ – .*/, '')], ['Seitenunterschied', `${Math.round(asym)} dB`], ['Hohe Töne gegenüber tiefen', hfMax >= 3 ? `${Math.round(hfMax)} dB schwächer` : 'gleich gut']]);
       $('chart').innerHTML = chart(L, Rr);
       const EK = { '-1': 'Links', '1': 'Rechts' };
-      const rows = meas.map(m => [EK[m.ear], PT.num(m.freq) + ' Hz' + (m.wiederholung ? ' (Kontrolle)' : ''), PT.num(m.db, 1) + ' dBFS', m.boden ? 'bis zum Ende hörbar' : m.sofort ? 'sofort gedrückt' : '']);
-      sw.forEach((x, k) => rows.push(['Beide', 'Hörgrenze ' + (k + 1), khz(Math.round(x.f / 100) * 100), x.sofort ? 'sofort gedrückt' : '']));
-      $('rows').innerHTML = PT.table(['Ohr', 'Ton', 'Schwelle', 'Hinweis'], rows, ['', '', 'n', '']) + '<p class="hint" style="margin-top:10px">dBFS: Pegel relativ zur höchsten Lautstärke des Geräts. Je kleiner (negativer) die Zahl, desto leiser war der Ton noch hörbar.</p>';
+      const rows = meas.map(m => [EK[m.ear], PT.num(m.freq) + ' Hz' + (m.wiederholung ? ' (Kontrolle)' : ''), PT.num(m.db, 1) + ' dBFS', PT.num(m.sek, 1) + ' s', m.boden ? 'bis zum Ende hörbar' : m.sofort ? 'sofort gedrückt' : '']);
+      sw.forEach((x, k) => rows.push(['Beide', 'Hörgrenze ' + (k + 1), khz(Math.round(x.f / 100) * 100), PT.num(x.sek, 1) + ' s', x.sofort ? 'sofort gedrückt' : '']));
+      $('rows').innerHTML = PT.table(['Ohr', 'Ton', 'Schwelle', 'Zeit', 'Hinweis'], rows, ['', '', 'n', 'n', '']) + '<p class="hint" style="margin-top:10px">dBFS: Pegel relativ zur höchsten Lautstärke des Geräts. Je kleiner (negativer) die Zahl, desto leiser war der Ton noch hörbar.</p>';
       const saved = ctx.saveResult({ score: idx, headline: head, parts: [['Hörgrenze', khz(upper)], ['Seitenunterschied', `${Math.round(asym)} dB`]],
         details: { dauerSek: sec, hoergrenzeHz: upper, seitenunterschiedDb: Math.round(asym), seitenunterschied8kDb: Math.round(asym8), hochtonDb: Math.round(hfMax), links: L, rechts: Rr, seitenOK, kontrolleDb: Math.round(retMax),
           kennwerte: [['Obere Hörgrenze', khz(upper)], ['Seitenunterschied (0,5–4 kHz)', `${Math.round(asym)} dB`], ['Hohe vs. tiefe Töne', `${Math.round(hfMax)} dB`], ['Kontrollmessung 1 kHz', `±${Math.round(retMax)} dB`], ['Seitenprüfung', seitenOK ? 'richtig' : 'falsch'], ['Einordnung', ageHint(upper)]],
           balken: FREQS.slice().sort((a, b) => a - b).flatMap(f => [{ name: `Links ${PT.num(f)} Hz`, wert: Math.round(100 - L[f] / 60 * 100), text: `${L[f]} dB unter Bestwert` }, { name: `Rechts ${PT.num(f)} Hz`, wert: Math.round(100 - Rr[f] / 60 * 100), text: `${Rr[f]} dB unter Bestwert` }]),
-          tabelle: { kopf: ['Ohr', 'Ton', 'Schwelle', 'Hinweis'], zeilen: rows } } });
+          tabelle: { kopf: ['Ohr', 'Ton', 'Schwelle', 'Zeit', 'Hinweis'], zeilen: rows } } });
       $('saved').textContent = PT.savedText(saved); $('saved').hidden = !PT.savedText(saved);
       V.show('result');
     }
