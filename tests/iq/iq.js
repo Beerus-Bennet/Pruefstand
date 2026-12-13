@@ -843,22 +843,40 @@ function matAnalogy(level, b, limit) {
 const T_ = (cat, type, b, limit, prompt, opts, ans, o = { text: true }) => () => mcItem(cat, type, b, limit, prompt, opts, ans, o);
 const BANK = {
   mem: [
-    [() => memDigits(5, false, -1.6), () => memWords(6, 12, -1.4)],
-    [() => memGrid(4, 5, 3000, -0.6), () => memCorsi(4, -0.6)],
-    [() => memSymbols(0.2), () => memWords(8, 16, 0.4)],
-    [() => memGrid(5, 6, 3000, 0.7), () => memWords(7, 14, 0.6), () => memCorsi(5, 0.7)],
-    [() => memDigits(5, true, 0.9), () => memCorsi(6, 1.1)],
-    [() => memGrid(5, 7, 3500, 1.6), () => memDigits(7, false, 1.5)],
+    [() => memDigits(5, false, -1.6), () => memWords(6, 12, -1.4),
+     () => memCorsi(3, -1.3)],
+    [() => memGrid(4, 5, 3000, -0.6), () => memCorsi(4, -0.6),
+     () => memWords(6, 12, -0.5),
+     () => memDigits(6, false, -0.4)],
+    [() => memSymbols(0.2), () => memWords(8, 16, 0.4),
+     () => memGrid(4, 6, 3000, 0.2)],
+    [() => memGrid(5, 6, 3000, 0.7), () => memWords(7, 14, 0.6), () => memCorsi(5, 0.7),
+     () => memDigits(4, true, 0.6)],
+    [() => memDigits(5, true, 0.9), () => memCorsi(6, 1.1),
+     () => memWords(9, 18, 1.1),
+     () => memGrid(5, 7, 4000, 1.2)],
+    [() => memGrid(5, 7, 3500, 1.6), () => memDigits(7, false, 1.5),
+     () => memCorsi(6, 1.6),
+     () => memDigits(5, true, 1.5)],
     [() => memDigits(8, false, 2.1), () => memDigits(6, true, 2.0), () => memCorsi(7, 2.2), () => memGrid(6, 9, 3500, 2.3)]
   ],
   spa: [
-    [() => spaMirror(-1.2), () => spaRoute(3, 2, -1.1, 50)],
-    [() => spaRotate(5, 4, -0.2, 60), () => spaFold(1, -0.3, 50)],
-    [() => spaCubes(3, 3, 0.5, 60), () => spaNet(0.6)],
+    [() => spaMirror(-1.2), () => spaRoute(3, 2, -1.1, 50),
+     () => spaMirror(-1.0)],
+    [() => spaRotate(5, 4, -0.2, 60), () => spaFold(1, -0.3, 50),
+     () => spaRoute(4, 2, -0.3, 55),
+     () => spaRotate(5, 4, -0.1, 60)],
+    [() => spaCubes(3, 3, 0.5, 60), () => spaNet(0.6),
+     () => spaFold(1, 0.4, 55)],
     [() => spaNet(0.8), () => spaCubes(3, 4, 0.8, 65), () => spaRotate(5, 5, 0.7, 60), () => spaRoute(5, 2, 0.7, 65)],
-    [() => spaRotate(6, 5, 1.2, 75), () => spaRoute(6, 3, 1.1, 75)],
-    [() => spaCubes(4, 4, 1.8, 75), () => spaFold(2, 1.7, 75)],
-    [() => spaRotate(7, 6, 2.2, 70), () => spaRoute(7, 3, 2.1, 75), () => spaCubes(5, 4, 2.3, 80)]
+    [() => spaRotate(6, 5, 1.2, 75), () => spaRoute(6, 3, 1.1, 75),
+     () => spaNet(1.2),
+     () => spaCubes(4, 3, 1.2, 70)],
+    [() => spaCubes(4, 4, 1.8, 75), () => spaFold(2, 1.7, 75),
+     () => spaRotate(6, 6, 1.7, 75),
+     () => spaRoute(6, 3, 1.7, 75)],
+    [() => spaRotate(7, 6, 2.2, 70), () => spaRoute(7, 3, 2.1, 75), () => spaCubes(5, 4, 2.3, 80),
+     () => spaFold(2, 2.2, 75)]
   ],
   log: [
     [T_("log", "Schlussfolgern", -1.6, 45, "Alle Katzen im Tierheim sind geimpft. Minka ist eine Katze aus dem Tierheim. <b>Was folgt daraus sicher?</b>",
@@ -866,93 +884,141 @@ const BANK = {
      T_("log", "Schlussfolgern", -1.3, 45, "Alle Hunde auf dem Bauernhof tragen ein rotes Halsband. Rex trägt kein rotes Halsband. <b>Was folgt daraus sicher?</b>",
         ["Rex ist kein Hund vom Bauernhof.", "Rex ist ein Hund vom Bauernhof.", "Alle Tiere mit rotem Halsband sind Hunde.", "Daraus folgt nichts Sicheres."], 0),
      T_("log", "Schlussfolgern", -1.2, 50, "Kein Fisch kann fliegen. Einige Tiere im Aquarium sind Fische. <b>Was folgt daraus sicher?</b>",
-        ["Einige Tiere im Aquarium können nicht fliegen.", "Kein Tier im Aquarium kann fliegen.", "Alle Tiere im Aquarium sind Fische.", "Einige Tiere im Aquarium können fliegen."], 0)],
+        ["Einige Tiere im Aquarium können nicht fliegen.", "Kein Tier im Aquarium kann fliegen.", "Alle Tiere im Aquarium sind Fische.", "Einige Tiere im Aquarium können fliegen."], 0),
+     T_("log", "Schlussfolgern", -1.4, 45, "Jedes Buch in diesem Regal ist ein Krimi. Der Roman „Nachtzug“ steht in diesem Regal. <b>Was folgt daraus sicher?</b>", ["„Nachtzug“ ist ein Krimi.", "Alle Krimis stehen in diesem Regal.", "„Nachtzug“ ist kein Krimi.", "Daraus folgt nichts Sicheres."], 0)],
     [T_("log", "Rangfolge", -0.4, 60, "Lena ist älter als Jonas. Mia ist jünger als Jonas. Paul ist älter als Lena. <b>Wer ist am zweitjüngsten?</b>",
         ["Jonas", "Lena", "Mia", "Paul"], 0, { text: true, cols: 4 }),
-     () => logBalance(false, -0.5, 60)],
+     () => logBalance(false, -0.5, 60),
+     T_("log", "Rangfolge", -0.3, 60, "Der Turm ist höher als die Kirche. Die Brücke ist niedriger als die Kirche. Das Hotel ist höher als der Turm. <b>Welches Bauwerk ist am niedrigsten?</b>", ["Die Brücke", "Die Kirche", "Der Turm", "Das Hotel"], 0, { text: true, cols: 2 })],
     [T_("log", "Wenn-dann", 0.4, 60, "Wenn die Ampel rot zeigt, hält der Bus. Heute hält der Bus nicht. <b>Was folgt daraus sicher?</b>",
         ["Die Ampel zeigt nicht rot.", "Die Ampel zeigt grün.", "Der Bus fährt zu schnell.", "Daraus folgt nichts Sicheres."], 0),
      T_("log", "Kalender", 0.3, 45, "Übermorgen ist Samstag. <b>Welcher Tag war vorgestern?</b>",
-        ["Dienstag", "Mittwoch", "Montag", "Donnerstag"], 0, { text: true, cols: 4 })],
+        ["Dienstag", "Mittwoch", "Montag", "Donnerstag"], 0, { text: true, cols: 4 }),
+     T_("log", "Kalender", 0.4, 50, "Der 3. eines Monats ist ein Montag. <b>Auf welchen Wochentag fällt der 24. desselben Monats?</b>", ["Montag", "Sonntag", "Dienstag", "Mittwoch"], 0, { text: true, cols: 4 })],
     [T_("log", "Schlussfolgern", 0.8, 60, "Alle Pilze im Korb sind essbar. Einige essbare Dinge sind rot. <b>Was folgt daraus sicher?</b>",
         ["Über die Farbe der Pilze im Korb folgt nichts Sicheres.", "Einige Pilze im Korb sind rot.", "Kein Pilz im Korb ist rot.", "Alle roten Dinge sind essbar."], 0),
      T_("log", "Wer war es?", 0.9, 90, "Genau einer von drei Freunden hat den Kuchen gegessen. Jan sagt: „Ich war es nicht.“ Kim sagt: „Jan war es.“ Lea sagt: „Ich war es nicht.“ <b>Genau einer sagt die Wahrheit. Wer hat den Kuchen gegessen?</b>",
         ["Lea", "Jan", "Kim", "Das lässt sich nicht bestimmen."], 0),
      T_("log", "Verwandtschaft", 1.0, 60, "Tims Vater ist der einzige Sohn meines Großvaters väterlicherseits. Ich habe keine Geschwister. <b>Wer ist Tim?</b>",
-        ["Ich selbst", "Mein Bruder", "Mein Cousin", "Mein Onkel"], 0, { text: true, cols: 4 })],
+        ["Ich selbst", "Mein Bruder", "Mein Cousin", "Mein Onkel"], 0, { text: true, cols: 4 }),
+     T_("log", "Wenn-dann", 0.8, 60, "Wenn es schneit, bleibt die Schule geschlossen. Heute ist die Schule geschlossen. <b>Was folgt daraus sicher?</b>", ["Über den Schnee folgt daraus nichts Sicheres.", "Es schneit.", "Es schneit nicht.", "Die Schule ist nur bei Schnee geschlossen."], 0)],
     [T_("log", "Wahr oder gelogen", 1.1, 90, "Auf einer Insel leben Wahrsager, die immer die Wahrheit sagen, und Schwindler, die immer lügen. A sagt: „B ist ein Schwindler.“ B sagt: „A und ich gehören zur selben Gruppe.“ <b>Was sind A und B?</b>",
         ["A ist Wahrsager, B ist Schwindler.", "A ist Schwindler, B ist Wahrsager.", "Beide sind Wahrsager.", "Beide sind Schwindler."], 0),
-     () => logBalance(true, 1.2, 90)],
+     () => logBalance(true, 1.2, 90),
+     T_("log", "Wer war es?", 1.2, 90, "Eine Vase ist zerbrochen, genau eine Person war es. Anna sagt: „Ben war es.“ Ben sagt: „Ich war es nicht.“ Clara sagt: „Anna war es.“ <b>Genau eine der drei lügt. Wer war es?</b>", ["Anna", "Ben", "Clara", "Das lässt sich nicht bestimmen."], 0)],
     [T_("log", "Rätsel", 1.9, 100, "In genau einer von drei Kisten liegt Gold. Auf der roten steht: „Das Gold ist nicht hier.“ Auf der grünen: „Das Gold ist in der roten Kiste.“ Auf der blauen: „Das Gold ist nicht in der grünen Kiste.“ <b>Genau eine Aufschrift ist wahr. Wo liegt das Gold?</b>",
         ["In der grünen Kiste", "In der roten Kiste", "In der blauen Kiste", "Das lässt sich nicht bestimmen."], 0),
      T_("log", "Sitzordnung", 1.6, 90, "Ali, Bea, Cem und Dana sitzen nebeneinander auf einer Bank. Bea sitzt ganz links. Cem sitzt nicht neben Bea. Dana sitzt direkt rechts neben Ali. <b>Wer sitzt ganz rechts?</b>",
-        ["Cem", "Dana", "Ali", "Bea"], 0, { text: true, cols: 4 })],
+        ["Cem", "Dana", "Ali", "Bea"], 0, { text: true, cols: 4 }),
+     T_("log", "Anordnung", 1.6, 90, "Fünf Häuser – rot, blau, grün, gelb und weiß – stehen in einer Reihe. Das rote steht ganz links, das blaue direkt daneben. Das grüne steht in der Mitte. Das gelbe steht nicht neben dem grünen. <b>Welche Farbe hat das Haus ganz rechts?</b>", ["Gelb", "Weiß", "Blau", "Grün"], 0, { text: true, cols: 4 })],
     [T_("log", "Wahr oder gelogen", 2.3, 120, "Auf einer Insel leben Wahrsager, die immer die Wahrheit sagen, und Schwindler, die immer lügen. A sagt: „Genau zwei von uns dreien sind Schwindler.“ B sagt: „A ist ein Schwindler.“ C sagt: „B und ich gehören zur selben Gruppe.“ <b>Wer ist was?</b>",
         ["A ist Schwindler, B und C sind Wahrsager.", "A ist Wahrsager, B und C sind Schwindler.", "Alle drei sind Schwindler.", "A und C sind Schwindler, B ist Wahrsager."], 0),
      T_("log", "Schlussfolgern", 2.0, 75, "Einige Lehrer sind Musiker. Alle Musiker stehen früh auf. Niemand, der früh aufsteht, ist ein Nachtmensch. <b>Was folgt daraus sicher?</b>",
         ["Einige Lehrer sind keine Nachtmenschen.", "Kein Lehrer ist ein Nachtmensch.", "Alle, die früh aufstehen, sind Musiker.", "Einige Nachtmenschen sind Lehrer."], 0),
      T_("log", "Rangfolge", 1.7, 90, "Bei einem Lauf mit fünf Personen kam Anna nach Carla, aber vor Ben. Dirk kam direkt nach Ben ins Ziel. Emil war schneller als Carla. <b>Wer wurde Dritter?</b>",
-        ["Anna", "Carla", "Ben", "Emil"], 0, { text: true, cols: 4 })]
+        ["Anna", "Carla", "Ben", "Emil"], 0, { text: true, cols: 4 }),
+     T_("log", "Schlussfolgern", 2.1, 80, "Kein Maler ist Pilot. Alle Piloten sind Frühaufsteher. Einige Frühaufsteher sind Maler. <b>Was folgt daraus sicher?</b>", ["Einige Frühaufsteher sind keine Piloten.", "Kein Maler steht früh auf.", "Einige Piloten sind Maler.", "Alle Frühaufsteher sind Piloten."], 0)]
   ],
   num: [
-    [() => numSeq(-1.8, 45, [4, 9, 14, 19], 24), () => numSymbols(1, -1.4, 50)],
+    [() => numSeq(-1.8, 45, [4, 9, 14, 19], 24), () => numSymbols(1, -1.4, 50),
+     () => numSeq(-1.6, 45, [3, 6, 12, 24], 48)],
     [() => numSeq(-0.3, 60, [2, 5, 11, 23], 47), () => numMatrix(false, -0.5, 50),
-     T_("num", "Uhrzeit", -0.4, 45, "Ein Zug fährt um <b>9:40 Uhr</b> ab und ist <b>2 Stunden 35 Minuten</b> unterwegs. Wann kommt er an?", ["12:15 Uhr", "12:05 Uhr", "11:15 Uhr", "12:25 Uhr"], 0, { text: true, cols: 4 })],
-    [() => numSeq(0.4, 60, [7, 10, 16, 25, 37], 52), () => numSymbols(2, 0.6, 75)],
-    [() => numSeq(0.6, 70, [3, 5, 9, 17, 33], 65), () => numSeq(0.7, 70, [100, 96, 88, 72], 40), () => numSymbols(2, 0.7, 75)],
-    [() => numSeq(0.9, 75, [8, 3, 11, 6, 14, 9], 17), () => numMatrix(true, 1.0, 75)],
-    [() => numSeq(1.7, 90, [1, 2, 6, 15, 31], 56), () => numSeq(1.5, 90, [2, 6, 3, 9, 6, 18], 15)],
-    [() => numSeq(2.0, 90, [5, 7, 11, 19, 35], 67), () => numSeq(2.2, 90, [3, 4, 8, 17, 33], 58), () => numSeq(2.1, 90, [1, 1, 2, 6, 24], 120), () => numSeq(2.5, 100, [2, 12, 36, 80], 150)]
+     T_("num", "Uhrzeit", -0.4, 45, "Ein Zug fährt um <b>9:40 Uhr</b> ab und ist <b>2 Stunden 35 Minuten</b> unterwegs. Wann kommt er an?", ["12:15 Uhr", "12:05 Uhr", "11:15 Uhr", "12:25 Uhr"], 0, { text: true, cols: 4 }),
+     () => numSeq(-0.3, 60, [81, 27, 9, 3], 1),
+     () => numSeq(-0.1, 60, [1, 2, 4, 7, 11, 16], 22)],
+    [() => numSeq(0.4, 60, [7, 10, 16, 25, 37], 52), () => numSymbols(2, 0.6, 75),
+     () => numSeq(0.4, 60, [1, 4, 9, 16, 25], 36),
+     () => numMatrix(false, 0.3, 55)],
+    [() => numSeq(0.6, 70, [3, 5, 9, 17, 33], 65), () => numSeq(0.7, 70, [100, 96, 88, 72], 40), () => numSymbols(2, 0.7, 75),
+     () => numSeq(0.7, 70, [2, 3, 5, 8, 13], 21)],
+    [() => numSeq(0.9, 75, [8, 3, 11, 6, 14, 9], 17), () => numMatrix(true, 1.0, 75),
+     () => numSeq(1.0, 75, [2, 5, 10, 17, 26], 37),
+     () => numSymbols(2, 1.0, 80)],
+    [() => numSeq(1.7, 90, [1, 2, 6, 15, 31], 56), () => numSeq(1.5, 90, [2, 6, 3, 9, 6, 18], 15),
+     () => numSeq(1.6, 90, [1, 4, 2, 8, 6, 24], 22)],
+    [() => numSeq(2.0, 90, [5, 7, 11, 19, 35], 67), () => numSeq(2.2, 90, [3, 4, 8, 17, 33], 58), () => numSeq(2.1, 90, [1, 1, 2, 6, 24], 120), () => numSeq(2.5, 100, [2, 12, 36, 80], 150),
+     () => numSeq(2.2, 95, [3, 7, 16, 35, 74], 153)]
   ],
   mat: [
-    [() => matrixItem(1, -1.3, 50), () => matSeries(1, -1.2, 50)],
-    [() => matrixItem(2, -0.3, 60), () => matOdd(-0.2, 55)],
-    [() => matrixItem(3, 0.6, 75), () => matSeries(2, 0.5, 70), () => matAnalogy(1, 0.2, 60)],
+    [() => matrixItem(1, -1.3, 50), () => matSeries(1, -1.2, 50),
+     () => matOdd(-1.1, 50)],
+    [() => matrixItem(2, -0.3, 60), () => matOdd(-0.2, 55),
+     () => matSeries(1, -0.3, 55),
+     () => matrixItem(2, -0.2, 60)],
+    [() => matrixItem(3, 0.6, 75), () => matSeries(2, 0.5, 70), () => matAnalogy(1, 0.2, 60),
+     () => matOdd(0.4, 55)],
     [() => matrixItem(3, 0.7, 75), () => matOdd(0.6, 55), () => matSeries(2, 0.7, 70)],
-    [() => matrixItem(4, 1.3, 90), () => matSeries(3, 1.2, 80)],
-    [() => matrixItem(5, 2.0, 100), () => matAnalogy(2, 1.5, 90)],
+    [() => matrixItem(4, 1.3, 90), () => matSeries(3, 1.2, 80),
+     () => matAnalogy(2, 1.2, 85),
+     () => matOdd(1.2, 55)],
+    [() => matrixItem(5, 2.0, 100), () => matAnalogy(2, 1.5, 90),
+     () => matSeries(3, 1.7, 75),
+     () => matrixItem(4, 1.8, 90)],
     [() => matrixItem(5, 2.4, 80), () => matSeries(3, 2.1, 65), () => matAnalogy(2, 2.0, 70)]
   ],
   mth: [
-    [() => mthAdd(-1.6), () => mthAdd(-1.5)],
-    [() => mthMul(-0.7), () => mthPercent(-0.5)],
-    [() => mthRule3(0.2), () => mthEq(false, 0.0)],
-    [() => mthFrac(0.6), T_("mth", "Wachstum", 0.7, 60, "Eine Seerose verdoppelt ihre Fläche jeden Tag. Nach <b>20 Tagen</b> bedeckt sie den ganzen Teich. <b>Nach wie vielen Tagen war der Teich zur Hälfte bedeckt?</b>", ["Nach 19 Tagen", "Nach 10 Tagen", "Nach 15 Tagen", "Nach 18 Tagen"], 0, { text: true, cols: 2 })],
-    [() => mthAge(1.2), () => mthEq(true, 1.1), () => mthWork(1.3)],
+    [() => mthAdd(-1.6), () => mthAdd(-1.5),
+     T_("mth", "Einkauf", -1.5, 45, "Ein Heft kostet <b>1,20 €</b>. <b>Wie viel kosten 5 Hefte?</b>", ["6,00 €", "5,20 €", "6,20 €", "5,00 €"], 0, { text: true, cols: 4 })],
+    [() => mthMul(-0.7), () => mthPercent(-0.5),
+     T_("mth", "Prozente", -0.6, 50, "Wie viel sind <b>15 %</b> von <b>80</b>?", ["12", "15", "10", "8"], 0, { text: true, cols: 4 })],
+    [() => mthRule3(0.2), () => mthEq(false, 0.0),
+     T_("mth", "Dreisatz", 0.1, 60, "Ein Rezept für <b>4 Personen</b> braucht <b>300 g</b> Mehl. <b>Wie viel Mehl brauchst du für 6 Personen?</b>", ["450 g", "400 g", "500 g", "350 g"], 0, { text: true, cols: 4 })],
+    [() => mthFrac(0.6), T_("mth", "Wachstum", 0.7, 60, "Eine Seerose verdoppelt ihre Fläche jeden Tag. Nach <b>20 Tagen</b> bedeckt sie den ganzen Teich. <b>Nach wie vielen Tagen war der Teich zur Hälfte bedeckt?</b>", ["Nach 19 Tagen", "Nach 10 Tagen", "Nach 15 Tagen", "Nach 18 Tagen"], 0, { text: true, cols: 2 }),
+     T_("mth", "Rabatt", 0.7, 60, "Ein Pullover kostet nach <b>25 % Rabatt</b> noch <b>60 €</b>. <b>Was hat er vorher gekostet?</b>", ["80 €", "75 €", "85 €", "90 €"], 0, { text: true, cols: 4 })],
+    [() => mthAge(1.2), () => mthEq(true, 1.1), () => mthWork(1.3),
+     T_("mth", "Textaufgabe", 1.2, 70, "Ein Heft und ein Stift kosten zusammen <b>3,40 €</b>. Das Heft kostet <b>2 € mehr</b> als der Stift. <b>Was kostet der Stift?</b>", ["0,70 €", "1,40 €", "1,20 €", "0,40 €"], 0, { text: true, cols: 4 }),
+     T_("mth", "Anordnungen", 1.4, 60, "Auf wie viele verschiedene Arten kannst du <b>4 verschiedene Bücher</b> nebeneinander ins Regal stellen?", ["24", "16", "12", "10"], 0, { text: true, cols: 4 })],
     [T_("mth", "Durchschnitt", 1.6, 90, "Du fährst eine Strecke hin mit <b>60 km/h</b> und dieselbe Strecke zurück mit <b>40 km/h</b>. <b>Wie hoch ist deine Durchschnittsgeschwindigkeit</b> für Hin- und Rückweg?", ["48 km/h", "50 km/h", "45 km/h", "52 km/h"], 0, { text: true, cols: 2 }),
      T_("mth", "Wahrscheinlichkeit", 2.1, 75, "Du würfelst mit zwei gewöhnlichen Würfeln. <b>Wie wahrscheinlich ist es, dass die Augensumme genau 8 beträgt?</b>", ["5/36", "1/6", "1/9", "7/36"], 0, { text: true, cols: 2 }),
      () => mthMix(2.0), () => mthBack(1.6),
      T_("mth", "Uhr", 2.3, 75, "Welchen Winkel schließen der Stunden- und der Minutenzeiger einer Uhr um <b>3:30 Uhr</b> ein?", ["75°", "90°", "60°", "105°"], 0, { text: true, cols: 4 }),
-     T_("mth", "Prozente", 1.5, 75, "Ein Preis steigt erst um <b>20 %</b> und sinkt danach um <b>20 %</b>. <b>Wie hat er sich insgesamt verändert?</b>", ["4 % niedriger", "Gleich geblieben", "4 % höher", "2 % niedriger"], 0, { text: true, cols: 2 })]
+     T_("mth", "Prozente", 1.5, 75, "Ein Preis steigt erst um <b>20 %</b> und sinkt danach um <b>20 %</b>. <b>Wie hat er sich insgesamt verändert?</b>", ["4 % niedriger", "Gleich geblieben", "4 % höher", "2 % niedriger"], 0, { text: true, cols: 2 }),
+     T_("mth", "Maschinen", 1.8, 75, "<b>3 Maschinen</b> stellen in <b>3 Minuten 3 Teile</b> her. <b>Wie viele Teile stellen 6 Maschinen in 6 Minuten her?</b>", ["12", "6", "9", "18"], 0, { text: true, cols: 4 })]
   ],
   ver: [
     [T_("ver", "Analogie", -1.6, 40, "Vogel verhält sich zu Nest wie Biene zu …", ["Bienenstock", "Honig", "Blüte", "Stachel"], 0, { text: true, cols: 4 }),
      T_("ver", "Analogie", -1.2, 40, "Kapitän verhält sich zu Schiff wie Dirigent zu …", ["Orchester", "Taktstock", "Bühne", "Konzertsaal"], 0, { text: true, cols: 4 }),
-     T_("ver", "Oberbegriff", -1.5, 40, "Welcher Begriff fasst <b>Apfel, Kirsche und Pflaume</b> am besten zusammen?", ["Obst", "Baum", "Ernte", "Garten"], 0, { text: true, cols: 4 })],
+     T_("ver", "Oberbegriff", -1.5, 40, "Welcher Begriff fasst <b>Apfel, Kirsche und Pflaume</b> am besten zusammen?", ["Obst", "Baum", "Ernte", "Garten"], 0, { text: true, cols: 4 }),
+     T_("ver", "Analogie", -1.4, 40, "Hand verhält sich zu Handschuh wie Fuß zu …", ["Schuh", "Zeh", "Bein", "Ferse"], 0, { text: true, cols: 4 })],
     [T_("ver", "Ausreißer", -0.5, 40, "Welches Wort passt <b>nicht</b> zu den anderen?", ["Trompete", "Geige", "Cello", "Harfe", "Bratsche"], 0, { text: true, cols: 3 }),
-     T_("ver", "Buchstabensalat", -0.4, 50, "Ordne die Buchstaben <b>R · E · T · S · N · E · F</b> zu einem Wort. Was bezeichnet es?", ["einen Teil eines Gebäudes", "ein Tier", "ein Werkzeug", "einen Beruf"], 0)],
+     T_("ver", "Buchstabensalat", -0.4, 50, "Ordne die Buchstaben <b>R · E · T · S · N · E · F</b> zu einem Wort. Was bezeichnet es?", ["einen Teil eines Gebäudes", "ein Tier", "ein Werkzeug", "einen Beruf"], 0),
+     T_("ver", "Gegenteil", -0.6, 40, "Was ist das Gegenteil von <b>„großzügig“</b>?", ["geizig", "klein", "freundlich", "ärmlich"], 0, { text: true, cols: 4 })],
     [T_("ver", "Bedeutung", 0.3, 40, "Welches Wort bedeutet am ehesten <b>„akribisch“</b>?", ["sorgfältig", "hastig", "ängstlich", "großzügig"], 0, { text: true, cols: 4 }),
-     () => verLetters(0.4, 60, ["B", "D", "G", "K"], "P")],
+     () => verLetters(0.4, 60, ["B", "D", "G", "K"], "P"),
+     T_("ver", "Oberbegriff", 0.1, 40, "Welcher Begriff fasst <b>Ahorn, Buche und Eiche</b> am besten zusammen?", ["Laubbäume", "Nadelbäume", "Sträucher", "Wälder"], 0, { text: true, cols: 4 })],
     [T_("ver", "Gegenteil", 0.5, 40, "Was ist das Gegenteil von <b>„vage“</b>?", ["präzise", "ruhig", "langsam", "ehrlich"], 0, { text: true, cols: 4 }),
      () => verLetters(0.8, 60, ["A", "C", "F", "J"], "O"),
-     T_("ver", "Redewendung", 0.4, 45, "Was bedeutet <b>„etwas auf die lange Bank schieben“</b>?", ["Eine Sache aufschieben", "Etwas sorgfältig aufbewahren", "Jemanden lange warten lassen, um ihn zu ärgern", "Eine Aufgabe an andere abgeben"], 0)],
+     T_("ver", "Redewendung", 0.4, 45, "Was bedeutet <b>„etwas auf die lange Bank schieben“</b>?", ["Eine Sache aufschieben", "Etwas sorgfältig aufbewahren", "Jemanden lange warten lassen, um ihn zu ärgern", "Eine Aufgabe an andere abgeben"], 0),
+     T_("ver", "Bedeutung", 0.6, 40, "Welches Wort bedeutet am ehesten <b>„redundant“</b>?", ["überflüssig", "wichtig", "fehlerhaft", "veraltet"], 0, { text: true, cols: 4 })],
     [T_("ver", "Analogie", 1.0, 50, "Thermometer verhält sich zu Temperatur wie Seismograf zu …", ["Bodenerschütterung", "Luftdruck", "Windstärke", "Meereshöhe"], 0),
      T_("ver", "Redewendung", 0.9, 50, "Was bedeutet die Redewendung <b>„den Wald vor lauter Bäumen nicht sehen“</b>?",
-        ["Über vielen Einzelheiten das Wesentliche übersehen", "Sich in einer fremden Gegend verirren", "Eine Sache absichtlich ignorieren", "Zu wenig Erfahrung mit der Natur haben"], 0)],
+        ["Über vielen Einzelheiten das Wesentliche übersehen", "Sich in einer fremden Gegend verirren", "Eine Sache absichtlich ignorieren", "Zu wenig Erfahrung mit der Natur haben"], 0),
+     T_("ver", "Redewendung", 1.0, 50, "Was bedeutet <b>„jemandem einen Bären aufbinden“</b>?", ["Jemandem eine Lüge erzählen", "Jemandem eine schwere Last aufbürden", "Jemanden erschrecken", "Jemandem einen Gefallen tun"], 0)],
     [T_("ver", "Beziehungen", 1.6, 60, "Welches Paar passt <b>nicht</b> zu den anderen?", ["Blatt – Ast", "Samen – Baum", "Raupe – Schmetterling", "Ei – Küken"], 0),
-     () => verLetters(1.5, 75, ["Z", "X", "U", "Q"], "L")],
+     () => verLetters(1.5, 75, ["Z", "X", "U", "Q"], "L"),
+     T_("ver", "Analogie", 1.5, 50, "Chronologisch verhält sich zu Zeit wie alphabetisch zu …", ["Buchstaben", "Zahlen", "Sprache", "Lexikon"], 0, { text: true, cols: 4 })],
     [T_("ver", "Bedeutung", 2.0, 40, "Welche Beschreibung trifft <b>„lakonisch“</b> am besten?", ["knapp und treffend", "traurig und schwer", "laut und auffällig", "langsam und träge"], 0, { text: true, cols: 2 }),
      T_("ver", "Bedeutung", 1.8, 40, "Welches Wort bedeutet am ehesten <b>„obsolet“</b>?", ["überholt", "verboten", "heimlich", "notwendig"], 0, { text: true, cols: 4 }),
      T_("ver", "Analogie", 1.9, 50, "Prolog verhält sich zu Epilog wie Präfix zu …", ["Suffix", "Infix", "Präposition", "Postskript"], 0, { text: true, cols: 4 }),
-     T_("ver", "Bedeutung", 1.7, 40, "Welches Wort bedeutet am ehesten <b>„ambivalent“</b>?", ["zwiespältig", "eindeutig", "feindselig", "gleichgültig"], 0, { text: true, cols: 4 })]
+     T_("ver", "Bedeutung", 1.7, 40, "Welches Wort bedeutet am ehesten <b>„ambivalent“</b>?", ["zwiespältig", "eindeutig", "feindselig", "gleichgültig"], 0, { text: true, cols: 4 }),
+     T_("ver", "Bedeutung", 2.0, 40, "Welches Wort bedeutet am ehesten <b>„eloquent“</b>?", ["redegewandt", "elegant", "eigensinnig", "großspurig"], 0, { text: true, cols: 4 }),
+     T_("ver", "Bedeutung", 2.2, 40, "Welche Beschreibung trifft <b>„ephemer“</b> am besten?", ["vergänglich", "feierlich", "duftend", "unbedeutend"], 0, { text: true, cols: 4 })]
   ],
   att: [
-    [() => attStroop(8, -1.0, 25), () => attFlank(12, -1.0, 16)],
-    [() => attSearch(8, 6, "b", ["d", "p", "q"], -0.2, 35), () => attFlank(16, -0.2, 19)],
-    [() => attDiff(5, 0.5, 40), () => attStroop(12, 0.5, 26)],
+    [() => attStroop(8, -1.0, 25), () => attFlank(12, -1.0, 16),
+     () => attSearch(7, 5, "b", ["d", "p"], -1.0, 35)],
+    [() => attSearch(8, 6, "b", ["d", "p", "q"], -0.2, 35), () => attFlank(16, -0.2, 19),
+     () => attStroop(10, -0.2, 26),
+     () => attDiff(4, -0.1, 40)],
+    [() => attDiff(5, 0.5, 40), () => attStroop(12, 0.5, 26),
+     () => attFlank(16, 0.4, 17)],
     [() => attDiff(5, 0.6, 35), () => attSearch(9, 7, "d", ["b", "p", "q"], 0.7, 38), () => attStroop(12, 0.7, 22), () => attFlank(14, 0.7, 16)],
-    [() => attSearch(10, 7, "q", ["p", "b", "d", "g"], 1.0, 40), () => attStroop(14, 1.0, 22)],
-    [() => attDiff(6, 1.6, 45), () => attSearch(11, 8, "m", ["n", "r", "w", "u"], 1.5, 45)],
+    [() => attSearch(10, 7, "q", ["p", "b", "d", "g"], 1.0, 40), () => attStroop(14, 1.0, 22),
+     () => attFlank(18, 1.1, 15),
+     () => attDiff(6, 1.1, 42)],
+    [() => attDiff(6, 1.6, 45), () => attSearch(11, 8, "m", ["n", "r", "w", "u"], 1.5, 45),
+     () => attStroop(16, 1.6, 21),
+     () => attFlank(20, 1.6, 14)],
     [() => attStroop(16, 2.0, 20), () => attSearch(12, 9, "q", ["p", "b", "d", "g"], 2.1, 45), () => attFlank(18, 1.9, 14), () => attDiff(7, 2.2, 45)]
   ]
 };
@@ -1369,41 +1435,10 @@ function histSVG(iqs, mine) {
 }
 
 /* ---------- results ---------- */
-function finishTest() {
-  cur = null;
-  const R = S.resp;
-  const { theta, se } = eap(R);
-  const iq = clampIQ(100 + 15 * theta);
-  const lo90 = clampIQ(100 + 15 * (theta - 1.645 * se)), hi90 = clampIQ(100 + 15 * (theta + 1.645 * se));
-  const pct = Phi((iq - 100) / 15) * 100;
-  const pctTxt = Math.max(1, Math.min(99.9, pct)).toLocaleString("de-DE", { maximumFractionDigits: pct > 99 ? 1 : 0 });
-  const B = band(iq);
-  const correct = R.filter(r => r.correct).length;
-  const totalSec = Math.round((Date.now() - S.t0) / 1000);
-  const timed = R.filter(r => r.limit && !r.timeout && !r.skipped && r.cat !== "att");
-  const pace = timed.length ? timed.reduce((a, r) => a + r.time / r.limit, 0) / timed.length : 1;
-  const skipped = R.filter(r => r.skipped || r.timeout).length;
-
-  const prof = Object.keys(CATS).map(k => {
-    const rs = R.filter(r => r.cat === k);
-    const e = eap(rs, theta, .8);
-    return { k, idx: clampIQ(100 + 15 * e.theta), n: rs.length, ok: rs.filter(r => r.correct).length };
-  }).sort((a, b) => b.idx - a.idx || b.ok - a.ok);
-  const top = prof.slice(0, 2), lowest = prof.slice(-2).reverse();
-  const spread = prof[0].idx - prof[prof.length - 1].idx;
-
-  const IDX = [
-    { name: "Fluides Denken", sub: "Neue Probleme lösen: Logik, Zahlen, Mathe, Muster, Raum", cats: ["log", "num", "mth", "mat", "spa"] },
-    { name: "Sprachliches Denken", sub: "Begriffe und Bedeutungen", cats: ["ver"] },
-    { name: "Arbeitsgedächtnis", sub: "Informationen halten und nutzen", cats: ["mem"] },
-    { name: "Verarbeitungstempo", sub: "Schnell und genau unter Zeitdruck", cats: ["att"] }
-  ].map(x => ({ ...x, v: clampIQ(100 + 15 * eap(R.filter(r => x.cats.includes(r.cat)), theta, .8).theta) }));
-
-  const diff = [["Leicht", r => r.b < -0.5], ["Mittel", r => r.b >= -0.5 && r.b < 0.8], ["Schwer", r => r.b >= 0.8]].map(([n, f]) => {
-    const rs = R.filter(f); return { n, ok: rs.filter(r => r.correct).length, all: rs.length }; });
-  const hard = diff[2];
-
-  const summaries = {
+/* ---------- Auswertung als HTML: live nach dem Test und für gespeicherte Ergebnisse (Übersicht → Ergebnis antippen) ----------
+   D: berechnete Werte aus finishTest (reine Daten, werden lokal mitgespeichert). full: ausführliche Auswertung zeigen.
+   saved: Ansicht eines früheren Ergebnisses – ohne Kauf-, Code- und Neustart-Bereiche. */
+const RES_SUMMARIES = {
     5: "Ein außergewöhnliches Ergebnis. Du hast auch die schwersten Aufgaben gelöst und erkennst komplexe Zusammenhänge schnell und sicher.",
     4: "Ein starkes Ergebnis deutlich über dem Durchschnitt. Du erfasst neue Probleme zügig und findest auch versteckte Regeln.",
     3: "Ein solides Ergebnis im oberen Durchschnitt. Du löst die meisten Aufgabentypen sicher und hast klare Stärken.",
@@ -1411,61 +1446,25 @@ function finishTest() {
     1: "Du hast den Test vollständig bearbeitet und in einigen Bereichen gezeigt, was in dir steckt. Tagesform, Ruhe und Übung mit solchen Aufgaben machen hier oft einen spürbaren Unterschied.",
     0: "Du hast dich durch alle Aufgaben gearbeitet. Solche Tests hängen stark von Tagesform, Ruhe und Vertrautheit mit dem Aufgabenformat ab, ein zweiter Durchgang lohnt sich."
   };
-  const rarity = iq >= 100
-    ? `Etwa <b>1 von ${fmt(Math.max(2, Math.round(1 / Math.max(1e-6, 1 - Phi((iq - 100) / 15)))))}</b> Menschen erreicht ${iq} oder mehr.`
-    : iq >= 85 ? "Der Durchschnittsbereich von 85 bis 115 umfasst rund zwei Drittel aller Menschen."
-    : "Ein einzelner Durchgang ist eine Momentaufnahme. Bei Wiederholungen schwanken Werte oft um mehrere Punkte.";
-  const mm = Math.floor(totalSec / 60), ss = totalSec % 60;
-
-  const T1 = CATS[top[0].k], T2 = CATS[top[1].k];
-  const traits = [
-    [T1.ability, T1.trait], [T2.ability, T2.trait],
-    pace < .45 ? ["Schnelle Auffassung", `Du hast im Schnitt nur ${Math.round(pace * 100)} % der verfügbaren Zeit gebraucht und erfasst Aufgaben rasch.`]
-      : pace < .75 ? ["Gutes Zeitgefühl", "Du hast Tempo und Genauigkeit gut ausbalanciert und deine Zeit klug eingeteilt."]
-      : ["Gründlichkeit", "Du nimmst dir Zeit, prüfst sorgfältig und entscheidest erst, wenn du dir sicher bist."],
-    hard.ok > 0 ? ["Biss bei schweren Aufgaben", `Du hast ${hard.ok} von ${hard.all} besonders schweren Aufgaben gelöst. Daran scheitern viele.`]
-      : skipped === 0 ? ["Ausdauer", "Du hast keine Aufgabe übersprungen und bis zur letzten konzentriert mitgemacht."]
-      : ["Durchhaltevermögen", `Du hast alle ${R.length} Aufgaben bis zum Ende bearbeitet.`],
-    spread <= 14 ? ["Vielseitigkeit", "Deine Fähigkeiten sind gleichmäßig entwickelt. Du bist in vielen Situationen gut aufgestellt."]
-      : ["Klares Profil", `Du hast ausgeprägte Schwerpunkte, besonders in ${T1.name} und ${T2.name}.`]
-  ];
-  const fields = [...new Set([...T1.fields.slice(0, 3), ...T2.fields.slice(0, 3)])];
-  const recs = [
-    ...lowest.map(p => ({ k: p.k, title: `${CATS[p.k].ability} ausbauen`, text: CATS[p.k].grow })),
-    pace < .45 && hard.ok < hard.all / 2
-      ? { k: top[0].k, title: "Bei schweren Aufgaben mehr Zeit nehmen", text: "Du arbeitest schnell. Bei kniffligen Aufgaben lohnt es sich, die Lösung noch einmal gegen alle Regeln zu prüfen, bevor du bestätigst. Die Zeit dafür hast du." }
-      : pace >= .75
-      ? { k: top[0].k, title: "Tempo trainieren", text: "Du arbeitest gründlich. Übe mit Zeitlimit, etwa mit kurzen Denksportrunden, damit sich Sicherheit und Schnelligkeit verbinden." }
-      : { k: top[0].k, title: `Deine Stärke nutzen: ${T1.ability}`, text: `Setze deine Stärke bewusst ein, etwa bei ${T1.fields[0]}-Themen, Projekten oder Hobbys, in denen ${T1.ability.toLowerCase()} gefragt ist. Wer Stärken nutzt, lernt am schnellsten.` },
-    { k: "log", title: "In 4 bis 6 Wochen erneut testen", text: "Dein nächster Durchgang enthält andere Aufgaben aus dem Kognia-Pool. So siehst du, wie sich Training und Tagesform auf dein Profil auswirken." }
-  ];
-
+function resultHTML(D, full, saved) {
+  const { iq, lo90, hi90, pctTxt, correct, total, pace, theta, hard, prof, IDX, diff, traits, fields, recs, rarity } = D;
+  const B = D.band, summaries = RES_SUMMARIES;
+  const top = D.top.map(k => prof.find(p => p.k === k));
+  const T1 = CATS[D.top[0]], T2 = CATS[D.top[1]];
+  const mm = Math.floor(D.totalSec / 60), ss = D.totalSec % 60;
   const calcHTML = full => `
     <section class="section">
       <h2>So wird dein IQ berechnet</h2>
       <p class="sub">Kurz erklärt in vier Schritten, mit deinen eigenen Zahlen.</p>
       <ol class="calc">
-        <li><div><b>Jede Aufgabe hat eine Schwierigkeit</b><span>Leichte Aufgaben lösen fast alle, schwere nur wenige. Eine gelöste schwere Aufgabe sagt deshalb mehr über dich aus als eine leichte. Der Test passt sich dir an wie professionelle adaptive Tests: Nach richtigen Antworten wird es schwerer, nach falschen leichter. So arbeitest du immer nahe an deiner Grenze. Du hast ${correct} von ${R.length} Aufgaben gelöst, davon ${hard.ok} der ${hard.all} schweren.</span></div></li>
+        <li><div><b>Jede Aufgabe hat eine Schwierigkeit</b><span>Leichte Aufgaben lösen fast alle, schwere nur wenige. Eine gelöste schwere Aufgabe sagt deshalb mehr über dich aus als eine leichte. Der Test passt sich dir an wie professionelle adaptive Tests: Nach richtigen Antworten wird es schwerer, nach falschen leichter. So arbeitest du immer nahe an deiner Grenze. Du hast ${correct} von ${total} Aufgaben gelöst, davon ${hard.ok} der ${hard.all} schweren.</span></div></li>
         <li><div><b>Dein Antwortmuster wird ausgewertet</b><span>Ein statistisches Testmodell (Item-Response-Theorie, wie sie auch in Bildungsstudien wie PISA verwendet wird) sucht den Fähigkeitswert, der dein Muster aus richtigen und falschen Antworten am besten erklärt. Dabei wird berücksichtigt, dass man bei Auswahlaufgaben auch richtig raten kann. Dein Fähigkeitswert: <b class="mono">${theta.toFixed(2).replace(".", ",")}</b>. Der Wert 0 entspricht dem Durchschnitt.</span></div></li>
         <li><div><b>Umrechnung auf die IQ-Skala</b><span>Die IQ-Skala ist so festgelegt, dass der Durchschnitt bei 100 liegt und eine Standardabweichung 15 Punkte beträgt. Dein Fähigkeitswert wird deshalb so umgerechnet:</span><code class="formula">IQ = 100 + 15 × ${theta < 0 ? "(−" + Math.abs(theta).toFixed(2).replace(".", ",") + ")" : theta.toFixed(2).replace(".", ",")} ≈ ${iq}</code></div></li>
         <li><div>${full ? `<b>Vergleich und Genauigkeit</b><span>Weil IQ-Werte in der Bevölkerung normalverteilt sind (die Glockenkurve oben), lässt sich ablesen, wie viele Menschen unter deinem Wert liegen: bei ${iq} sind es ${pctTxt} %. Jede Messung hat eine gewisse Unschärfe, deshalb nennen wir zusätzlich den Bereich von ${lo90} bis ${hi90}, in dem dein Wert mit 90 % Sicherheit liegt.</span>` : `<b>Genauigkeit</b><span>Jede Messung hat eine gewisse Unschärfe. Deshalb nennen wir zusätzlich den Bereich von ${lo90} bis ${hi90}, in dem dein Wert mit 90 % Sicherheit liegt.</span>`}</div></li>
       </ol>
     </section>`;
   const left = () => runLimit() - runsUsed;
-  rerender = () => {
-  const full = hasFull();
-  $("#result").innerHTML = !full ? `
-    <section class="res-head">
-      <div class="iq-big"><small>Dein IQ</small>${iq}</div>
-      <div>
-        <span class="pill">${B.name}</span>
-        <p class="sum">${summaries[B.key]}</p>
-        <p>Mit 90 % Sicherheit liegt dein Wert zwischen <b>${lo90}</b> und <b>${hi90}</b>. IQ-Bereich „${B.name}“: ${B.range}.</p>
-      </div>
-    </section>
-
-${calcHTML(false)}
-
+  const unlockHTML = () => `
     <section class="unlock">
       <div>
         <div class="eyebrow">Deine ausführliche Auswertung ist bereit</div>
@@ -1488,7 +1487,25 @@ ${calcHTML(false)}
           <div class="lockmsg"><span>Dein Stärkenprofil</span></div></div>
       </div>
     </section>
-    ${creatorHTML()}
+    ${creatorHTML()}`;
+  const actionsHTML = () => `
+    <div class="res-actions">${left() > 0
+      ? `<button class="btn" type="button" id="againBtn">${left() === Infinity ? "Neuen Durchgang starten" : "Zweiten Durchgang starten"}</button><span class="hint">${left() === Infinity ? "Unbegrenzte Durchgänge, bevorzugt mit Aufgaben, die du noch nicht gesehen hast." : "Du hast noch einen Durchgang mit neuen Aufgaben."}</span>`
+      : `<p class="return-note" style="margin:0">Das war dein zweiter und letzter Durchgang. Danke fürs Mitmachen!</p>`}</div>
+    ${creatorHTML()}`;
+  return !full ? `
+    <section class="res-head">
+      <div class="iq-big"><small>Dein IQ</small>${iq}</div>
+      <div>
+        <span class="pill">${B.name}</span>
+        <p class="sum">${summaries[B.key]}</p>
+        <p>Mit 90 % Sicherheit liegt dein Wert zwischen <b>${lo90}</b> und <b>${hi90}</b>. IQ-Bereich „${B.name}“: ${B.range}.</p>
+      </div>
+    </section>
+
+${calcHTML(false)}
+
+    ${saved ? savedUnlockHTML() : unlockHTML()}
     <p class="disclaimer">Kognia ist kein klinisch normierter Intelligenztest und eignet sich nicht für Diagnosen oder Gutachten. Die Aufgabenschwierigkeiten werden mit wachsender Spielerzahl weiter kalibriert.</p>
     <p class="tiny">Deine Antworten und Ergebnisse werden gespeichert und zur Weiterentwicklung von Kognia ausgewertet.</p>` : `
     <section class="res-head">
@@ -1564,7 +1581,7 @@ ${calcHTML(false)}
     <section class="section">
       <h2>Dein Testverlauf</h2>
       <div class="stats">
-        <div class="stat"><b>${correct} / ${R.length}</b><span>Aufgaben gelöst</span></div>
+        <div class="stat"><b>${correct} / ${total}</b><span>Aufgaben gelöst</span></div>
         <div class="stat"><b>${mm}:${String(ss).padStart(2, "0")} min</b><span>Gesamtzeit</span></div>
         <div class="stat"><b>${pace < .45 ? "Zügig" : pace < .75 ? "Ausgewogen" : "Gründlich"}</b><span>Arbeitstempo (genutzte Zeit je Aufgabe: ${Math.round(pace * 100)} %)</span></div>
       </div>
@@ -1574,12 +1591,87 @@ ${calcHTML(false)}
 
     ${calcHTML(true)}
 
-    <div class="res-actions">${left() > 0
-      ? `<button class="btn" type="button" id="againBtn">${left() === Infinity ? "Neuen Durchgang starten" : "Zweiten Durchgang starten"}</button><span class="hint">${left() === Infinity ? "Unbegrenzte Durchgänge, bevorzugt mit Aufgaben, die du noch nicht gesehen hast." : "Du hast noch einen Durchgang mit neuen Aufgaben."}</span>`
-      : `<p class="return-note" style="margin:0">Das war dein zweiter und letzter Durchgang. Danke fürs Mitmachen!</p>`}</div>
-    ${creatorHTML()}
+    ${saved ? "" : actionsHTML()}
     <p class="disclaimer">Denktyp, Kennwerte und Empfehlungen leiten sich aus deinem Profil ab. Kognia ist kein klinisch normierter Intelligenztest und eignet sich nicht für Diagnosen oder Gutachten. Die Aufgabenschwierigkeiten werden mit wachsender Spielerzahl weiter kalibriert.</p>
     <p class="tiny">Deine Antworten und Ergebnisse werden gespeichert und zur Weiterentwicklung von Kognia ausgewertet.</p>`;
+}
+function savedUnlockHTML() {
+  return `<section class="unlock saved-unlock"><div>
+      <div class="eyebrow">Ausführliche Auswertung</div>
+      <h2>Mehr zu diesem Durchgang</h2>
+      <p>Denktyp, Stärkenprofil, Kennwerte, Vergleich mit anderen und Empfehlungen zu diesem Ergebnis siehst du, sobald du den Vollzugang freigeschaltet oder einen Creatorcode eingelöst hast. Danach erscheinen sie auch hier.</p>
+      <button class="btn" type="button" data-open="iq">Zum IQ-Test</button>
+    </div></section>`;
+}
+
+function finishTest() {
+  cur = null;
+  const R = S.resp;
+  const { theta, se } = eap(R);
+  const iq = clampIQ(100 + 15 * theta);
+  const lo90 = clampIQ(100 + 15 * (theta - 1.645 * se)), hi90 = clampIQ(100 + 15 * (theta + 1.645 * se));
+  const pct = Phi((iq - 100) / 15) * 100;
+  const pctTxt = Math.max(1, Math.min(99.9, pct)).toLocaleString("de-DE", { maximumFractionDigits: pct > 99 ? 1 : 0 });
+  const B = band(iq);
+  const correct = R.filter(r => r.correct).length;
+  const totalSec = Math.round((Date.now() - S.t0) / 1000);
+  const timed = R.filter(r => r.limit && !r.timeout && !r.skipped && r.cat !== "att");
+  const pace = timed.length ? timed.reduce((a, r) => a + r.time / r.limit, 0) / timed.length : 1;
+  const skipped = R.filter(r => r.skipped || r.timeout).length;
+
+  const prof = Object.keys(CATS).map(k => {
+    const rs = R.filter(r => r.cat === k);
+    const e = eap(rs, theta, .8);
+    return { k, idx: clampIQ(100 + 15 * e.theta), n: rs.length, ok: rs.filter(r => r.correct).length };
+  }).sort((a, b) => b.idx - a.idx || b.ok - a.ok);
+  const top = prof.slice(0, 2), lowest = prof.slice(-2).reverse();
+  const spread = prof[0].idx - prof[prof.length - 1].idx;
+
+  const IDX = [
+    { name: "Fluides Denken", sub: "Neue Probleme lösen: Logik, Zahlen, Mathe, Muster, Raum", cats: ["log", "num", "mth", "mat", "spa"] },
+    { name: "Sprachliches Denken", sub: "Begriffe und Bedeutungen", cats: ["ver"] },
+    { name: "Arbeitsgedächtnis", sub: "Informationen halten und nutzen", cats: ["mem"] },
+    { name: "Verarbeitungstempo", sub: "Schnell und genau unter Zeitdruck", cats: ["att"] }
+  ].map(x => ({ ...x, v: clampIQ(100 + 15 * eap(R.filter(r => x.cats.includes(r.cat)), theta, .8).theta) }));
+
+  const diff = [["Leicht", r => r.b < -0.5], ["Mittel", r => r.b >= -0.5 && r.b < 0.8], ["Schwer", r => r.b >= 0.8]].map(([n, f]) => {
+    const rs = R.filter(f); return { n, ok: rs.filter(r => r.correct).length, all: rs.length }; });
+  const hard = diff[2];
+
+  const rarity = iq >= 100
+    ? `Etwa <b>1 von ${fmt(Math.max(2, Math.round(1 / Math.max(1e-6, 1 - Phi((iq - 100) / 15)))))}</b> Menschen erreicht ${iq} oder mehr.`
+    : iq >= 85 ? "Der Durchschnittsbereich von 85 bis 115 umfasst rund zwei Drittel aller Menschen."
+    : "Ein einzelner Durchgang ist eine Momentaufnahme. Bei Wiederholungen schwanken Werte oft um mehrere Punkte.";
+
+  const T1 = CATS[top[0].k], T2 = CATS[top[1].k];
+  const traits = [
+    [T1.ability, T1.trait], [T2.ability, T2.trait],
+    pace < .45 ? ["Schnelle Auffassung", `Du hast im Schnitt nur ${Math.round(pace * 100)} % der verfügbaren Zeit gebraucht und erfasst Aufgaben rasch.`]
+      : pace < .75 ? ["Gutes Zeitgefühl", "Du hast Tempo und Genauigkeit gut ausbalanciert und deine Zeit klug eingeteilt."]
+      : ["Gründlichkeit", "Du nimmst dir Zeit, prüfst sorgfältig und entscheidest erst, wenn du dir sicher bist."],
+    hard.ok > 0 ? ["Biss bei schweren Aufgaben", `Du hast ${hard.ok} von ${hard.all} besonders schweren Aufgaben gelöst. Daran scheitern viele.`]
+      : skipped === 0 ? ["Ausdauer", "Du hast keine Aufgabe übersprungen und bis zur letzten konzentriert mitgemacht."]
+      : ["Durchhaltevermögen", `Du hast alle ${R.length} Aufgaben bis zum Ende bearbeitet.`],
+    spread <= 14 ? ["Vielseitigkeit", "Deine Fähigkeiten sind gleichmäßig entwickelt. Du bist in vielen Situationen gut aufgestellt."]
+      : ["Klares Profil", `Du hast ausgeprägte Schwerpunkte, besonders in ${T1.name} und ${T2.name}.`]
+  ];
+  const fields = [...new Set([...T1.fields.slice(0, 3), ...T2.fields.slice(0, 3)])];
+  const recs = [
+    ...lowest.map(p => ({ k: p.k, title: `${CATS[p.k].ability} ausbauen`, text: CATS[p.k].grow })),
+    pace < .45 && hard.ok < hard.all / 2
+      ? { k: top[0].k, title: "Bei schweren Aufgaben mehr Zeit nehmen", text: "Du arbeitest schnell. Bei kniffligen Aufgaben lohnt es sich, die Lösung noch einmal gegen alle Regeln zu prüfen, bevor du bestätigst. Die Zeit dafür hast du." }
+      : pace >= .75
+      ? { k: top[0].k, title: "Tempo trainieren", text: "Du arbeitest gründlich. Übe mit Zeitlimit, etwa mit kurzen Denksportrunden, damit sich Sicherheit und Schnelligkeit verbinden." }
+      : { k: top[0].k, title: `Deine Stärke nutzen: ${T1.ability}`, text: `Setze deine Stärke bewusst ein, etwa bei ${T1.fields[0]}-Themen, Projekten oder Hobbys, in denen ${T1.ability.toLowerCase()} gefragt ist. Wer Stärken nutzt, lernt am schnellsten.` },
+    { k: "log", title: "In 4 bis 6 Wochen erneut testen", text: "Dein nächster Durchgang enthält andere Aufgaben aus dem Kognia-Pool. So siehst du, wie sich Training und Tagesform auf dein Profil auswirken." }
+  ];
+
+  const D = { iq, lo90, hi90, pct: Math.round(pct * 10) / 10, pctTxt, band: { name: B.name, key: B.key, range: B.range }, correct, total: R.length, totalSec, pace, skipped, theta,
+    hard: { ok: hard.ok, all: hard.all }, prof: prof.map(p => ({ k: p.k, idx: p.idx, n: p.n, ok: p.ok })), IDX: IDX.map(x => ({ name: x.name, sub: x.sub, v: x.v })),
+    diff, traits, fields, recs, rarity, top: top.map(p => p.k) };
+  rerender = () => {
+  const full = hasFull();
+  $("#result").innerHTML = resultHTML(D, full, false);
   if ($("#againBtn")) $("#againBtn").onclick = startTest;
   wireAccess($("#result"));
   if (full) compareWithPlayers(iq, correct);
@@ -1589,7 +1681,7 @@ ${calcHTML(false)}
   lsSet(LAST_KEY, JSON.stringify({ iq, band: B.name, ts: Date.now() }));
   const cats = Object.fromEntries(prof.map(p => [p.k, p.idx]));
   const ans = R.map(r => [r.id || r.type || "", r.correct ? 1 : 0, Math.round(r.time || 0)]);
-  ctx.saveResult({ score: iq, display: String(iq), unit: "IQ", headline: `IQ ${iq} · ${B.name}`,
+  ctx.saveResult({ score: iq, display: String(iq), unit: "IQ", headline: `IQ ${iq} · ${B.name}`, lokal: { auswertung: D },
     parts: [["Gelöst", `${correct}/${R.length}`], ["90 %-Bereich", `${lo90}–${hi90}`], ["Durchgang", String(runsUsed)]],
     details: { iq, lo90, hi90, band: B.name, pct: Math.round(pct * 10) / 10, denktyp: `${T1.type} mit ${T2.adj}`, staerken: traits.map(t => t[0]),
       correct, total: R.length, totalSec, skipped, pace: Math.round(pace * 100), cats,
@@ -1607,8 +1699,8 @@ ${calcHTML(false)}
   show("result");
 }
 
-async function compareWithPlayers(iq, correct) {
-  const pctEl = $("#plPct"), txt = $("#plTxt"), hist = $("#plHist");
+async function compareWithPlayers(iq, correct, root = ROOT) {
+  const pctEl = $("#plPct", root), txt = $("#plTxt", root), hist = $("#plHist", root);
   const fail = msg => { pctEl.textContent = "–"; txt.textContent = msg; };
   const wait = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));
   if (!ctx.remote || !ctx.remote.enabled) return fail("Der Spielervergleich ist noch nicht eingerichtet.");
@@ -1751,13 +1843,31 @@ $("#catList").innerHTML = Object.entries(CATS).map(([k, c]) => `<div class="cat"
 $("#poolSize").textContent = POOL.length;
 renderStartGate();
 
+/* ---------- frühere Ergebnisse (Übersicht → Ergebnis antippen) ----------
+   Ausführlich nur mit Vollzugang, Creatorcode oder als Besitzer – sonst dieselbe Kurzauswertung wie direkt nach dem Test. */
+return {
+  renderSaved(box, entry) {
+    const D = entry && entry.lokal && entry.lokal.auswertung;
+    if (!D || !D.band || !Array.isArray(D.prof)) return false;
+    const full = hasFull();
+    box.innerHTML = `<div class="kg-c"><main class="kg-saved">${resultHTML(D, full, true)}</main></div>`;
+    if (full) compareWithPlayers(D.iq, D.correct, box);
+    return true;
+  }
+};
 }
 TestHub.define('iq', {
   mount(panel, ctx){
     panel.classList.add('kg');
     panel.innerHTML = MARKUP;
     this._ctx = ctx; this._panel = panel;
-    kognia(panel, ctx);
+    this._api = kognia(panel, ctx);
+  },
+  // Frühere Ergebnisse: braucht den eingehängten Test (Zugang, Kategorien); der Rahmen hängt ihn vorher ein
+  renderSaved(box, entry){
+    if (!this._api) return false;
+    box.classList.add('kg');
+    return this._api.renderSaved(box, entry);
   },
   show(){ const t = this._panel && this._panel.querySelector('#test'); if (this._ctx) this._ctx.running(!!(t && !t.hidden)); }
 });

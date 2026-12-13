@@ -1,18 +1,37 @@
 /* ============================================================
    Prüfstand – Reaktionstest
    ------------------------------------------------------------
-   Drei Teile:
+   Vier Teile:
    1. Einfache Reaktion (8×): Fläche wird nach zufälliger Wartezeit grün – sofort tippen.
-   2. Wahlreaktion (12×): Pfeil nach links oder rechts – passende Seite drücken.
-   3. Hemmung, Go/No-Go (20×): grüner Kreis = drücken, roter Kreis = nicht drücken.
+   2. Wahlreaktion (16×): Pfeil in eine von 8 Richtungen – passende Taste im 8-Richtungen-Feld drücken.
+   3. Farbregeln (24×): Kreise in wechselnder Größe. Grün = einmal tippen, Rot = nicht tippen,
+      Blau = doppelt tippen, Gelb = gedrückt halten, bis „Stopp“ erscheint, dann loslassen.
+   4. Ablenkung (16×): fünf Pfeile, nur der mittlere zählt; die äußeren zeigen gleich oder entgegengesetzt.
+      Der Störeffekt ist der Zeitunterschied zwischen Gegenrichtung und gleicher Richtung.
    Zu frühes Drücken zählt als Frühstart; der Durchgang wird wiederholt.
    Zeiten über performance.now() bzw. event.timeStamp, Reizbeginn im requestAnimationFrame.
+   Richtungen: 0 = oben, dann im Uhrzeigersinn in 45°-Schritten bis 7 = oben links.
    ============================================================ */
 (() => {
-const N1 = 8, N2 = 12, N3 = 20, GO_WIN = 900;
+const N1 = 8, N2 = 16, N4 = 16, GO_WIN = 900, NOGO_WIN = 1100, DOUBLE_WIN = 450, RELEASE_WIN = 1500;
+// Teil 3: Anzahl je Farbe
+const F3 = { gruen: 10, rot: 5, blau: 5, gelb: 4 };
+const N3 = Object.values(F3).reduce((a, b) => a + b, 0);
+const FARBE = {
+  gruen: { name: 'Grün', regel: 'einmal tippen' },
+  rot: { name: 'Rot', regel: 'nicht tippen' },
+  blau: { name: 'Blau', regel: 'doppelt tippen' },
+  gelb: { name: 'Gelb', regel: 'halten bis „Stopp“' }
+};
+const RICHTUNG = ['oben', 'oben rechts', 'rechts', 'unten rechts', 'unten', 'unten links', 'links', 'oben links'];
 const now = () => performance.now();
 const evT = e => (e && e.timeStamp > 1e3 && e.timeStamp < now() + 50) ? e.timeStamp : now();
-const ARROW = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d < 0 ? '<path d="M19 12H5M11 6l-6 6 6 6"/>' : '<path d="M5 12h14M13 6l6 6-6 6"/>'}</svg>`;
+// Pfeil nach oben, gedreht um k × 45°
+const ARROW = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(${k * 45} 12 12)"><path d="M12 20V4M6 10l6-6 6 6"/></g></svg>`;
+const FLANK = tr => `<span class="rt-fl">${[0, 1, 2, 3, 4].map(k => `<i class="${k === 2 ? 'mid' : ''}">${ARROW(k === 2 || tr.gleich ? tr.dir : (tr.dir + 4) % 8)}</i>`).join('')}</span>`;
+// 8-Richtungen-Feld (3 × 3, Mitte leer) wie ein Steuerkreuz mit Diagonalen
+const PAD_ORDER = [7, 0, 1, 6, null, 2, 5, 4, 3];
+const isChoice = tr => tr.teil === 2 || tr.teil === 4;
 function band(ms){
   if (ms == null) return ['Nicht auswertbar', 'Es liegen zu wenige gültige Reaktionen vor.'];
   if (ms < 230) return ['Sehr schnelle Reaktion', 'Deine Reaktionszeit liegt deutlich unter dem üblichen Bereich. Das schaffen nur wenige.'];
@@ -27,11 +46,17 @@ TestHub.define('reaktion', {
     panel.innerHTML = `
 <div class="pt-intro" id="rt-intro">${PT.intro({
   titel: ctx.meta.titel,
-  sub: 'Wie schnell reagierst du – und wie gut kannst du dich bremsen? Drei kurze Teile messen deine einfache Reaktionszeit, deine Wahlreaktion und deine Hemmung.',
-  facts: [['3', 'Teile'], ['2 Min.', 'Dauer'], [String(N1 + N2 + N3), 'Durchgänge']],
-  steps: [['Einfache Reaktion', 'Sobald die Fläche grün wird, so schnell wie möglich tippen.'], ['Wahlreaktion', 'Ein Pfeil zeigt nach links oder rechts – drücke die passende Seite.'], ['Hemmung', 'Grüner Kreis: drücken. Roter Kreis: nicht drücken.']],
-  prep: ['Ruhige Umgebung, Benachrichtigungen aus', 'Am Computer: Leertaste und Pfeiltasten, am Handy: tippen', 'Nicht raten – wer zu früh drückt, muss den Durchgang wiederholen'],
+  sub: 'Wie schnell reagierst du – und behältst du auch bei wechselnden Regeln und Ablenkung den Überblick? Vier Teile messen deine einfache Reaktionszeit, deine Wahlreaktion in acht Richtungen, deine Regelsicherheit und deine Konzentration unter Ablenkung.',
+  vorher: `<div class="card rt-legend"><p class="card-title">Die Farbregeln für Teil 3</p>
+    <ul>${Object.entries(FARBE).map(([k, f]) => `<li><i class="rt-dotmini ${k}"></i><b>${f.name}</b><span>${f.regel}</span></li>`).join('')}</ul>
+    <p class="hint">Die Kreise sind unterschiedlich groß – die Größe spielt keine Rolle, nur die Farbe.</p></div>`,
+  facts: [['4', 'Teile'], ['4 Min.', 'Dauer'], [String(N1 + N2 + N3 + N4), 'Durchgänge']],
+  steps: [['Einfache Reaktion', 'Sobald die Fläche grün wird, so schnell wie möglich tippen.'], ['Wahlreaktion', 'Ein Pfeil zeigt in eine von acht Richtungen – drücke dieselbe Richtung im Pfeilfeld.'],
+    ['Farbregeln', 'Grün: einmal tippen. Rot: nicht tippen. Blau: doppelt tippen. Gelb: gedrückt halten, bis „Stopp“ erscheint.'], ['Ablenkung', 'Fünf Pfeile – nur der mittlere zählt. Drücke seine Richtung.']],
+  prep: ['Ruhige Umgebung, Benachrichtigungen aus', 'Am Handy: tippen. Am Computer: Leertaste und Pfeiltasten oder Ziffernblock (8 = oben, 9 = oben rechts …)', 'Nicht raten – wer zu früh drückt, muss den Durchgang wiederholen'],
   wie: ['Gemessen wird die Zeit vom Erscheinen des Reizes bis zu deinem Tastendruck oder Tippen, auf die Millisekunde genau. Als Hauptwert zählt der Median der einfachen Reaktion, also der mittlere Wert – einzelne Ausreißer verfälschen ihn kaum.',
+    'Die Wahlreaktion mit acht Richtungen dauert länger als ein einfacher Tipp, weil du erst erkennen und dann die richtige Taste wählen musst. In Teil 3 zählt, ob du die Farbregel richtig anwendest; bei Gelb wird zusätzlich gemessen, wie schnell du nach „Stopp“ loslässt.',
+    'Im letzten Teil zeigen die äußeren Pfeile mal in dieselbe, mal in die Gegenrichtung. Wie viel langsamer du bei Gegenrichtung bist, zeigt, wie gut du Störreize ausblendest (Störeffekt).',
     'Bildschirm, Touchscreen und Browser fügen meist 20 bis 80 Millisekunden hinzu. Ergebnisse vom Handy sind deshalb oft etwas langsamer als am Computer mit Tastatur.'],
   fuss: 'Selbsttest zur Unterhaltung, keine medizinische oder verkehrspsychologische Untersuchung.'
 })}</div>
@@ -41,7 +66,7 @@ TestHub.define('reaktion', {
   <p class="pt-phase" id="rt-phase"></p>
   <p class="pt-q" id="rt-task"></p>
   <div class="rt-stage" id="rt-stage" role="button" tabindex="0" aria-live="assertive"><div class="rt-stim" id="rt-stim"></div><p class="rt-label" id="rt-label"></p></div>
-  <div class="rt-choice" id="rt-choice" hidden><button type="button" class="rt-side" data-side="-1" aria-label="Links">${ARROW(-1)}<span>Links</span></button><button type="button" class="rt-side" data-side="1" aria-label="Rechts">${ARROW(1)}<span>Rechts</span></button></div>
+  <div class="rt-pad8" id="rt-choice" hidden>${PAD_ORDER.map(k => k == null ? '<span class="rt-mid" aria-hidden="true"></span>' : `<button type="button" class="rt-dir" data-side="${k}" aria-label="${RICHTUNG[k]}">${ARROW(k)}</button>`).join('')}</div>
   <p class="pt-msg" id="rt-msg"></p>
 </div>
 <div class="pt-result" id="rt-result" hidden>
@@ -52,6 +77,7 @@ TestHub.define('reaktion', {
   </div>
   <div id="rt-kv"></div>
   <div class="card"><p class="card-title">Einordnung</p><div id="rt-bars"></div><p class="hint">Je länger der Balken, desto besser. Verglichen mit typischen Werten Erwachsener am Bildschirm.</p></div>
+  <div class="card"><p class="card-title">Farbregeln im Einzelnen</p><div id="rt-rules"></div></div>
   <div class="btn-row"><button type="button" class="btn" data-pt="again">Nochmal testen</button><button type="button" class="btn secondary" data-pt="copy">Ergebnis kopieren</button></div>
   <p class="hint" id="rt-saved"></p>
   <details class="info" style="margin-top:14px"><summary>Alle Durchgänge ansehen</summary><div id="rt-rows"></div></details>
@@ -60,20 +86,22 @@ TestHub.define('reaktion', {
     const V = PT.views(panel, ctx, { intro: $('intro'), run: $('run'), result: $('result') });
     const stage = $('stage'), stim = $('stim'), label = $('label');
     let run = 0, t0 = 0, trials = [], cur = null, R = null;
-    const TOTAL = N1 + N2 + N3;
+    const TOTAL = N1 + N2 + N3 + N4;
 
     // Plan der Durchgänge
     function plan(){
       const p = [];
       for (let k = 0; k < N1; k++) p.push({ teil: 1 });
-      const dirs = PT.shuffle([...Array(N2 / 2).fill(-1), ...Array(N2 / 2).fill(1)]);
-      dirs.forEach(d => p.push({ teil: 2, dir: d }));
-      let gos = PT.shuffle([...Array(15).fill(true), ...Array(N3 - 15).fill(false)]);
-      if (!gos[0]) gos = [true, ...gos.filter((x, i) => i !== gos.indexOf(true))];   // erster Reiz immer „drücken“
-      gos.forEach(g => p.push({ teil: 3, go: g }));
+      PT.shuffle([...Array(N2).keys()].map(k => k % 8)).forEach(d => p.push({ teil: 2, dir: d }));
+      let cols = PT.shuffle(Object.entries(F3).flatMap(([f, n]) => Array(n).fill(f)));
+      const g = cols.indexOf('gruen'); cols.splice(g, 1); cols.unshift('gruen');   // erster Reiz immer Grün
+      cols.forEach(f => p.push({ teil: 3, farbe: f, groesse: Math.round(56 + Math.random() * 124) }));
+      PT.shuffle([...Array(N4).keys()].map(k => ({ dir: Math.floor(Math.random() * 8), gleich: k % 2 === 0 })))
+        .forEach(x => p.push({ teil: 4, dir: x.dir, gleich: x.gleich }));
       return p;
     }
-    const PH = { 1: ['Teil 1 von 3 · Einfache Reaktion', 'Tippe, sobald die Fläche grün wird.'], 2: ['Teil 2 von 3 · Wahlreaktion', 'Drücke die Seite, in die der Pfeil zeigt.'], 3: ['Teil 3 von 3 · Hemmung', 'Grün: drücken. Rot: nicht drücken.'] };
+    const PH = { 1: ['Teil 1 von 4 · Einfache Reaktion', 'Tippe, sobald die Fläche grün wird.'], 2: ['Teil 2 von 4 · Wahlreaktion', 'Drücke im Pfeilfeld die Richtung, in die der Pfeil zeigt.'],
+      3: ['Teil 3 von 4 · Farbregeln', 'Grün: einmal · Rot: nicht · Blau: doppelt · Gelb: halten bis „Stopp“'], 4: ['Teil 4 von 4 · Ablenkung', 'Nur der mittlere Pfeil zählt: Drücke seine Richtung.'] };
     let queue = [], idx = 0, done = 0;
 
     function setStage(state, text){ stage.dataset.s = state; label.textContent = text || ''; }
@@ -83,8 +111,8 @@ TestHub.define('reaktion', {
       $('count').textContent = `Durchgang ${Math.min(done + 1, TOTAL)} von ${TOTAL}`;
       $('bar').style.width = (done / TOTAL * 100) + '%';
       $('phase').textContent = PH[tr.teil][0]; $('task').textContent = PH[tr.teil][1];
-      $('choice').hidden = tr.teil !== 2;
-      stim.innerHTML = ''; stim.className = 'rt-stim';
+      $('choice').hidden = !isChoice(tr); stage.classList.toggle('small', isChoice(tr));
+      stim.innerHTML = ''; stim.className = 'rt-stim'; stim.style.removeProperty('--sz');
       cur = { tr, state: 'wait', onset: 0 };
       setStage('wait', tr.teil === 1 ? 'Warte auf Grün …' : '+');
       const delay = tr.teil === 1 ? 1300 + Math.random() * 2400 : 700 + Math.random() * 1300;
@@ -94,103 +122,166 @@ TestHub.define('reaktion', {
           if (my !== run || !cur || cur.state !== 'wait') return;
           if (tr.teil === 1) setStage('go', 'Jetzt!');
           else if (tr.teil === 2) { setStage('stim', ''); stim.innerHTML = ARROW(tr.dir); stim.className = 'rt-stim arrow'; }
-          else { setStage('stim', ''); stim.className = 'rt-stim dot ' + (tr.go ? 'go' : 'stop'); }
+          else if (tr.teil === 4) { setStage('stim', ''); stim.innerHTML = FLANK(tr); stim.className = 'rt-stim flank'; }
+          else { setStage('stim', ''); stim.className = 'rt-stim dot ' + tr.farbe; stim.style.setProperty('--sz', tr.groesse + 'px'); }
           cur.state = 'live'; cur.onset = now();
-          if (tr.teil === 3) cur.timer = setTimeout(() => { if (my === run && cur && cur.state === 'live') resolve(null, null); }, GO_WIN);
+          if (tr.teil === 3) { const c = cur; c.timer = setTimeout(() => { if (my === run && cur === c && c.state === 'live') noPress3(c); }, tr.farbe === 'rot' ? NOGO_WIN : GO_WIN); }
         });
       }, delay);
     }
-    // Antwort (side: -1/1 bei Wahlreaktion, sonst 0; t: Zeitstempel) oder null = keine Antwort (nur Teil 3)
-    function resolve(side, t){
-      const c = cur; if (!c) return;
-      clearTimeout(c.timer);
-      const tr = c.tr, my = run;
-      let rec, msg, again = false;
-      if (c.state === 'wait') {
-        if (side === null) return;
-        rec = { teil: tr.teil, art: 'Frühstart', ms: null, ok: false }; msg = 'Zu früh! Der Durchgang wird wiederholt.'; again = true;
-        setStage('early', 'Zu früh');
-      } else {
-        const ms = t == null ? null : Math.max(0, Math.round(t - c.onset));
-        if (tr.teil === 1) { rec = { teil: 1, art: 'Grün', ms, ok: true }; msg = `${ms} ms`; }
-        else if (tr.teil === 2) { const ok = side === tr.dir; rec = { teil: 2, art: tr.dir < 0 ? 'Pfeil links' : 'Pfeil rechts', ms, ok }; msg = ok ? `${ms} ms` : `Falsche Seite (${ms} ms)`; }
-        else {
-          if (tr.go) { const ok = side !== null; rec = { teil: 3, art: 'Grün (drücken)', ms: ok ? ms : null, ok }; msg = ok ? `${ms} ms` : 'Zu langsam – bei Grün drücken.'; }
-          else { const ok = side === null; rec = { teil: 3, art: 'Rot (nicht drücken)', ms: ok ? null : ms, ok }; msg = ok ? 'Gut gebremst.' : 'Bei Rot nicht drücken.'; }
-        }
-        setStage(rec.ok ? 'done' : 'miss', tr.teil === 1 ? msg : '');
-      }
+    // Durchgang abschließen und den nächsten planen
+    function after(rec, msg, again){
+      const tr = cur.tr, my = run;
+      clearTimeout(cur.timer);
       trials.push(rec);
       cur = null;
       $('msg').textContent = msg;
       if (again) queue.splice(idx + 1, 0, Object.assign({}, tr)); else done++;
       idx++;
-      setTimeout(() => { if (my === run && V.current === 'run') { $('msg').textContent = ''; next(); } }, again ? 1300 : tr.teil === 1 ? 900 : 650);
+      setTimeout(() => { if (my === run && V.current === 'run') { $('msg').textContent = ''; next(); } }, again ? 1300 : tr.teil === 1 ? 900 : 700);
+    }
+    // ---- Teil 3: Farbregeln
+    const art3 = tr => `${FARBE[tr.farbe].name} (${FARBE[tr.farbe].regel})`;
+    function end3(ok, msg, ms, extra){
+      const tr = cur.tr;
+      setStage(ok ? 'done' : 'miss', '');
+      stim.classList.remove('halt');
+      after(Object.assign({ teil: 3, art: art3(tr), farbe: tr.farbe, groesse: tr.groesse, ms: ms == null ? null : Math.round(ms), ok }, extra || {}), msg, false);
+    }
+    function noPress3(c){
+      if (c.tr.farbe === 'rot') end3(true, 'Gut gebremst.', null);
+      else end3(false, 'Zu langsam.', null);
+    }
+    function down3(t){
+      const c = cur, tr = c.tr, ms = t - c.onset;
+      if (tr.farbe === 'rot') return end3(false, 'Bei Rot nicht tippen.', ms);
+      if (tr.farbe === 'gruen') return end3(true, `${Math.round(ms)} ms`, ms);
+      if (tr.farbe === 'blau') {
+        if (c.first == null) { c.first = ms; clearTimeout(c.timer); c.timer = setTimeout(() => { if (cur === c) end3(false, 'Bei Blau doppelt tippen.', c.first); }, DOUBLE_WIN); return; }
+        return end3(true, `${Math.round(c.first)} ms`, c.first);
+      }
+      // Gelb: gedrückt halten, bis „Stopp“ erscheint
+      if (c.held) return;
+      c.held = true; c.first = ms; clearTimeout(c.timer);
+      stim.classList.add('hold'); label.textContent = 'Halten …';
+      c.timer = setTimeout(() => {
+        if (cur !== c) return;
+        c.stopAt = now(); stim.classList.remove('hold'); stim.classList.add('halt'); label.textContent = 'Stopp!';
+        c.timer = setTimeout(() => { if (cur === c) end3(false, 'Nach „Stopp“ sofort loslassen.', c.first, { loslassenMs: null }); }, RELEASE_WIN);
+      }, 900 + Math.random() * 900);
+    }
+    function up3(t){
+      const c = cur; if (!c || c.tr.teil !== 3 || c.tr.farbe !== 'gelb' || !c.held) return;
+      if (c.stopAt == null) return end3(false, 'Zu früh losgelassen – halten, bis „Stopp“ erscheint.', c.first, { loslassenMs: null });
+      const rel = Math.max(0, Math.round(t - c.stopAt));
+      end3(true, `Losgelassen nach ${rel} ms`, c.first, { loslassenMs: rel });
+    }
+    // Antwort (side: Richtung 0–7 bei Wahl/Ablenkung, sonst 'tap'; t: Zeitstempel)
+    function resolve(side, t){
+      const c = cur; if (!c) return;
+      const tr = c.tr;
+      if (c.state === 'wait') {
+        clearTimeout(c.timer);
+        setStage('early', 'Zu früh');
+        return after({ teil: tr.teil, art: 'Frühstart', ms: null, ok: false }, 'Zu früh! Der Durchgang wird wiederholt.', true);
+      }
+      if (tr.teil === 3) return down3(t);
+      const ms = t == null ? null : Math.max(0, Math.round(t - c.onset));
+      let rec, msg;
+      if (tr.teil === 1) { rec = { teil: 1, art: 'Grün', ms, ok: true }; msg = `${ms} ms`; }
+      else {
+        const ok = side === tr.dir;
+        rec = { teil: tr.teil, art: (tr.teil === 4 ? (tr.gleich ? 'Gleiche Richtung, ' : 'Gegenrichtung, ') : 'Pfeil ') + RICHTUNG[tr.dir], gleich: tr.teil === 4 ? tr.gleich : undefined, ms, ok, gewaehlt: RICHTUNG[side] };
+        msg = ok ? `${ms} ms` : `Falsche Richtung (${ms} ms)`;
+      }
+      setStage(rec.ok ? 'done' : 'miss', tr.teil === 1 ? msg : '');
+      after(rec, msg, false);
     }
     function input(side, e){
       if (V.current !== 'run' || !cur) return;
       const tr = cur.tr;
-      if (tr.teil === 2 && side === 0) { if (cur.state === 'wait') resolve(0, evT(e)); return; }  // Tippen auf Fläche zählt bei Wahl nur als Frühstart
-      resolve(tr.teil === 2 ? side : 0, evT(e));
+      if (isChoice(tr) && side === 'tap') { if (cur.state === 'wait') resolve('tap', evT(e)); return; }  // Tippen auf Fläche zählt bei Pfeilen nur als Frühstart
+      if (!isChoice(tr) && side !== 'tap') return;
+      resolve(side, evT(e));
     }
+    function release(e){ if (V.current === 'run' && cur && cur.state === 'live') up3(evT(e)); }
     function start(){
       run++; queue = plan(); idx = 0; done = 0; trials = []; t0 = Date.now();
       V.show('run'); next();
     }
     function finish(){
       const sec = Math.round((Date.now() - t0) / 1000);
-      const t1 = trials.filter(t => t.teil === 1 && t.ms != null).map(t => t.ms);
-      const t2 = trials.filter(t => t.teil === 2 && t.ok).map(t => t.ms);
-      const t3 = trials.filter(t => t.teil === 3 && t.art.startsWith('Grün') && t.ok).map(t => t.ms);
-      const fehl2 = trials.filter(t => t.teil === 2 && t.ms != null && !t.ok).length;
-      const fa = trials.filter(t => t.teil === 3 && t.art.startsWith('Rot') && !t.ok).length, nRot = trials.filter(t => t.teil === 3 && t.art.startsWith('Rot')).length;
-      const miss = trials.filter(t => t.teil === 3 && t.art.startsWith('Grün') && !t.ok).length;
-      const fruh = trials.filter(t => t.art === 'Frühstart').length;
-      const m1 = PT.median(t1), m2 = PT.median(t2), m3 = PT.median(t3);
       const r = v => v == null ? null : Math.round(v);
+      const T = (teil, f) => trials.filter(t => t.teil === teil && t.art !== 'Frühstart' && (!f || f(t)));
+      const t1 = T(1).map(t => t.ms);
+      const t2 = T(2, t => t.ok).map(t => t.ms);
+      const fehl2 = T(2, t => !t.ok).length;
+      const fruh = trials.filter(t => t.art === 'Frühstart').length;
+      const per = Object.fromEntries(Object.keys(F3).map(f => { const l = T(3, t => t.farbe === f); return [f, { ok: l.filter(t => t.ok).length, n: l.length }]; }));
+      const ok3 = T(3, t => t.ok).length, n3 = T(3).length;
+      const mGruen = PT.median(T(3, t => t.farbe === 'gruen' && t.ok).map(t => t.ms));
+      const mLos = PT.median(T(3, t => t.farbe === 'gelb' && t.ok && t.loslassenMs != null).map(t => t.loslassenMs));
+      const t4g = T(4, t => t.gleich && t.ok).map(t => t.ms), t4u = T(4, t => t.gleich === false && t.ok).map(t => t.ms);
+      const fehl4 = T(4, t => !t.ok).length;
+      const m1 = PT.median(t1), m2 = PT.median(t2), m4g = PT.median(t4g), m4u = PT.median(t4u);
+      const stoer = m4g != null && m4u != null ? Math.round(m4u - m4g) : null;
       const [head, text] = band(m1);
       const sc = (v, best, worst) => v == null ? 0 : PT.clamp((worst - v) / (worst - best) * 100, 0, 100);
-      const hem = nRot ? Math.round((1 - fa / nRot) * 100) : null;
-      R = { m1: r(m1), m2: r(m2), m3: r(m3), head, sec, fa, nRot };
+      R = { m1: r(m1), m2: r(m2), head, sec, ok3, n3, stoer };
       $('ridx').textContent = m1 == null ? '–' : r(m1);
       $('rhead').textContent = head; $('rtext').textContent = text;
       const notes = [];
       if (fruh >= 3) notes.push(`Du hattest ${fruh} Frühstarts. Warte auf den Reiz, statt den Zeitpunkt zu erraten.`);
-      if (fa >= 2) notes.push(`Bei Rot hast du ${fa}-mal gedrückt. Schnell sein ist gut, aber die Hemmung gehört dazu.`);
+      if (per.rot.n - per.rot.ok >= 2) notes.push(`Bei Rot hast du ${per.rot.n - per.rot.ok}-mal getippt. Schnell sein ist gut, aber die Hemmung gehört dazu.`);
+      if (fehl4 >= 4) notes.push(`Im Ablenkungsteil hast du ${fehl4}-mal die falsche Richtung gewählt. Achte nur auf den mittleren Pfeil.`);
       $('rnote').textContent = notes.join(' '); $('rnote').hidden = !notes.length;
-      $('kv').innerHTML = PT.kv([['Einfache Reaktion', m1 == null ? '–' : r(m1) + ' ms'], ['Wahlreaktion', m2 == null ? '–' : r(m2) + ' ms'], ['Fehler Wahlreaktion', `${fehl2} von ${N2}`], ['Bei Rot gebremst', `${nRot - fa} von ${nRot}`], ['Reaktion bei Grün (Teil 3)', m3 == null ? '–' : r(m3) + ' ms'], ['Frühstarts', String(fruh)]]);
+      const kw = [['Einfache Reaktion', m1 == null ? '–' : r(m1) + ' ms'], ['Wahlreaktion (8 Richtungen)', m2 == null ? '–' : r(m2) + ' ms'], ['Fehler Wahlreaktion', `${fehl2} von ${N2}`],
+        ['Farbregeln richtig', `${ok3} von ${n3}`], ['Reaktion bei Grün (Teil 3)', mGruen == null ? '–' : r(mGruen) + ' ms'], ['Loslassen nach „Stopp“', mLos == null ? '–' : r(mLos) + ' ms'],
+        ['Störeffekt Ablenkung', stoer == null ? '–' : stoer + ' ms'], ['Fehler Ablenkung', `${fehl4} von ${N4}`], ['Frühstarts', String(fruh)], ['Bester Wert (einfach)', t1.length ? Math.min(...t1) + ' ms' : '–']];
+      $('kv').innerHTML = PT.kv(kw);
       const balken = [
         { name: 'Einfache Reaktion', wert: sc(m1, 200, 450), text: m1 == null ? '–' : r(m1) + ' ms' },
-        { name: 'Wahlreaktion', wert: sc(m2, 300, 650) * (1 - fehl2 / N2), text: (m2 == null ? '–' : r(m2) + ' ms') + (fehl2 ? `, ${fehl2} Fehler` : '') },
-        { name: 'Hemmung', wert: hem ?? 0, text: `${nRot - fa} von ${nRot} gebremst` }];
+        { name: 'Wahlreaktion', wert: sc(m2, 380, 900) * (1 - fehl2 / N2), text: (m2 == null ? '–' : r(m2) + ' ms') + (fehl2 ? `, ${fehl2} Fehler` : '') },
+        { name: 'Farbregeln', wert: n3 ? ok3 / n3 * 100 : 0, text: `${ok3} von ${n3} richtig` },
+        { name: 'Ablenkung ausblenden', wert: stoer == null ? 0 : sc(stoer, 15, 160) * (1 - fehl4 / N4), text: (stoer == null ? '–' : `+${Math.max(0, stoer)} ms bei Gegenrichtung`) + (fehl4 ? `, ${fehl4} Fehler` : '') }];
       $('bars').innerHTML = PT.bars(balken);
-      const TN = { 1: 'Einfach', 2: 'Wahl', 3: 'Hemmung' };
-      const rows = trials.map((t, k) => [k + 1, TN[t.teil], t.art, t.ms == null ? '–' : t.ms + ' ms', { html: t.ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>' }]);
+      const regeln = Object.entries(FARBE).map(([k, f]) => ({ name: `${f.name}: ${f.regel}`, wert: per[k].n ? per[k].ok / per[k].n * 100 : 0, text: `${per[k].ok} von ${per[k].n}` }));
+      $('rules').innerHTML = PT.bars(regeln) + '<p class="hint">Die Kreise waren absichtlich unterschiedlich groß. Gezählt hat nur die Farbe.</p>';
+      const TN = { 1: 'Einfach', 2: 'Wahl', 3: 'Farbregeln', 4: 'Ablenkung' };
+      const detail = t => t.teil === 3 && t.groesse ? `${t.art} · ${t.groesse} px` : t.gewaehlt && !t.ok ? `${t.art} · gewählt: ${t.gewaehlt}` : t.art;
+      const zeit = t => (t.ms == null ? '–' : t.ms + ' ms') + (t.loslassenMs != null ? ` · los ${t.loslassenMs} ms` : '');
+      const rows = trials.map((t, k) => [k + 1, TN[t.teil], detail(t), zeit(t), { html: t.ok ? '<span class="ok">✓</span>' : '<span class="no">✗</span>' }]);
       $('rows').innerHTML = PT.table(['#', 'Teil', 'Reiz', 'Zeit', ''], rows, ['n', '', '', 'n', '']);
-      const saved = m1 != null && ctx.saveResult({ score: r(m1), unit: 'ms', display: String(r(m1)), headline: head,
-        parts: [['Einfach', r(m1) + ' ms'], ['Wahl', m2 == null ? '–' : r(m2) + ' ms'], ['Hemmung', `${nRot - fa}/${nRot}`]],
-        details: { dauerSek: sec, einfachMs: r(m1), wahlMs: r(m2), goMs: r(m3), fehlerWahl: fehl2, fehlalarme: fa, auslasser: miss, fruehstarts: fruh,
-          kennwerte: [['Einfache Reaktion', r(m1) + ' ms'], ['Wahlreaktion', m2 == null ? '–' : r(m2) + ' ms'], ['Fehler Wahlreaktion', `${fehl2}/${N2}`], ['Bei Rot gebremst', `${nRot - fa}/${nRot}`], ['Verpasst bei Grün', String(miss)], ['Frühstarts', String(fruh)], ['Bester Wert', t1.length ? Math.min(...t1) + ' ms' : '–']],
-          balken: balken.map(b => Object.assign({}, b, { wert: Math.round(b.wert) })),
-          tabelle: { kopf: ['Teil', 'Reiz', 'Zeit', 'Ergebnis'], zeilen: trials.map(t => [TN[t.teil], t.art, t.ms == null ? '–' : t.ms + ' ms', t.ok ? '✓' : '✗']) } } });
+      const saved = m1 != null && ctx.saveResult({ ansicht: $('result'), score: r(m1), unit: 'ms', display: String(r(m1)), headline: head,
+        parts: [['Einfach', r(m1) + ' ms'], ['Wahl', m2 == null ? '–' : r(m2) + ' ms'], ['Farbregeln', `${ok3}/${n3}`], ['Störeffekt', stoer == null ? '–' : stoer + ' ms']],
+        details: { dauerSek: sec, einfachMs: r(m1), wahlMs: r(m2), gruenMs: r(mGruen), loslassenMs: r(mLos), farbregeln: per, gleichMs: r(m4g), gegenMs: r(m4u), stoerMs: stoer, fehlerAblenkung: fehl4, fehlerWahl: fehl2, fruehstarts: fruh,
+          kennwerte: kw,
+          balken: balken.concat(regeln).map(b => Object.assign({}, b, { wert: Math.round(b.wert) })),
+          tabelle: { kopf: ['Teil', 'Reiz', 'Zeit', 'Ergebnis'], zeilen: trials.map(t => [TN[t.teil], detail(t), zeit(t), t.ok ? '✓' : '✗']) } } });
       $('saved').textContent = PT.savedText(saved); $('saved').hidden = !PT.savedText(saved);
       V.show('result');
     }
 
-    stage.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); input(0, e); });
+    stage.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); try { stage.setPointerCapture(e.pointerId); } catch (err) { /* egal */ } input('tap', e); });
+    stage.addEventListener('pointerup', release);
+    stage.addEventListener('pointercancel', release);
+    stage.addEventListener('contextmenu', e => { if (V.current === 'run') e.preventDefault(); });
     $('choice').addEventListener('pointerdown', e => { const b = e.target.closest('[data-side]'); if (!b || e.button > 0) return; e.preventDefault(); input(+b.dataset.side, e); });
+    // Tastatur: Pfeiltasten (auch zwei gleichzeitig für Diagonalen nicht nötig: Ziffernblock 1–9 bzw. Q/W/E/A/D/Y/Z/X/C)
+    const KEYDIR = { ArrowUp: 0, ArrowRight: 2, ArrowDown: 4, ArrowLeft: 6, 8: 0, 9: 1, 6: 2, 3: 3, 2: 4, 1: 5, 4: 6, 7: 7, w: 0, e: 1, d: 2, c: 3, x: 4, y: 5, z: 5, a: 6, q: 7 };
     document.addEventListener('keydown', e => {
       if (V.current !== 'run' || !ctx.isActive() || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (cur && cur.tr.teil !== 2) input(0, e); else if (cur && cur.state === 'wait') input(0, e); }
-      else if (e.key === 'ArrowLeft' || e.key === 'f' || e.key === 'F') { e.preventDefault(); input(cur && cur.tr.teil === 2 ? -1 : 0, e); }
-      else if (e.key === 'ArrowRight' || e.key === 'j' || e.key === 'J') { e.preventDefault(); input(cur && cur.tr.teil === 2 ? 1 : 0, e); }
+      const k = KEYDIR[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); input('tap', e); }
+      else if (k != null) { e.preventDefault(); if (cur && isChoice(cur.tr)) input(k, e); else input('tap', e); }
     });
+    document.addEventListener('keyup', e => { if ((e.key === ' ' || e.key === 'Enter') && V.current === 'run') release(e); });
     panel.addEventListener('click', e => {
       const b = e.target.closest('[data-pt]'); if (!b) return;
       const a = b.dataset.pt;
       if (a === 'go' || a === 'again') start();
       else if (a === 'cancel') { run++; if (cur) clearTimeout(cur.timer); cur = null; V.show('intro'); ctx.toast('Test abgebrochen.', { id: 'rt-cancel', timeout: 2500 }); }
-      else if (a === 'copy' && R) PT.copy(ctx, `Reaktionstest: ${R.m1} ms einfach · ${R.m2 ?? '–'} ms Wahlreaktion · ${R.nRot - R.fa}/${R.nRot} bei Rot gebremst · ${R.head}`);
+      else if (a === 'copy' && R) PT.copy(ctx, `Reaktionstest: ${R.m1} ms einfach · ${R.m2 ?? '–'} ms Wahlreaktion · Farbregeln ${R.ok3}/${R.n3} · Störeffekt ${R.stoer ?? '–'} ms · ${R.head}`);
     });
     this._v = V;
     V.show('intro');
