@@ -209,7 +209,7 @@ TestHub.define('farbsehen', {
 </div>`;
     const $ = id => panel.querySelector('#' + id);
     const views = { intro: $('fs-intro'), run: $('fs-run'), result: $('fs-result') };
-    let view = 'intro', plates = [], ans = [], i = 0, entry = '', R = null, this_t0 = 0, mode = 'plate', hues = [], hi = 0, hueAns = [];
+    let view = 'intro', plates = [], ans = [], sek = [], i = 0, entry = '', R = null, this_t0 = 0, tTafel = 0, mode = 'plate', hues = [], hi = 0, hueAns = [];
     const steps = () => plates.length + HUE_STEPS.length;
     const demoP = buildPlate({ kind: 'demo', d: 0, num: 12, seed: 424242 });
 
@@ -225,15 +225,15 @@ TestHub.define('farbsehen', {
       const p = buildPlate(plates[i]); entry = ''; upd();
       $('fs-count').textContent = `Tafel ${i + 1} von ${plates.length}`;
       $('fs-bar').style.width = (i / steps() * 100) + '%';
-      draw($('fs-plate'), p);
+      draw($('fs-plate'), p); tTafel = Date.now();
     }
     function start(){
-      plates = makeTest(1 + Math.floor(Math.random() * 2e9)); ans = []; i = 0; this_t0 = Date.now();
+      plates = makeTest(1 + Math.floor(Math.random() * 2e9)); ans = []; sek = []; i = 0; this_t0 = Date.now();
       mode = 'plate'; hues = hueTrials(); hi = 0; hueAns = []; $('fs-pl').hidden = false; $('fs-hue').hidden = true;
       show('run'); renderPlate();
     }
     function submit(a){
-      ans[i] = a; i++;
+      ans[i] = a; sek[i] = Math.round((Date.now() - tTafel) / 100) / 10; i++;
       if (i >= plates.length) { mode = 'hue'; $('fs-pl').hidden = true; $('fs-hue').hidden = false; renderHue(); } else renderPlate();
     }
     // ---- Teil 2: Farbabstufungen
@@ -268,7 +268,7 @@ TestHub.define('farbsehen', {
       }).join('') + hueAns.map((x, k) => `<tr><td class="n">${plates.length + k + 1}</td><td>Farbraster ${k + 1}</td><td class="n">${String(x.d).replace('.', ',')}°</td><td class="n">–</td><td>${x.ok ? '✓ gefunden' : '✗ nicht gefunden'}</td></tr>`).join('');
       const saved = R.demoOK && ctx.saveResult({ ansicht: $('fs-result'), score: R.idx, headline: head, parts: [...AX.map((a, ax) => [a.k, `${R.c[ax]}/${R.n[ax]}`]), ['Abstufungen', `${hueOk}/${hueAns.length}`]],
         details: { idx: R.idx, dauerSek: this_t0 ? Math.round((Date.now() - this_t0) / 1000) : null, achsen: AX.map((a, ax) => ({ achse: a.k, richtig: R.c[ax], von: R.n[ax], befund: STATE[R.stA[ax]] })), leertafelOK: !!R.catchOK, farbabstufungen: { gefunden: hueOk, von: hueAns.length, feinsteGrad: fineV, stufen: hueAns },
-          tafeln: plates.map((p, k) => ({ art: p.kind === 'demo' ? 'Einstieg' : p.kind === 'catch' ? 'Leertafel' : `${AX[p.ax].k} ${p.lv + 1}`, zahl: p.num ?? null, antwort: ans[k] ?? null, ok: !!p.ok })) } });
+          tafeln: plates.map((p, k) => ({ art: p.kind === 'demo' ? 'Einstieg' : p.kind === 'catch' ? 'Leertafel' : `${AX[p.ax].k} ${p.lv + 1}`, zahl: p.num ?? null, antwort: ans[k] ?? null, ok: !!p.ok, sek: sek[k] ?? null })) } });
       $('fs-saved').textContent = !saved ? '' : saved.remote ? 'Ergebnis gespeichert und an den Betreiber übermittelt.' : saved.local ? 'Gespeichert in der Übersicht auf diesem Gerät.' : '';
       $('fs-saved').hidden = !saved || (!saved.remote && !saved.local);
       show('result');

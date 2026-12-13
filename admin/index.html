@@ -63,7 +63,12 @@
   .ad-bar .t i{ display:block; height:100%; background: var(--primary); border-radius:999px; }
   .ad-meta{ display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:12px; font-size:13px; color: var(--text-2); }
   .ad-meta b{ color: var(--text); font-weight:600; }
+  .ad-ip{ margin-top:8px; }
+  .ad-ip code{ font-size:12.5px; }
+  .ad-geo-quelle{ margin-top:22px; font-size:12px; color: var(--text-3); }
+  .ad-geo-quelle a{ color: inherit; }
   details.ad-more{ margin-top:12px; }
+  @media (max-width: 560px){ details.ad-more table.ad th, details.ad-more table.ad td{ padding:9px 7px; } details.ad-more table.ad{ font-size:13px; } }
   details.ad-more summary{ cursor:pointer; color: var(--primary); font-size:13.5px; font-weight:500; }
   details.ad-more table{ margin-top:8px; font-size:13px; }
   details.ad-more td, details.ad-more th{ padding:6px 10px; }
@@ -115,6 +120,60 @@ const TESTNAME = { iq: 'IQ-Test', farbsehen: 'Farbsehen', reaktion: 'Reaktion', 
 const kurz = r => r.wert == null ? '–' : r.einheit ? `${r.wert} ${r.einheit}` : `${r.wert}/100`;
 const CATS = { mem: 'Gedächtnis', spa: 'Räumliches Denken', log: 'Logisches Denken', num: 'Zahlenlogik', mat: 'Mustererkennung', ver: 'Sprachverständnis', mth: 'Mathematik', att: 'Konzentration' };
 const ACCESS = { free: 'Gratis', paid: 'Vollzugang', creator: 'Creatorcode', owner: 'Besitzer' };
+
+/* ---------- Standort zur IP-Adresse ----------
+   Die IP-Adresse trägt die Datenbank beim Speichern selbst ein (supabase/ip-erfassung.sql).
+   Den Ort schlagen wir hier im Browser in der offenen Datenbank „DB-IP IP to City Lite“ (CC BY 4.0) nach,
+   die der GitHub-Workflow „Geo-Daten aktualisieren“ monatlich in den Branch geo-daten legt (tools/geo_bauen.py).
+   Geladen werden nur ein kleines Inhaltsverzeichnis und die Teildatei, in der die Adresse liegt –
+   die IP-Adresse selbst verlässt den Browser nicht. */
+const GEO_BASIS = CONFIG.geoDaten || (/\.github\.io$/.test(location.hostname)
+  ? `https://raw.githubusercontent.com/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/geo-daten/` : '');
+const landName = (() => { let dn = null; try { dn = new Intl.DisplayNames(['de'], { type: 'region' }); } catch (e) {} return c => { try { return (dn && c && dn.of(c)) || c; } catch (e) { return c; } }; })();
+const geo = (() => {
+  let index = null; const teile = new Map(), cache = new Map();
+  const get = u => fetch(GEO_BASIS + u).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  // IPv4 als Zahl, IPv6 als 16 Hex-Ziffern (obere 64 Bit)
+  function schluessel(ip){
+    ip = String(ip || '').trim();
+    const m4 = ip.match(/^(?:::ffff:)?(\d+)\.(\d+)\.(\d+)\.(\d+)$/i);
+    if (m4) return ['v4', ((+m4[1] << 24) >>> 0) + (+m4[2] << 16) + (+m4[3] << 8) + +m4[4]];
+    if (!ip.includes(':')) return null;
+    let [a, b] = ip.split('::'); const A = a ? a.split(':') : [], B = b != null && b ? b.split(':') : [];
+    const g = b != null ? [...A, ...Array(8 - A.length - B.length).fill('0'), ...B] : A;
+    if (g.length !== 8 || g.some(x => !/^[0-9a-f]{1,4}$/i.test(x))) return null;
+    return ['v6', g.slice(0, 4).map(x => x.toLowerCase().padStart(4, '0')).join('')];
+  }
+  const letzterBis = (arr, k) => { let lo = 0, hi = arr.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (arr[m] <= k) { r = m; lo = m + 1; } else hi = m - 1; } return r; };
+  async function ort(ip){
+    if (!GEO_BASIS) return null;
+    const k = schluessel(ip); if (!k) return null;
+    if (!index) index = get('index.json');
+    const idx = await index, n = letzterBis(idx[k[0]] || [], k[1]); if (n < 0) return null;
+    const pfad = `${k[0]}/${n}.json`;
+    if (!teile.has(pfad)) teile.set(pfad, get(pfad));
+    const t = await teile.get(pfad), j = letzterBis(t.s, k[1]);
+    const l = j >= 0 && t.i[j] >= 0 ? t.l[t.i[j]] : null;
+    return l ? { land: l[0], region: l[1], stadt: l[2] } : null;
+  }
+  return {
+    ort: ip => { if (!cache.has(ip)) cache.set(ip, ort(ip).catch(() => null)); return cache.get(ip); },
+    stand: async () => { try { if (!GEO_BASIS) return null; if (!index) index = get('index.json'); return (await index).stand || ''; } catch (e) { index = null; return null; } }
+  };
+})();
+const ortText = o => o ? [o.stadt, o.region && o.region !== o.stadt ? o.region : '', landName(o.land)].filter(Boolean).join(', ') : '';
+// Füllt alle [data-geo]-Platzhalter nach dem Rendern
+function geoFuellen(root){
+  root.querySelectorAll('[data-geo]').forEach(async el => {
+    const o = await geo.ort(el.dataset.geo);
+    if (!el.isConnected) return;
+    el.textContent = o ? ortText(o) : (el.dataset.land ? landName(el.dataset.land) : 'unbekannt');
+  });
+  const q = root.querySelector('#geo-quelle');
+  if (q) geo.stand().then(st => { if (st == null || !q.isConnected) return; q.hidden = false; q.querySelector('span').textContent = st ? ` (Stand ${st})` : ''; });
+}
+const ipZeile = r => !r.ip && !r.ip_land ? '' : `<div class="ad-meta ad-ip"><span>IP-Adresse: <b><code>${esc(r.ip || 'nicht erfasst')}</code></b></span><span>Standort (ungefähr): <b ${r.ip ? `data-geo="${esc(r.ip)}" data-land="${esc(r.ip_land || '')}"` : ''}>${r.ip ? '…' : esc(landName(r.ip_land))}</b></span></div>`;
+const GEO_QUELLE = '<p class="ad-geo-quelle" id="geo-quelle" hidden>Standorte: <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a>, Lizenz CC BY 4.0<span></span>. Ungefähre Angabe aus der IP-Adresse; bei Mobilfunk und VPN oft nur die Region des Anbieters.</p>';
 
 function toast(msg, err){
   const box = document.getElementById('toasts'), el = document.createElement('div');
@@ -170,6 +229,8 @@ function people(){
     p.iqRuns = iq.length;
     p.iqDur = iq.length && iq[0].details ? iq[0].details.totalSec : null;
     p.iqTyp = iq.length && iq[0].details ? iq[0].details.denktyp : null;
+    const mitIp = p.res.find(r => r.ip || r.ip_land);   // neuestes Ergebnis mit IP
+    p.ip = mitIp ? mitIp.ip : null; p.ipLand = mitIp ? mitIp.ip_land : null;
     // letztes Ergebnis jedes anderen Tests (Liste ist neueste zuerst)
     p.weitere = Object.keys(TESTNAME).filter(t => t !== 'iq').map(t => p.res.find(r => r.test === t)).filter(Boolean);
   }
@@ -247,13 +308,15 @@ function renderList(){
       <button type="button" class="btn secondary" id="csv">CSV exportieren</button>
     </div>
     <div class="ad-table-wrap">${list.length ? `<table class="ad"><thead><tr>
-      <th>Name</th><th class="num">Bester IQ</th><th class="num hide-s">Letzter IQ</th><th class="num hide-s">Zeit</th><th class="num hide-s">IQ-Durchg.</th><th class="hide-s">Weitere Tests (letztes Ergebnis)</th><th class="num">Zuletzt</th></tr></thead><tbody>
+      <th>Name</th><th class="num">Bester IQ</th><th class="num hide-s">Letzter IQ</th><th class="num hide-s">Zeit</th><th class="num hide-s">IQ-Durchg.</th><th class="hide-s">Weitere Tests (letztes Ergebnis)</th><th class="hide-s">Standort</th><th class="num">Zuletzt</th></tr></thead><tbody>
       ${list.map(p => `<tr class="click" data-p="${esc(p.id)}">
         <td><b>${esc(p.name)}</b>${p.iqTyp ? `<small>${esc(p.iqTyp)}</small>` : ''}${p.names.size > 1 ? `<small>auch: ${esc([...p.names].filter(n => n !== p.name).join(', '))}</small>` : ''}</td>
         <td class="num big">${p.bestIQ ?? '–'}</td><td class="num hide-s">${p.lastIQ ?? '–'}</td><td class="num hide-s">${esc(dur(p.iqDur) || '–')}</td><td class="num hide-s">${p.iqRuns || '–'}</td>
         <td class="hide-s">${p.weitere.length ? `<div class="ad-weitere">${p.weitere.map(r => `<span>${esc(TESTNAME[r.test])} <b>${esc(kurz(r))}</b></span>`).join('')}</div>` : '–'}</td>
+        <td class="hide-s">${p.ip ? `<span data-geo="${esc(p.ip)}" data-land="${esc(p.ipLand || '')}">…</span>` : p.ipLand ? esc(landName(p.ipLand)) : '–'}</td>
         <td class="num">${esc(fmtD(p.last))}</td></tr>`).join('')}
-      </tbody></table>` : `<div class="ad-empty">${rows.length ? 'Keine Treffer.' : 'Noch keine Ergebnisse. Sobald jemand einen Test abschließt, erscheint er hier.'}</div>`}</div>`;
+      </tbody></table>` : `<div class="ad-empty">${rows.length ? 'Keine Treffer.' : 'Noch keine Ergebnisse. Sobald jemand einen Test abschließt, erscheint er hier.'}</div>`}</div>${GEO_QUELLE}`;
+  geoFuellen(app);
   const qi = document.getElementById('q');
   qi.addEventListener('input', () => { view.q = qi.value; const pos = qi.selectionStart; renderList(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); });
   document.getElementById('tf').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view.test = b.dataset.v; renderList(); } });
@@ -288,8 +351,8 @@ function iqBlock(d){
 function fsBlock(d){
   const ax = Array.isArray(d.achsen) ? d.achsen : [], pl = Array.isArray(d.tafeln) ? d.tafeln : [];
   return `<div class="ad-meta">${d.dauerSek != null ? `<span>Benötigte Zeit: <b>${esc(dur(d.dauerSek))}</b></span>` : ''}${geraet(d) ? `<span>Gerät: <b>${esc(geraet(d))}</b></span>` : ''}</div><div class="ad-meta">${ax.map(a => `<span>${esc(a.achse)}: <b>${esc(a.richtig)}/${esc(a.von)}</b> · ${esc(a.befund)}</span>`).join('')}${d.leertafelOK === false ? '<span><b>Leertafel nicht bestanden</b></span>' : ''}${d.farbabstufungen ? `<span>Farbabstufungen: <b>${esc(d.farbabstufungen.gefunden)}/${esc(d.farbabstufungen.von)}</b> · feinste ${d.farbabstufungen.feinsteGrad == null ? '–' : esc(String(d.farbabstufungen.feinsteGrad).replace('.', ',')) + '°'}</span>` : ''}</div>
-    ${pl.length ? `<details class="ad-more"><summary>Alle Tafeln (${pl.length})</summary><table class="ad"><thead><tr><th>#</th><th>Tafel</th><th>Zahl</th><th>Antwort</th><th>Ergebnis</th></tr></thead><tbody>
-      ${pl.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.art)}</td><td>${t.zahl ?? 'keine'}</td><td>${t.antwort ?? 'keine'}</td><td>${t.ok ? '✓ richtig' : '✗ falsch'}</td></tr>`).join('')}</tbody></table></details>` : ''}`;
+    ${pl.length ? `<details class="ad-more"><summary>Alle Tafeln (${pl.length})${pl.some(t => t.sek != null) ? ' mit Zeit' : ''}</summary><div style="overflow:auto"><table class="ad"><thead><tr><th>#</th><th>Tafel</th><th>Zahl</th><th>Antwort</th>${pl.some(t => t.sek != null) ? '<th></th><th class="num">Zeit</th>' : '<th>Ergebnis</th>'}</tr></thead><tbody>
+      ${pl.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.art)}</td><td>${t.zahl ?? 'keine'}</td><td>${t.antwort ?? 'keine'}</td><td>${t.ok ? '✓' : '✗'}${pl.some(t => t.sek != null) ? '' : t.ok ? ' richtig' : ' falsch'}</td>${pl.some(t => t.sek != null) ? `<td class="num">${t.sek != null ? esc(String(t.sek).replace('.', ',')) + ' s' : '–'}</td>` : ''}</tr>`).join('')}</tbody></table></div></details>` : ''}`;
 }
 // Einheitliche Darstellung für Reaktion, Gedächtnis, Hören, Allgemeinwissen, Biologie (siehe tests/gemeinsam/gemeinsam.js)
 function stdBlock(d){
@@ -309,10 +372,12 @@ function renderPerson(){
       return `<div class="ad-res"><div class="ad-res-top"><span class="ad-tag ${r.test === 'farbsehen' ? 'fs' : esc(r.test)}">${esc(TESTNAME[r.test] || r.test)}</span>
         <span class="ad-res-val">${r.einheit ? `<small>${esc(r.einheit)}</small>` : ''}${r.wert ?? '–'}</span><b>${esc(r.kurzfazit || '')}</b>
         <time>${esc(fmtDT(r.erstellt))}</time></div>
+        ${ipZeile(r)}
         ${r.test === 'iq' ? iqBlock(d) : r.test === 'farbsehen' ? fsBlock(d) : d.kennwerte ? stdBlock(d) : `<div class="ad-meta">${(r.teile || []).map(t => `<span>${esc(t[0])}: <b>${esc(t[1])}</b></span>`).join('')}</div>`}
         <div style="margin-top:10px"><button type="button" class="linkbtn del" data-del="${esc(r.id)}">Ergebnis löschen</button></div></div>`;
     }).join('')}
-    <button type="button" class="btn secondary danger" id="delall" style="max-width:360px">Alle Ergebnisse von ${esc(p.name)} löschen</button>`;
+    <button type="button" class="btn secondary danger" id="delall" style="max-width:360px">Alle Ergebnisse von ${esc(p.name)} löschen</button>${GEO_QUELLE}`;
+  geoFuellen(app);
   document.getElementById('back').addEventListener('click', () => { view.person = null; render(); });
   const arm = (btn, label, fn) => btn.addEventListener('click', async () => {
     if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Zum Bestätigen erneut klicken'; setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = label; } }, 4000); return; }
@@ -324,10 +389,10 @@ function renderPerson(){
   arm(all, all.textContent, () => api('ergebnisse?teilnehmer_id=eq.' + encodeURIComponent(p.id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } }));
 }
 function exportCSV(){
-  const head = ['Datum', 'Name', 'Teilnehmer-ID', 'Test', 'Wert', 'Einheit', 'Kurzfazit', 'Teile', 'Details'];
+  const head = ['Datum', 'Name', 'Teilnehmer-ID', 'Test', 'Wert', 'Einheit', 'Kurzfazit', 'Teile', 'IP-Adresse', 'Land (IP)', 'Details'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const lines = [head.join(';')].concat(rows.map(r => [fmtDT(r.erstellt), r.name, r.teilnehmer_id, TESTNAME[r.test] || r.test, r.wert, r.einheit, r.kurzfazit,
-    (r.teile || []).map(t => t.join(' ')).join(' · '), JSON.stringify(r.details || {})].map(q).join(';')));
+    (r.teile || []).map(t => t.join(' ')).join(' · '), r.ip, r.ip_land, JSON.stringify(r.details || {})].map(q).join(';')));
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ergebnisse-' + new Date().toISOString().slice(0, 10) + '.csv';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);

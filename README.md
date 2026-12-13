@@ -29,6 +29,8 @@ Rein statisch (HTML, CSS, JavaScript), läuft auf GitHub Pages, installierbar al
 | `tests/wissen/`, `tests/biologie/` | Fragen für Allgemeinwissen und Biologie (neue Fragen einfach in die Liste schreiben) |
 | `admin/` | Admin-Ansicht (Anmeldung, alle Teilnehmer, Ergebnisse, CSV-Export, Löschen) |
 | `supabase/einrichtung.sql` | Tabelle und Zugriffsregeln für Supabase |
+| `supabase/ip-erfassung.sql` | IP-Adresse je Ergebnis erfassen (Trigger, Löschung nach 90 Tagen) |
+| `tools/geo_bauen.py`, `.github/workflows/geo-daten.yml` | Standortdaten (DB-IP Lite) für die Admin-Ansicht aufbereiten |
 | `start/` | Startbildschirm mit Lichtring |
 | `sw.js` | Service Worker (Offline, Updates) |
 
@@ -52,6 +54,15 @@ Solange `config.js → speicher` leer ist, funktioniert die Website trotzdem; Er
 - Besucher: dürfen nur **neue** Ergebnisse eintragen – nicht lesen, ändern oder löschen.
 - Du (angemeldet, E-Mail in `admins`): alle Ergebnisse lesen, exportieren, löschen.
 - Für den Spielervergleich im IQ-Test liefert die Funktion `iq_verteilung()` nur anonyme IQ-Zahlen ohne Namen.
+
+## IP-Adresse und Standort (optional, einmalig)
+
+Die Admin-Ansicht kann zu jedem Ergebnis die IP-Adresse und den ungefähren Ort (Stadt, Region, Land) zeigen.
+
+1. **SQL Editor → New query**: den Inhalt von [`supabase/ip-erfassung.sql`](supabase/ip-erfassung.sql) einfügen und **Run**. Ab jetzt trägt die Datenbank bei jedem neuen Ergebnis die IP-Adresse selbst ein (die Website schickt keine mit). Nach 90 Tagen wird sie automatisch gelöscht.
+2. **Actions → „Geo-Daten aktualisieren“ → Run workflow**. Der Workflow lädt die offene Datenbank *DB-IP IP to City Lite* (CC BY 4.0), bereitet sie mit `tools/geo_bauen.py` auf und legt sie in den Branch `geo-daten`. Danach läuft er jeden Monat von selbst.
+
+Den Ort schlägt die Admin-Ansicht im Browser nach: Sie lädt nur die kleine Teildatei aus `geo-daten`, in der die Adresse liegt. Die IP-Adresse geht an keinen fremden Dienst. Ältere Ergebnisse (vor Schritt 1) haben keine IP.
 
 ## Vor dem öffentlichen Start
 
