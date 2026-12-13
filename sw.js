@@ -4,7 +4,7 @@
    LIB_CACHE nur erhöhen, wenn sich Dateien in vendor/ ändern – dann werden sie neu geladen.
    Die Dateien der Tests kommen automatisch aus tests/tests.js. */
 importScripts('./tests/tests.js');
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 const APP_CACHE = 'pruefstand-app-' + APP_VERSION;
 const LIB_CACHE = 'pruefstand-lib-1';
 const KEEP = [APP_CACHE, LIB_CACHE];
@@ -15,7 +15,7 @@ const APP_FILES = [
   './', './index.html', './manifest.json', './config.js', './tests/tests.js',
   './icons/favicon.svg', './icons/favicon-32.png', './icons/icon-192.png', './icons/icon-512.png',
   './icons/maskable-512.png', './icons/apple-touch-icon.png',
-  './start/start.css', './start/start.js'
+  './start/start.css', './start/start.js', './zugang/zugang.css', './zugang/zugang.js'
 ];
 // Dateien der Tests und Vorschaubilder der Bereiche (hell und dunkel)
 for (const t of TESTS) for (const f of (t.files || [])) if (!APP_FILES.includes('./' + f)) APP_FILES.push('./' + f);   // gemeinsame Dateien nur einmal
@@ -123,7 +123,7 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.includes('/admin/')) return;   // Admin-Ansicht immer frisch aus dem Netz
+  if (url.pathname.includes('/admin/') || url.pathname.includes('/creator/')) return;   // Admin und Creator-Dashboard immer frisch aus dem Netz
   if (req.headers.has('range')) return;
   const isNav = req.mode === 'navigate';
   if (isNav || /(\/|\.html|\/manifest\.json|\/config\.js|\/tests\/tests\.js)$/.test(url.pathname)) event.respondWith(networkFirst(event, isNav));

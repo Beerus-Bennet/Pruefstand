@@ -41,6 +41,15 @@ window.PRUEFSTAND_CONFIG = {
     region: 'EU (Frankfurt am Main)',
     anbieter: 'Supabase Inc., 970 Toa Payoh North #07-04, Singapur 318992'
   },
+  // Spielerkonten, Limits, Vollversion und Creatorcodes (Einrichtung: README → „Veröffentlichung“).
+  // Solange aktiv: false ist, gibt es keine Limits und keine Anmeldung, und Ergebnisse gehen wie bisher an den Speicher.
+  zugang: {
+    aktiv: false,          // true, sobald supabase/zugang.sql ausgeführt und die Anmeldung in Supabase eingerichtet ist
+    anmeldung: 'geraet',   // 'geraet' = ohne Anmeldung, je Gerät (anonym) · 'email' = Anmeldung mit Code per E-Mail (braucht eigenen Mailversand, README)
+    preis: '4,99 €',       // nur die Anzeige – abgebucht wird, was in der Edge Function checkout steht (PREIS_CENT)
+    bezahlung: false,      // true, sobald die Edge Functions checkout und stripe-webhook mit Stripe verbunden sind
+    zahlungsanbieter: 'Stripe Payments Europe, Ltd., 1 Grand Canal Street Lower, Dublin 2, Irland'
+  },
   // Stand der Datenschutzerklärung
   datenschutzStand: 'Dezember 2026'
 };

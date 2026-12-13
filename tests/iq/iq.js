@@ -2,7 +2,7 @@
    IQ-Test (Kognia) – Testmodul für den Prüfstand-Rahmen
    Aus dem Kognia-Prototyp erzeugt: 30 adaptive Aufgaben aus einem Pool in 8 Denkbereichen,
    Freemium (1 Gratis-Durchgang, Vollzugang = ausführliche Auswertung + 2. Durchgang),
-   Creatorcode „Bennet10“ = voller Zugriff und unbegrenzte Durchgänge.
+   Creatorcodes stehen in der Datenbank (supabase/zugang.sql, Admin → Creatorcodes).
    Ergebnisse gehen über ctx.saveResult an den Rahmen (Übersicht + Betreiber-Speicher).
    ============================================================ */
 (() => {
@@ -1108,7 +1108,7 @@ let ownerMode = false; // the app's owner can test without the run limit
 const ACCESS_KEY = "kognia-access-v1", PRICE = "4,99\u00a0€", PAY_DEMO = true;
 const RANK = { "": 0, paid: 1, creator: 2 };
 const codeHash = c => { let h = 0x811c9dc5; for (const ch of c.trim().toLowerCase()) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
-const CREATOR_CODES = { nt6yi4: "Bennet10" }; // hash -> display name (codes are case-insensitive)
+const CREATOR_CODES = {}; // Codes stehen nur noch in der Datenbank (Tabelle creators), nicht mehr im öffentlichen Quelltext
 let access = RANK[lsGet(ACCESS_KEY)] ? lsGet(ACCESS_KEY) : "";
 let rerender = null; // re-renders the current result after an unlock
 /* Community: a streamer's code (db doc creators/<code>) unlocks the full result and a 2nd run for
@@ -1123,15 +1123,18 @@ async function lookupCreator(code) {
   const st = await getStore(); if (!st) return {};
   try { const d = await st.db.doc("creators/" + code).get(); return d.exists ? { c: d.data() } : {}; } catch (e) { return { err: "offline" }; }
 }
-const hasFull = () => ownerMode || access !== "";
-const runLimit = () => ownerMode || access === "creator" ? Infinity : access === "paid" ? 2 : 1;
+/* Mit Zugang (config.js → zugang.aktiv) entscheidet die Datenbank über Durchgänge und Vollversion (ctx.zugang);
+   der Rahmen prüft vor jedem Start (Start-Knöpfe) und zeigt Kauf- und Code-Dialoge. Ohne Zugang gilt die alte Logik auf dem Gerät. */
+const Z = () => !!(ctx.zugang && ctx.zugang.aktiv);
+const hasFull = () => Z() ? ctx.zugang.voll() : ownerMode || access !== "";
+const runLimit = () => Z() ? ctx.zugang.erlaubt() : ownerMode || access === "creator" ? Infinity : access === "paid" ? 2 : 1;
 function grant(a, extra) {
   if (RANK[a] <= RANK[access]) return;
   access = a; lsSet(ACCESS_KEY, a); writeMine({ access: a, ...(extra || {}) });
   renderStartGate(); if (rerender && !$("#result").hidden) rerender();
 }
 function creatorHTML() {
-  if (access === "creator") return "";
+  if (Z() || access === "creator") return "";
   if (myRef) return `<div class="creator"><label>Community von ${esc(myRef.name)}</label><p class="who">Du stehst in der Rangliste als <b>${esc(myRef.nick)}</b>${bestIQ ? ` mit deinem besten Ergebnis, IQ ${bestIQ}` : ""}.</p></div>`;
   return `<form class="creator" data-creator>
     <label for="cc-${++creatorN}">Creatorcode</label>
@@ -1177,6 +1180,7 @@ function wireAccess(root) {
   root.querySelectorAll("[data-buy]").forEach(b => b.onclick = openCheckout);
 }
 function openCheckout() {
+  if (Z()) return ctx.zugang.kaufen();
   const m = $("#payModal"), box = $("#payBox");
   const close = () => { m.hidden = true; document.removeEventListener("keydown", esc); };
   const esc = e => { if (e.key === "Escape") close(); };
@@ -1231,10 +1235,11 @@ function writeMine(patch) {
   return writeQ;
 }
 function renderStartGate() {
+  if (Z()) runsUsed = ctx.zugang.gemacht();
   const left = runLimit() - runsUsed, btn = $("#startBtn"), rn = $("#returnNote"), sc = $("#startCreator");
   let last = null; try { last = JSON.parse(lsGet(LAST_KEY) || "null"); } catch (e) {}
   const lastTxt = last ? ` Dein letztes Ergebnis: IQ ${last.iq}${last.band ? ` (${last.band})` : ""}.` : "";
-  const needBuy = left <= 0 && access === "" && !ownerMode;
+  const needBuy = left <= 0 && !hasFull();
   btn.disabled = left <= 0 && !needBuy;
   btn.textContent = needBuy ? `Vollzugang freischalten · ${PRICE}` : left <= 0 ? "Alle Durchgänge abgeschlossen" : runsUsed >= 1 ? "Nächsten Durchgang starten" : "Test starten";
   btn.onclick = needBuy ? openCheckout : startTest;
@@ -1242,13 +1247,15 @@ function renderStartGate() {
   cons.hidden = ack || needBuy || left <= 0;
   if (!ack && !needBuy && !($("#ckPrivacy").checked && $("#ckAge").checked)) btn.disabled = true;
   sc.innerHTML = needBuy ? creatorHTML() : ""; wireAccess(sc);
-  rn.hidden = runsUsed < 1 && !ownerMode && access !== "creator";
+  const unbegrenzt = Z() ? ctx.zugang.unbegrenzt() : access === "creator";
+  rn.hidden = runsUsed < 1 && !ownerMode && !unbegrenzt;
   if (ownerMode) rn.textContent = `Testmodus für dich als Besitzer: keine Begrenzung und volle Auswertung. Spieler haben 1 Gratis-Durchgang, mit Vollzugang 2. Bisher gestartet: ${runsUsed}.`;
-  else if (access === "creator") rn.textContent = `Creatorcode aktiv: Du hast vollen Zugriff und unbegrenzt viele Durchgänge.${lastTxt}`;
+  else if (unbegrenzt) rn.textContent = `Creatorcode aktiv: Du hast vollen Zugriff und unbegrenzt viele Durchgänge.${lastTxt}`;
   else if (needBuy) rn.textContent = `Dein Gratis-Durchgang ist abgeschlossen.${lastTxt} Mit dem Vollzugang bekommst du die ausführliche Auswertung und einen zweiten Durchgang mit neuen Aufgaben.`;
   else if (left <= 0) rn.textContent = `Du hast beide Durchgänge abgeschlossen.${lastTxt} Mehr Durchgänge sind nicht möglich.`;
   else if (runsUsed >= 1) rn.textContent = `Willkommen zurück! Dein Vollzugang ist aktiv, du hast noch einen Durchgang mit Aufgaben, die du noch nicht gesehen hast.${lastTxt}`;
 }
+if (ctx.zugang) ctx.zugang.on(() => { renderStartGate(); if (typeof rerender === "function" && !$("#result").hidden) rerender(); });
 getStore().then(async st => {
   if (!st || !st.uid) return;
   try { const d = await st.db.doc("scores/" + st.uid).get(); const r = Number(d.exists && d.data().runs) || 0;
@@ -1265,8 +1272,8 @@ function startTest() {
     if (!($("#ckPrivacy").checked && $("#ckAge").checked)) { renderStartGate(); return; }
     const a = { v: PRIVACY_VERSION, ts: Date.now() }; lsSet(ACK_KEY, JSON.stringify(a)); writeMine({ privacyAck: a, age16: true });
   }
-  if (runsUsed >= runLimit()) { show("start"); renderStartGate(); return; }
-  runsUsed++; lsSet(RUNS_KEY, String(runsUsed)); writeMine({ runs: runsUsed });
+  if (!Z() && runsUsed >= runLimit()) { show("start"); renderStartGate(); return; }
+  runsUsed = Z() ? Math.max(ctx.zugang.gemacht(), 1) : runsUsed + 1; lsSet(RUNS_KEY, String(runsUsed)); writeMine({ runs: runsUsed });
   S.items = buildTest(); S.i = 0; S.resp = []; S.t0 = Date.now();
   $("#qTotal").textContent = S.items.length;
   const t = $("#ticks"); t.innerHTML = "";
@@ -1688,7 +1695,7 @@ function finishTest() {
       bereiche: prof.map(p => ({ k: p.k, iq: p.idx, ok: p.ok, n: p.n })),
       kennwerte: IDX.map(x => ({ name: x.name, iq: x.v })), schwierigkeit: diff.map(d => ({ n: d.n, ok: d.ok, all: d.all })),
       ans: R.map(r => [r.id || r.type || "", r.correct ? 1 : 0, Math.round((r.time || 0) * 10) / 10, r.cat || "", r.type || "", r.skipped ? "skip" : r.timeout ? "zeit" : "", Math.round(r.limit || 0)]),
-      run: runsUsed, access: ownerMode ? "owner" : access || "free", creator: access === "creator" ? "Bennet10" : (myRef ? myRef.code : null) } });
+      run: runsUsed, access: Z() ? (ctx.zugang.unbegrenzt() ? "creator" : ctx.zugang.voll() ? "paid" : "free") : ownerMode ? "owner" : access || "free", creator: access === "creator" ? "universal" : (myRef ? myRef.code : null) } });
   writeMine(old => ({ iq, best: bestIQ, correct, ts: Date.now(), runs: runsUsed, cats, ans,
     history: [...(Array.isArray(old.history) ? old.history : []), { iq, correct, ts: Date.now() }].slice(-20) })).then(ok => {
     if (ok || $("#saveNote")) return;
@@ -1830,7 +1837,7 @@ async function renderAll(st) {
 
 ROOT.addEventListener("click", e => {
   const l = e.target.closest("[data-legal]"), bk = e.target.closest("[data-back]");
-  if (l && /^(privacy|imprint)$/.test(l.dataset.legal)) { e.preventDefault(); $("#payModal").hidden = true; ctx.openInfo(l.dataset.legal); }
+  if (l && (Z() ? /^(privacy|imprint|terms|withdrawal)$/ : /^(privacy|imprint)$/).test(l.dataset.legal)) { e.preventDefault(); $("#payModal").hidden = true; ctx.openInfo(l.dataset.legal); }
   else if (l) { e.preventDefault(); $("#payModal").hidden = true; show(l.dataset.legal); }
   else if (bk) show(prevView);
 });

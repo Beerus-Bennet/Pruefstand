@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Creator-Dashboard – Prüfstand</title>
+<meta name="theme-color" content="#0F172A">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="../icons/favicon.svg">
+<link rel="stylesheet" href="../admin/basis.css">
+<style>
+  :root{ --shell: 1120px; }
+  .shell{ min-height:100vh; }
+  main{ padding: 24px 20px 48px; }
+  .cr-login{ max-width:440px; margin:6vh auto 0; }
+  .cr-login input[type=email], .cr-login input[type=password], .cr-login input[type=text]{
+    width:100%; height:46px; padding:0 13px; font-size:16px; color: var(--text); background: var(--surface);
+    border:1px solid var(--border-strong); border-radius: var(--r); outline:none;
+  }
+  .cr-login input:focus{ border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
+  .cr-otp{ letter-spacing:.3em; text-align:center; font-size:22px !important; }
+  .cr-kpis{ display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:10px; margin: 4px 0 18px; }
+  .cr-kpi{ background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); padding:14px 16px; box-shadow: var(--shadow-sm); }
+  .cr-kpi b{ display:block; font-size:26px; font-weight:700; letter-spacing:-.02em; font-variant-numeric: tabular-nums; }
+  .cr-kpi span{ font-size:13px; color: var(--text-3); }
+  .cr-tools{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+  .cr-tools .seg-mini{ flex-wrap:wrap; max-width:100%; }
+  .cr-tools .btn{ width:auto; margin:0; min-height:42px; padding:8px 14px; font-size:14px; }
+  .cr-tools select{ flex:0 0 auto; height:42px; padding:0 10px; font-size:15px; border-radius: var(--r); border:1px solid var(--border-strong); background: var(--surface); color: var(--text); }
+  .cr-tools input[type=search]{ flex:1; min-width:180px; height:42px; padding:0 13px; font-size:15px; color: var(--text); background: var(--surface); border:1px solid var(--border-strong); border-radius: var(--r); outline:none; }
+  .cr-wrap{ background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow:auto; }
+  table.cr{ width:100%; border-collapse:collapse; font-size:14px; }
+  table.cr th{ text-align:left; font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color: var(--text-3); padding:11px 14px; border-bottom:1px solid var(--border); white-space:nowrap; background: var(--surface-2); position:sticky; top:0; }
+  table.cr td{ padding:11px 14px; border-bottom:1px solid var(--border); vertical-align:top; }
+  table.cr tr:last-child td{ border-bottom:none; }
+  table.cr .num{ text-align:right; font-variant-numeric: tabular-nums; white-space:nowrap; }
+  table.cr .big{ font-size:17px; font-weight:700; color: var(--primary); }
+  table.cr small{ display:block; color: var(--text-3); font-size:12.5px; margin-top:2px; }
+  .rk{ display:inline-flex; align-items:center; justify-content:center; min-width:28px; height:28px; border-radius:999px; background: var(--surface-2); font-weight:700; font-size:13px; }
+  tr.p1 .rk{ background:#FDE68A; color:#78350F; } tr.p2 .rk{ background:#E2E8F0; color:#334155; } tr.p3 .rk{ background:#FED7AA; color:#7C2D12; }
+  .cr-empty{ padding:28px 16px; text-align:center; color: var(--text-3); }
+  .cr-note{ font-size:12.5px; color: var(--text-3); margin-top:14px; }
+  @media (max-width: 760px){ .cr-kpis{ grid-template-columns: repeat(2, minmax(0,1fr)); } .hide-s{ display:none; } }
+</style>
+<script>
+(function(){ try { var s = JSON.parse(localStorage.getItem('pruefstand:einstellungen') || '{}'); if (s.theme === 'light' || s.theme === 'dark') document.documentElement.setAttribute('data-theme', s.theme); } catch (e) {} })();
+</script>
+<script src="../config.js"></script>
+<script src="../tests/tests.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header class="appbar">
+    <div class="brand">
+      <a href="../" class="brand-home" aria-label="Zur Website"><img class="brand-logo" src="../icons/favicon.svg" alt="" width="30" height="30"></a>
+      <h1 class="wordmark"><span id="site-name">Prüfstand</span> <span class="tld">Creator</span></h1>
+      <div class="hdr-actions">
+        <button type="button" class="hdr-btn" id="reload" title="Neu laden" aria-label="Neu laden" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+        <button type="button" class="hdr-btn" id="logout" title="Abmelden" aria-label="Abmelden" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="app"><div class="t-loading">Wird geladen …</div></main>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   Creator-Dashboard: alle Spieler, die deinen Creatorcode eingegeben haben, mit ihren Ergebnissen
+   und einer Rangliste je Test. Anmeldung mit der E-Mail, die der Betreiber beim Code hinterlegt hat
+   (Code per E-Mail oder Passwort). Die Daten liefert die Datenbankfunktion creator_uebersicht():
+   nur Name, Test, Wert, Kurzfazit und Datum – keine E-Mail, keine IP, keine Antworten.
+   ============================================================ */
+const CONFIG = window.PRUEFSTAND_CONFIG || {};
+const ST = CONFIG.speicher || {};
+const URL_ = String(ST.supabaseUrl || '').replace(/\/+$/, ''), KEY = String(ST.supabaseKey || '');
+const SKEY = 'pruefstand:creator-sitzung';
+const app = document.getElementById('app');
+const TESTS = window.TESTS || [];
+document.getElementById('site-name').textContent = ((CONFIG.seite || {}).name || 'Prüfstand');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDT = t => new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const fmtD = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
+const testName = id => { const t = TESTS.find(x => x.id === id); return t ? t.name : id; };
+// Bei Zeiten (Einheit ms) ist weniger besser, sonst mehr
+const kleinerBesser = r => r.einheit === 'ms';
+const wertText = r => r.wert == null ? '–' : r.einheit ? `${r.wert} ${r.einheit}` : `${r.wert}/100`;
+function toast(msg, err){
+  const box = document.getElementById('toasts'), el = document.createElement('div');
+  el.className = 'toast' + (err ? ' error' : ''); el.innerHTML = '<span></span>'; el.firstChild.textContent = msg;
+  box.appendChild(el); setTimeout(() => el.remove(), err ? 8000 : 3500);
+}
+
+/* ---------- Sitzung ---------- */
+let session = null;
+try { session = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) {}
+const saveSession = s => { session = s; try { if (s) localStorage.setItem(SKEY, JSON.stringify(s)); else localStorage.removeItem(SKEY); } catch (e) {} };
+const base = () => Object.assign({ apikey: KEY, 'Content-Type': 'application/json' }, /^eyJ/.test(KEY) ? { Authorization: 'Bearer ' + KEY } : {});
+async function authCall(path, body){
+  const res = await fetch(URL_ + '/auth/v1/' + path, { method: 'POST', headers: base(), body: JSON.stringify(body) });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(d.error_description || d.msg || d.message || ('HTTP ' + res.status)); e.status = res.status; throw e; }
+  return d;
+}
+const toSession = d => ({ access: d.access_token, refresh: d.refresh_token, exp: Date.now() + (d.expires_in || 3600) * 1000, email: d.user && d.user.email });
+async function token(){
+  if (!session) throw new Error('nicht angemeldet');
+  if (Date.now() > session.exp - 60000) saveSession(toSession(await authCall('token?grant_type=refresh_token', { refresh_token: session.refresh })));
+  return session.access;
+}
+async function rpc(name, args){
+  const res = await fetch(URL_ + '/rest/v1/rpc/' + name, { method: 'POST', headers: Object.assign(base(), { Authorization: 'Bearer ' + await token() }), body: JSON.stringify(args || {}) });
+  if (res.status === 401) { saveSession(null); render(); throw new Error('Sitzung abgelaufen'); }
+  if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (await res.text().catch(() => '')));
+  return res.json();
+}
+
+/* ---------- Daten ---------- */
+let D = null, view = { test: '', q: '', code: '' };
+async function laden(){
+  app.innerHTML = '<div class="t-loading">Daten werden geladen …</div>';
+  try { D = await rpc('creator_uebersicht', view.code ? { p_code: view.code } : {}); render(); }
+  catch (e) { if (session) app.innerHTML = `<div class="status show error">Die Daten konnten nicht geladen werden: ${esc(e.message)}</div>`; }
+}
+// Spieler mit allen Ergebnissen (Liste ist neueste zuerst)
+function spieler(){
+  const m = new Map();
+  for (const r of D.ergebnisse) {
+    let p = m.get(r.s);
+    if (!p) { p = { s: r.s, name: r.name, res: [], last: r.zeit }; m.set(r.s, p); }
+    p.res.push(r);
+  }
+  return [...m.values()];
+}
+function rangliste(test){
+  const best = new Map();
+  for (const r of D.ergebnisse) {
+    if (r.test !== test || r.wert == null) continue;
+    const b = best.get(r.s), lower = kleinerBesser(r);
+    if (!b) best.set(r.s, Object.assign({}, r, { n: 1 }));
+    else { b.n++; if (lower ? +r.wert < +b.wert : +r.wert > +b.wert) Object.assign(b, r, { n: b.n }); }
+  }
+  const list = [...best.values()];
+  const lower = list.length && kleinerBesser(list[0]);
+  return list.sort((a, b) => lower ? a.wert - b.wert : b.wert - a.wert);
+}
+
+/* ---------- Ansichten ---------- */
+function render(){
+  document.getElementById('logout').hidden = !session;
+  document.getElementById('reload').hidden = !session;
+  if (!URL_ || !KEY) { app.innerHTML = '<div class="cr-login"><p class="section-title">Noch nicht eingerichtet</p><p class="section-sub">Der Betreiber hat den Speicher noch nicht eingerichtet.</p></div>'; return; }
+  if (!session) return renderLogin();
+  if (!D) return laden();
+  if (!D.creators.length) {
+    app.innerHTML = `<div class="cr-login"><p class="section-title">Kein Creatorcode gefunden</p>
+      <p class="section-sub">Für <b>${esc(session.email || '')}</b> ist kein aktiver Creatorcode hinterlegt. Bitte den Betreiber, deine E-Mail-Adresse bei deinem Code einzutragen.</p>
+      <button type="button" class="btn secondary" id="out2">Mit anderer E-Mail anmelden</button></div>`;
+    document.getElementById('out2').onclick = () => { saveSession(null); D = null; render(); };
+    return;
+  }
+  renderDashboard();
+}
+function renderLogin(){
+  app.innerHTML = `<form class="cr-login" id="login">
+    <p class="section-title">Creator-Dashboard</p>
+    <p class="section-sub">Hier siehst du alle Spieler, die mit deinem Creatorcode teilnehmen, und eine Rangliste für jeden Test. Melde dich mit der E-Mail-Adresse an, die beim Betreiber für deinen Code hinterlegt ist.</p>
+    <div class="card">
+      <label class="field-label" for="em" style="margin-top:0">E-Mail</label><input type="email" id="em" autocomplete="username" required>
+      <div id="pw-box" hidden><label class="field-label" for="pw">Passwort</label><input type="password" id="pw" autocomplete="current-password"></div>
+      <div id="otp-box" hidden><label class="field-label" for="otp">Code aus der E-Mail</label><input type="text" id="otp" class="cr-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></div>
+      <button class="btn" type="submit" id="go">Code per E-Mail senden</button>
+      <p class="hint"><button type="button" class="linkbtn" id="mode">Stattdessen mit Passwort anmelden</button></p>
+      <div class="status" id="msg"></div>
+    </div></form>`;
+  let modus = 'code', gesendet = false;
+  const $ = id => document.getElementById(id), msg = $('msg'), go = $('go');
+  const fehler = t => { msg.textContent = t; msg.className = 'status show error'; };
+  $('mode').onclick = () => {
+    modus = modus === 'code' ? 'pw' : 'code'; gesendet = false;
+    $('pw-box').hidden = modus !== 'pw'; $('otp-box').hidden = true;
+    go.textContent = modus === 'pw' ? 'Anmelden' : 'Code per E-Mail senden';
+    $('mode').textContent = modus === 'pw' ? 'Stattdessen Code per E-Mail' : 'Stattdessen mit Passwort anmelden';
+    msg.className = 'status';
+  };
+  $('login').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = $('em').value.trim().toLowerCase();
+    if (!email) return fehler('Bitte gib deine E-Mail-Adresse ein.');
+    go.disabled = true; msg.className = 'status';
+    try {
+      if (modus === 'pw') saveSession(toSession(await authCall('token?grant_type=password', { email, password: $('pw').value })));
+      else if (!gesendet) {
+        await authCall('otp', { email, create_user: true });
+        gesendet = true; $('otp-box').hidden = false; $('otp').focus(); go.textContent = 'Anmelden';
+        msg.textContent = 'Wir haben dir einen Code geschickt.'; msg.className = 'status show ok'; go.disabled = false; return;
+      } else saveSession(toSession(await authCall('verify', { type: 'email', email, token: $('otp').value.replace(/\D/g, '') })));
+      D = null; render();
+    } catch (err) {
+      go.disabled = false;
+      fehler(modus === 'pw' && /invalid/i.test(err.message) ? 'E-Mail oder Passwort stimmt nicht.'
+        : gesendet ? 'Der Code stimmt nicht oder ist abgelaufen.'
+        : err.status === 429 ? 'Zu viele Versuche. Bitte warte ein paar Minuten.'
+        : 'Das hat nicht geklappt. Bitte versuche es gleich noch einmal.');
+    }
+  });
+}
+function renderDashboard(){
+  const ps = spieler(), q = view.q.toLowerCase();
+  const tests = TESTS.filter(t => D.ergebnisse.some(r => r.test === t.id));
+  if (view.test && !tests.some(t => t.id === view.test)) view.test = '';
+  const namen = D.creators.map(c => c.name).join(', ');
+  const heute = D.ergebnisse.filter(r => Date.now() - new Date(r.zeit) < 864e5).length;
+  let tabelle;
+  if (view.test) {
+    const rl = rangliste(view.test).filter(r => !q || String(r.name).toLowerCase().includes(q));
+    tabelle = rl.length ? `<table class="cr"><thead><tr><th>Rang</th><th>Name</th><th class="num">Bestes Ergebnis</th><th class="hide-s">Einstufung</th><th class="num hide-s">Durchgänge</th><th class="num">Datum</th></tr></thead><tbody>
+      ${rl.map((r, i) => `<tr class="${i < 3 ? 'p' + (i + 1) : ''}"><td><span class="rk">${i + 1}</span></td><td><b>${esc(r.name)}</b>${D.creators.length > 1 ? `<small>${esc(r.code)}</small>` : ''}</td>
+        <td class="num big">${esc(wertText(r))}</td><td class="hide-s">${esc(r.fazit || '')}</td><td class="num hide-s">${r.n}</td><td class="num">${esc(fmtD(r.zeit))}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="cr-empty">Noch keine Ergebnisse in diesem Test.</div>';
+  } else {
+    const list = ps.filter(p => !q || String(p.name).toLowerCase().includes(q));
+    tabelle = list.length ? `<table class="cr"><thead><tr><th>Name</th>${tests.map(t => `<th class="num">${esc(t.name)}</th>`).join('')}<th class="num">Zuletzt</th></tr></thead><tbody>
+      ${list.map(p => `<tr><td><b>${esc(p.name)}</b><small>${p.res.length} ${p.res.length === 1 ? 'Ergebnis' : 'Ergebnisse'}</small></td>
+        ${tests.map(t => { const b = rangliste(t.id).find(r => r.s === p.s); return `<td class="num">${b ? esc(wertText(b)) : '–'}</td>`; }).join('')}
+        <td class="num">${esc(fmtD(p.last))}</td></tr>`).join('')}</tbody></table>`
+      : `<div class="cr-empty">${D.ergebnisse.length ? 'Keine Treffer.' : 'Noch keine Ergebnisse. Sobald jemand mit deinem Code einen Test abschließt, erscheint er hier.'}</div>`;
+  }
+  app.innerHTML = `
+    <p class="section-title">${esc(namen)}</p>
+    <p class="section-sub">Spieler mit ${D.creators.length > 1 ? 'diesen Codes' : 'deinem Code'} <b>${esc(D.creators.map(c => c.code).join(', '))}</b>. Angemeldet als ${esc(session.email || '')}.</p>
+    <div class="cr-kpis">
+      <div class="cr-kpi"><b>${D.spieler}</b><span>Spieler mit Code</span></div>
+      <div class="cr-kpi"><b>${ps.length}</b><span>davon mit Ergebnis</span></div>
+      <div class="cr-kpi"><b>${D.ergebnisse.length}</b><span>Ergebnisse</span></div>
+      <div class="cr-kpi"><b>${heute}</b><span>in den letzten 24 Std.</span></div>
+    </div>
+    <div class="cr-tools">
+      ${D.alleCodes && D.alleCodes.length ? `<select id="code" aria-label="Creatorcode"><option value="">Alle Codes</option>${D.alleCodes.map(c => `<option${view.code === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>` : ''}
+      <div class="seg-mini" id="tf">${[['', 'Alle Spieler'], ...tests.map(t => [t.id, t.name])].map(([v, l]) => `<button type="button" data-v="${esc(v)}" class="${view.test === v ? 'active' : ''}">${esc(l)}</button>`).join('')}</div>
+      <input type="search" id="q" placeholder="Name suchen" value="${esc(view.q)}">
+      <button type="button" class="btn secondary" id="csv">CSV</button>
+    </div>
+    <div class="cr-wrap">${tabelle}</div>
+    <p class="cr-note">${view.test ? 'Rangliste nach dem besten Ergebnis je Spieler' + (rangliste(view.test)[0] && kleinerBesser(rangliste(view.test)[0]) ? ' (kürzere Zeit ist besser)' : '') + '. ' : ''}Du siehst nur Namen und Ergebnisse, keine E-Mail-Adressen. Bitte nutze die Daten nur für deine Community, z. B. für Ranglisten oder Preise, und gib sie nicht weiter.</p>`;
+  document.getElementById('tf').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view.test = b.dataset.v; renderDashboard(); } });
+  const qi = document.getElementById('q');
+  qi.addEventListener('input', () => { view.q = qi.value; const pos = qi.selectionStart; renderDashboard(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); });
+  const sel = document.getElementById('code'); if (sel) sel.onchange = () => { view.code = sel.value; laden(); };
+  document.getElementById('csv').onclick = () => {
+    const qq = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const lines = [['Datum', 'Name', 'Test', 'Wert', 'Einheit', 'Kurzfazit', 'Code'].join(';')]
+      .concat(D.ergebnisse.map(r => [fmtDT(r.zeit), r.name, testName(r.test), r.wert, r.einheit, r.fazit, r.code].map(qq).join(';')));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'creator-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  };
+}
+document.getElementById('logout').onclick = () => { saveSession(null); D = null; render(); };
+document.getElementById('reload').onclick = () => laden();
+render();
+</script>
+</body>
+</html>

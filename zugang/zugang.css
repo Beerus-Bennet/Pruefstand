@@ -1,0 +1,63 @@
+/* Prüfstand – Zugang: Dialoge, Kaufhinweis, Konto in den Einstellungen */
+html.zg-kurz [data-voll]{ display:none !important; }
+html:not(.zg-kurz) [data-voll-hinweis]{ display:none !important; }
+/* Gratis: in den Ergebnissen nur die Kurzauswertung (Wert, Einstufung, Text) – Einzelheiten nur mit Vollversion */
+html.zg-kurz :is(.pt-result, .fs-result) > :not(.pt-score, .fs-score, .btn-row, .hint, [data-voll-hinweis]){ display:none !important; }
+html.zg-offen, html.zg-offen body{ overflow:hidden; }
+.zg-fertig :is([data-pt="again"], #fs-again){ display:none !important; }
+
+.zg-modal{ position:fixed; inset:0; z-index:80; background: rgba(15,23,42,.5); display:flex; align-items:center; justify-content:center; padding:16px; overflow-y:auto; }
+.zg-box{ position:relative; width:100%; max-width:460px; max-height:calc(100vh - 32px); overflow-y:auto; background: var(--bg, #fff); color: var(--text);
+  border:1px solid var(--border); border-radius: var(--r-lg, 16px); padding:22px 20px 20px; box-shadow: 0 20px 50px rgba(15,23,42,.25); }
+.zg-box .card{ margin-bottom:0; }
+.zg-box .btn{ margin-top:12px; }
+.zg-box .btn + .btn{ margin-top:8px; }
+.zg-x{ position:absolute; top:8px; right:10px; width:36px; height:36px; border:0; background:none; color: var(--text-3); font-size:26px; line-height:1; cursor:pointer; border-radius:999px; }
+.zg-x:hover{ background: var(--surface-2); color: var(--text); }
+.zg-h{ margin:0 32px 8px 0; font-size:calc(20px * var(--fs, 1)); font-weight:700; letter-spacing:-.01em; line-height:1.25; }
+.zg-eyebrow{ font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color: var(--primary); margin-bottom:6px; }
+.zg-box p{ font-size:calc(14.5px * var(--fs, 1)); line-height:1.5; color: var(--text-2); }
+.zg-incl{ list-style:none; padding:0; margin:12px 0 0; display:grid; gap:7px; font-size:calc(14.5px * var(--fs, 1)); color: var(--text-2); }
+.zg-incl li{ padding-left:24px; position:relative; line-height:1.4; }
+.zg-incl li::before{ content:'✓'; position:absolute; left:2px; color: var(--success, #16a34a); font-weight:700; }
+.zg-preis{ margin-top:16px; font-size:30px; font-weight:700; letter-spacing:-.02em; }
+.zg-preis small{ display:block; font-size:13px; font-weight:500; color: var(--text-3); letter-spacing:0; }
+.zg-legal{ margin-top:12px; font-size:12.5px !important; }
+.zg-legal .linkbtn{ padding:0; font-size:inherit; }
+
+.zg-input, .zg-form input[type=email]{
+  width:100%; height:46px; padding:0 13px; font-size:16px; color: var(--text); background: var(--surface);
+  border:1px solid var(--border-strong); border-radius: var(--r, 12px); outline:none; font-family:inherit;
+}
+.zg-input:focus, .zg-form input[type=email]:focus{ border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-ring); }
+.zg-otp{ letter-spacing:.3em; font-size:22px !important; font-variant-numeric: tabular-nums; text-align:center; }
+.zg-row{ display:flex; gap:8px; margin-top:12px; }
+.zg-row .zg-input{ flex:1; }
+.zg-row .btn{ width:auto; margin:0; padding:0 16px; }
+.zg-codebox{ margin-top:14px; font-size:calc(14px * var(--fs, 1)); }
+.zg-codebox summary{ cursor:pointer; color: var(--primary); font-weight:500; }
+.zg-codebox input{ margin-top:8px; }
+.zg-msg{ margin:10px 0 0; font-size:calc(14px * var(--fs, 1)); min-height:0; }
+.zg-msg:empty{ display:none; }
+.zg-msg.err{ color: var(--danger); }
+.zg-msg.ok{ color: var(--success-text, #15803d); }
+.zg-gesendet{ margin:0; }
+
+.zg-hinweis{ display:flex; flex-wrap:wrap; gap:12px 16px; align-items:center; margin:14px 0; padding:16px; border-radius: var(--r-lg, 16px);
+  background: var(--primary-50); border:1px solid var(--primary-ring); }
+.zg-hinweis > div{ flex:1 1 220px; }
+.zg-hinweis b{ display:block; font-size:calc(15.5px * var(--fs, 1)); }
+.zg-hinweis p{ margin:4px 0 0; font-size:calc(14px * var(--fs, 1)); color: var(--text-2); line-height:1.45; }
+.zg-hinweis .btn{ width:auto; margin:0; flex:0 0 auto; }
+
+.zg-zeile{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); }
+.zg-zeile:first-child{ padding-top:0; }
+.zg-zeile > span{ font-weight:500; font-size:calc(15px * var(--fs, 1)); }
+.zg-zeile small{ display:block; font-weight:400; color: var(--text-3); font-size:calc(13px * var(--fs, 1)); margin-top:2px; word-break:break-all; }
+.zg-zeile .linkbtn{ flex-shrink:0; }
+.btn.zg-mini{ width:auto; margin:0; min-height:36px; padding:6px 14px; font-size:14px; flex-shrink:0; }
+.zg-ok{ color: var(--success-text, #15803d); font-size:14px; }
+.zg-tests{ list-style:none; padding:0; margin:0; display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:4px 16px; font-size:calc(13.5px * var(--fs, 1)); }
+.zg-tests li{ display:flex; justify-content:space-between; gap:8px; color: var(--text-2); }
+.zg-tests b{ color: var(--text); font-weight:600; font-variant-numeric: tabular-nums; }
+#zg-konto a.btn{ text-decoration:none; display:flex; align-items:center; justify-content:center; }

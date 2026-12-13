@@ -478,7 +478,9 @@
 })();
 </script>
 <link rel="stylesheet" href="./start/start.css">
+<link rel="stylesheet" href="./zugang/zugang.css">
 <script src="./config.js"></script>
+<script src="./zugang/zugang.js"></script>
 <script src="./tests/tests.js"></script>
 <script>
 /* Bereiche der Website: Übersicht + alle Tests aus tests/tests.js (gleiche Reihenfolge in Tab-Leiste und Begrüßung) */
@@ -508,7 +510,7 @@ window.BEREICHE = [{
     <!-- ================= ÜBERSICHT ================= -->
     <section id="tab-uebersicht" class="tabpanel active">
       <p class="section-title">Alle Tests</p>
-      <p class="section-sub">Wähle einen Test. Kein Konto nötig – du gibst nur einen Namen an.</p>
+      <p class="section-sub" id="uebersicht-sub">Wähle einen Test. Kein Konto nötig – du gibst nur einen Namen an.</p>
       <div class="tlist" id="test-list"></div>
       <p class="section-title sm">Deine Ergebnisse</p>
       <p class="section-sub">Deine Ergebnisse auf diesem Gerät. Tippe ein Ergebnis an, um die vollständige Auswertung noch einmal zu sehen. Löschen kannst du sie hier einzeln oder in den Einstellungen.</p>
@@ -578,6 +580,9 @@ window.BEREICHE = [{
         <select id="set-start"></select>
       </div>
 
+      <p class="set-group" id="zg-konto-gruppe" hidden>Konto &amp; Vollversion</p>
+      <div class="card" id="zg-konto" hidden></div>
+
       <p class="set-group">Teilnahme</p>
       <div class="card">
         <label class="card-title" for="set-name" style="display:block">Dein Name</label>
@@ -610,6 +615,8 @@ window.BEREICHE = [{
         <button type="button" class="set-link" data-info="tests">Hinweise zu den Tests<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
         <button type="button" class="set-link" data-info="privacy">Datenschutz<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
         <button type="button" class="set-link" data-info="imprint">Impressum<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" class="set-link zg-nur" data-info="terms" hidden>AGB<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" class="set-link zg-nur" data-info="withdrawal" hidden>Widerrufsbelehrung<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
         <button type="button" class="set-link" data-info="licenses">Open-Source-Lizenzen<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
       <p class="set-ver"><span class="site-name">Prüfstand</span> · Version <span class="app-version"></span></p>
@@ -645,7 +652,7 @@ window.BEREICHE = [{
           <li>Die Tests werden in deinem Browser berechnet und ausgewertet.</li>
           <li>Nach jedem abgeschlossenen Test gehen dein Name, dein Ergebnis und deine Antworten an den Betreiber. Nur er kann sie einsehen.</li>
           <li>Dabei wird auch deine IP-Adresse gespeichert, aus der sich der ungefähre Ort (Land, Region, Stadt) ablesen lässt. Sie wird nach 90 Tagen gelöscht.</li>
-          <li>Gespeichert wird bei einem Datenbank-Anbieter mit Serverstandort in der EU. Kein Konto, keine Cookies, kein Tracking, keine Werbung.</li>
+          <li id="dsgvo-kurz-konto">Gespeichert wird bei einem Datenbank-Anbieter mit Serverstandort in der EU. Kein Konto, keine Cookies, kein Tracking, keine Werbung.</li>
           <li>Auf Wunsch löscht der Betreiber deine Daten – eine E-Mail genügt.</li>
         </ul>
       </section>
@@ -664,6 +671,8 @@ window.BEREICHE = [{
         <h3>Sind die Ergebnisse eine Diagnose?</h3>
         <p>Nein. Die Tests dienen der Orientierung und Unterhaltung. Bei Auffälligkeiten wende dich an eine Ärztin, einen Arzt oder eine andere Fachstelle.</p>
       </div></details>
+      <details class="card legal" id="info-terms" hidden><summary>AGB</summary><div class="legal-body" id="terms-body"></div></details>
+      <details class="card legal" id="info-withdrawal" hidden><summary>Widerrufsbelehrung</summary><div class="legal-body" id="withdrawal-body"></div></details>
       <details class="card legal" id="info-licenses"><summary>Open-Source-Lizenzen</summary><div class="legal-body" id="licenses-body"></div></details>
     </div>
   </div>
@@ -675,7 +684,7 @@ window.BEREICHE = [{
    APP-RAHMEN: Version, Einstellungen, Bereiche, Tests laden,
    Ergebnisse, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '1.3.0';           // gleicher Wert wie in sw.js
+const APP_VERSION = '1.4.0';           // gleicher Wert wie in sw.js
 const CONFIG = window.PRUEFSTAND_CONFIG || {};
 const SITE = Object.assign({ name: 'Prüfstand', tld: '' }, CONFIG.seite);
 const TESTS = window.TESTS || [];
@@ -836,6 +845,19 @@ const Participant = (() => {
   };
 })();
 
+/* ---------- Zugang: Anmeldung, Limits, Vollversion, Creatorcodes (zugang/zugang.js, config.js → zugang) ---------- */
+const Zugang = window.PruefstandZugang ? window.PruefstandZugang.init({ CONFIG, toast, escHtml, participant: Participant, onAnmeldung: n => Participant.confirm(n) })
+  : { aktiv: false, angemeldet: false, voll: () => true, unbegrenzt: () => false, gemacht: () => 0, erlaubt: () => Infinity, durchgang: () => null, fertig(){}, starten: async () => true, on(){}, hinweisHTML: () => '', kaufen(){}, laden: async () => null };
+
+if (Zugang.aktiv) {
+  document.querySelectorAll('.zg-nur').forEach(el => { el.hidden = false; });
+  document.getElementById('uebersicht-sub').textContent = Zugang.modus === 'email'
+    ? 'Wähle einen Test. Jeder Test ist einmal kostenlos; vor dem ersten Test meldest du dich mit deiner E-Mail an.'
+    : 'Wähle einen Test. Jeder Test ist einmal kostenlos; du gibst nur einen Namen an.';
+  document.getElementById('dsgvo-kurz-konto').textContent = 'Gespeichert wird bei einem Datenbank-Anbieter mit Serverstandort in der EU. Keine Cookies, kein Tracking, keine Werbung.' +
+    (Zugang.modus === 'email' ? ' Deine E-Mail-Adresse dient nur der Anmeldung und dem Kauf.' : '');
+}
+
 /* ---------- Betreiber-Speicher (Supabase, nur der Betreiber kann lesen) ----------
    Eingerichtet über config.js → speicher. Ohne Angaben bleiben Ergebnisse nur auf dem Gerät.
    Jedes Ergebnis kommt erst in eine Warteschlange auf dem Gerät und wird gesendet, sobald es geht. */
@@ -849,7 +871,9 @@ const Remote = (() => {
   const saveQ = q => lsSet(QKEY, JSON.stringify(q.slice(-50)));
   let flushing = null;
   async function send(row){
-    const res = await fetch(url + '/rest/v1/ergebnisse', { method: 'POST', headers: Object.assign(headers(), { Prefer: 'return=minimal' }), body: JSON.stringify(row) });
+    // Mit Zugang: als angemeldeter Spieler senden (die Datenbank prüft den Durchgang)
+    const h = Zugang.aktiv && row.durchgang_id ? await Zugang.headers() : headers();
+    const res = await fetch(url + '/rest/v1/ergebnisse', { method: 'POST', headers: Object.assign(h, { Prefer: 'return=minimal' }), body: JSON.stringify(row) });
     if (res.ok || res.status === 409) return true;          // 409: schon gespeichert (erneuter Versuch)
     if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) { console.error('Ergebnis abgelehnt', res.status, await res.text().catch(() => '')); return true; }
     throw new Error('HTTP ' + res.status);
@@ -859,7 +883,7 @@ const Remote = (() => {
     flushing = (async () => {
       let q = loadQ();
       while (q.length) {
-        try { await send(q[0]); } catch (e) { break; }
+        try { await send(q[0]); } catch (e) { if (/nicht angemeldet/.test(e.message)) { q = loadQ().filter(x => x.id !== q[0].id); saveQ(q); continue; } break; }
         q = loadQ().filter(x => x.id !== q[0].id); saveQ(q);
       }
     })().finally(() => { flushing = null; });
@@ -931,6 +955,18 @@ function makeContext(meta, panel){
     isActive: () => panel.classList.contains('active') && !document.documentElement.classList.contains('intro-open') && settingsEl.hidden && infoEl.hidden,
     remote: Remote,
     participant: Participant,
+    // Limits und Vollversion (siehe zugang/zugang.js). Ohne config.js → zugang.aktiv: keine Limits, alles sichtbar.
+    zugang: {
+      get aktiv(){ return Zugang.aktiv; },
+      voll: () => Zugang.voll(),
+      unbegrenzt: () => Zugang.unbegrenzt(),
+      gemacht: () => Zugang.gemacht(meta.id),
+      erlaubt: () => Zugang.erlaubt(meta.id),
+      starten: () => Zugang.starten(meta.id),
+      kaufen: () => Zugang.kaufen(),
+      hinweisHTML: text => Zugang.hinweisHTML(text),
+      on: fn => Zugang.on(fn)
+    },
     // Frühere Ergebnisse dieses Tests auf dem Gerät: letztes() → Eintrag oder null, oeffnen(id) zeigt die gespeicherte Auswertung
     ergebnisse: { letztes: () => Results.all().find(x => x.test === meta.id) || null, alle: () => Results.all().filter(x => x.test === meta.id), oeffnen: id => openResult(id) },
     // r: { score (Zahl oder null), display (optional, z. B. „112“), unit (optional, z. B. „IQ“), headline, parts: [[Bezeichnung, Wert], …],
@@ -946,7 +982,8 @@ function makeContext(meta, panel){
       if (local) Results.add({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), test: meta.id, date: Date.now(),
         score, display: r.display ? String(r.display) : null, unit: r.unit ? String(r.unit) : null, headline: String(r.headline || ''), parts,
         details: plain(r.details), lokal: plain(r.lokal), ansicht: snapshotView(r.ansicht), version: APP_VERSION });
-      const remote = Remote.submit({ id: Participant.uuid(), teilnehmer_id: Participant.id, name: Participant.name || 'Ohne Namen', test: meta.id,
+      const durchgang = Zugang.durchgang(meta.id); Zugang.fertig(meta.id);
+      const remote = (!Zugang.aktiv || durchgang) && Remote.submit({ id: Participant.uuid(), teilnehmer_id: Participant.id, durchgang_id: durchgang || undefined, name: Participant.name || 'Ohne Namen', test: meta.id,
         wert: score, einheit: r.unit ? String(r.unit).slice(0, 12) : null, kurzfazit: String(r.headline || '').slice(0, 200), teile: parts,
         details: Object.assign({}, r.details || {}, { geraet: { art: matchMedia('(pointer: coarse)').matches ? 'Handy/Tablet' : 'Computer', breite: window.innerWidth, hoehe: window.innerHeight, dunkel: isDarkNow() } }), version: APP_VERSION, client_zeit: new Date().toISOString() });
       return { local, remote };
@@ -983,8 +1020,8 @@ async function ensureTest(id){
   if (mounted[id]) return mounted[id];
   const meta = TESTS.find(t => t.id === id), panel = document.getElementById('tab-' + id);
   if (!meta || !panel) return null;
-  if (!Participant.ok()) {
-    if (!loading['gate:' + id]) loading['gate:' + id] = participantGate(panel, meta);
+  if (!Participant.ok() || (Zugang.aktiv && !Zugang.angemeldet)) {
+    if (!loading['gate:' + id]) loading['gate:' + id] = Zugang.aktiv ? Zugang.anmeldeFormular(panel, { titel: meta.titel || meta.name }) : participantGate(panel, meta);
     await loading['gate:' + id];
     panel.innerHTML = '<div class="t-loading">Test wird geladen …</div>';
   }
@@ -995,6 +1032,7 @@ async function ensureTest(id){
     if (!impl) throw new Error('Test „' + meta.name + '“ hat sich nicht angemeldet (TestHub.define fehlt).');
     panel.innerHTML = '';
     impl.mount(panel, makeContext(meta, panel));
+    if (Zugang.einbinden) Zugang.einbinden(panel, id);
     mounted[id] = impl;
     return impl;
   } catch (e) {
@@ -1300,7 +1338,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-info
   $('set-start').addEventListener('change', e => Settings.set('start', e.target.value));
   $('set-intro').addEventListener('change', e => Settings.set('intro', e.target.checked));
   $('set-save').addEventListener('change', e => Settings.set('saveResults', e.target.checked));
-  $('set-name').addEventListener('change', e => { const n = e.target.value.replace(/\s+/g, ' ').trim(); if (n.length >= 2) { Participant.setName(n); toast('Name gespeichert.', { id: 'name' }); } else e.target.value = Participant.name; });
+  $('set-name').addEventListener('change', e => { const n = e.target.value.replace(/\s+/g, ' ').trim(); if (n.length >= 2) { Participant.setName(n); if (Zugang.angemeldet) Zugang.rpc('name_setzen', { p_name: n }).catch(() => {}); toast('Name gespeichert.', { id: 'name' }); } else e.target.value = Participant.name; });
   Settings.on(render);
   Results.on(renderSummary);
   window.addEventListener('pruefstand:theme', render);
@@ -1385,6 +1423,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-info
       '<li><b>Name:</b> der Name oder Spitzname, den du vor dem ersten Test angibst.</li>' +
       '<li><b>Testdaten:</b> dein Ergebnis (z. B. geschätzter IQ, Bereichswerte, Farbsehen je Achse, Reaktionszeiten, Gedächtnisspannen, Hörschwellen je Ohr und Tonhöhe), deine Antworten je Aufgabe (richtig oder falsch, Bearbeitungszeit), Datum und Uhrzeit, Zahl der Durchgänge und ein eingelöster Code.</li>' +
       '<li><b>IP-Adresse und ungefährer Standort:</b> beim Übermitteln eines Ergebnisses speichert unsere Datenbank die IP-Adresse, von der es kam, und das dazugehörige Land. Daraus ermitteln wir in der Admin-Ansicht den ungefähren Ort (Land, Region, Stadt) mit einer frei verfügbaren Standort-Datenbank (DB-IP Lite), die wir selbst bereithalten; die IP-Adresse wird dafür an keinen weiteren Dienst gesendet. Eine genaue Adresse lässt sich daraus nicht bestimmen.</li>' +
+      (Zugang.aktiv ? '<li><b>Konto:</b> ' + (Zugang.modus === 'email' ? 'deine E-Mail-Adresse, mit der du dich per Einmal-Code anmeldest, und eine Kontokennung' : 'eine zufällige Kontokennung, die beim ersten Test auf deinem Gerät angelegt wird (ohne E-Mail)') + '; dazu, welche Tests du wann gestartet hast, ob du die Vollversion hast und welchen Creatorcode du eingegeben hast.</li>' +
+        '<li><b>Kauf der Vollversion:</b> Datum, Betrag, Bestellnummer und die E-Mail-Adresse, die du auf der Bezahlseite angibst. Zahlungsdaten (z. B. Kartennummer) gibst du direkt beim Zahlungsanbieter ein; wir erhalten sie nicht.</li>' : '') +
       '<li><b>Kennung:</b> eine zufällige Teilnehmerkennung, die dein Browser erzeugt, damit mehrere Ergebnisse derselben Person zugeordnet werden können. Sie enthält keine Angaben über dich.</li>' +
       '<li><b>Bestätigungen:</b> wann du die Kenntnisnahme dieser Datenschutzerklärung und dein Mindestalter bestätigt hast (nur auf deinem Gerät).</li>' +
       '<li><b>Server-Logdaten</b> beim Aufruf der Website (siehe Abschnitt 5).</li></ul>' +
@@ -1393,6 +1433,9 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-info
       '<li><b>Speicherung der Ergebnisse beim Betreiber:</b> damit wir die Teilnahmen nachvollziehen, die Aufgaben kalibrieren und die Tests verbessern können, auf Grundlage unseres berechtigten Interesses an fairen und genauen Tests, Art. 6 Abs. 1 lit. f DSGVO. Du kannst jederzeit widersprechen (Abschnitt 8).</li>' +
       '<li><b>Vergleich mit anderen Teilnehmern:</b> beim IQ-Test berechnen wir aus allen gespeicherten IQ-Werten eine anonyme Verteilung. Namen werden dabei nicht angezeigt.</li>' +
       '<li><b>IP-Adresse und ungefährer Standort:</b> um Missbrauch und Mehrfachteilnahmen zu erkennen, die Echtheit von Ergebnissen einzuschätzen und zu sehen, aus welchen Regionen Teilnehmer kommen, auf Grundlage unseres berechtigten Interesses, Art. 6 Abs. 1 lit. f DSGVO. Du kannst jederzeit widersprechen (Abschnitt 8).</li>' +
+      (Zugang.aktiv ? '<li><b>Konto, Limits und Vollversion:</b> um dich wiederzuerkennen, die Zahl der Durchgänge je Test einzuhalten und eine gekaufte Vollversion freizuschalten, Art. 6 Abs. 1 lit. b DSGVO (Nutzungs- und Kaufvertrag). Aufbewahrung von Kaufbelegen: Art. 6 Abs. 1 lit. c DSGVO i. V. m. § 147 AO, § 257 HGB.</li>' +
+        '<li><b>Creatorcode:</b> wenn du den Code eines Creators eingibst, sieht dieser in seinem Dashboard deinen Namen und deine Ergebnisse (Testwert, Kurzfazit, Datum) – nicht aber deine E-Mail-Adresse, IP-Adresse oder einzelne Antworten. Grundlage ist deine Entscheidung, den Code einzugeben, Art. 6 Abs. 1 lit. a DSGVO; du kannst den Code in den Einstellungen ändern oder uns um Entfernung bitten.</li>' +
+        '<li><b>Bezahlung:</b> die Zahlung wickelt ' + escHtml((CONFIG.zugang || {}).zahlungsanbieter || 'Stripe Payments Europe, Ltd., Irland') + ' als eigenständig Verantwortlicher ab (Datenschutzhinweise: <a href="https://stripe.com/de/privacy" target="_blank" rel="noopener">stripe.com/de/privacy</a>). Wir erhalten nur die Bestätigung der Zahlung, Betrag und E-Mail-Adresse.</li>' : '') +
       '<li><b>Betrieb und Sicherheit der Website:</b> Art. 6 Abs. 1 lit. f DSGVO.</li></ul>' +
     '<h3>4. Wer deine Daten sieht und wo sie liegen</h3><p>Deine Ergebnisse werden nach jedem abgeschlossenen Test an unsere Datenbank übermittelt. Lesen kann sie ausschließlich der Betreiber nach Anmeldung; andere Teilnehmer und Besucher haben keinen Zugriff. Die Datenbank betreibt ' + storeName + ' als Auftragsverarbeiter (Art. 28 DSGVO) mit Serverstandort ' + storeRegion + '. Soweit dabei ein Zugriff aus Drittländern möglich ist, erfolgt er auf Grundlage von Standardvertragsklauseln (Art. 46 DSGVO). Wir verkaufen keine Daten und geben sie nicht zu Werbezwecken weiter.</p>' +
     '<h3>5. Bereitstellung der Website (Server-Logdateien)</h3><p>Die Website wird über ' + hostName + (host.anbieter ? ' (' + escHtml(host.anbieter) + ')' : '') + ' ausgeliefert. Beim Abruf verarbeitet der Hosting-Anbieter technisch notwendige Daten: IP-Adresse, Datum und Uhrzeit, abgerufene Datei, übertragene Datenmenge, Browser und Betriebssystem sowie ggf. die zuvor besuchte Seite. Dies dient der Auslieferung und der Sicherheit des Angebots (Art. 6 Abs. 1 lit. f DSGVO). Werden dabei Daten in die USA übermittelt, geschieht dies auf Grundlage des Angemessenheitsbeschlusses zum EU-US Data Privacy Framework (Art. 45 DSGVO) bzw. von Standardvertragsklauseln (Art. 46 DSGVO).' +
@@ -1402,6 +1445,35 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-info
     '<h3>8. Deine Rechte</h3><p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). <b>Widerspruchsrecht:</b> Der Verarbeitung auf Grundlage unseres berechtigten Interesses kannst du jederzeit widersprechen (Art. 21). Eine formlose E-Mail an ' + contact + ' genügt; nenne dabei deinen Namen, damit wir deine Einträge finden. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO).</p>' +
     '<h3>9. Kein Diagnoseinstrument, Mindestalter</h3><p>Die Ergebnisse werden automatisch berechnet und dienen der Unterhaltung und Selbsteinschätzung. Sie haben keine rechtliche oder ähnlich erhebliche Wirkung für dich (Art. 22 DSGVO). Die Website richtet sich an Personen ab 16 Jahren; Jüngere nur mit Zustimmung ihrer Eltern.</p>' +
     '<p class="muted">Stand: ' + escHtml(CONFIG.datenschutzStand || '') + '</p>';
+
+  /* AGB und Widerrufsbelehrung – nur mit Zugang (Vollversion) nötig. Anbieterangaben aus config.js → anbieter. */
+  if (Zugang.aktiv) {
+    const z = CONFIG.zugang || {};
+    const anb = a.name ? escHtml([a.name, a.strasse, a.ort].filter(Boolean).join(', ')) : '<span class="warnbox">[Name und Anschrift in config.js eintragen]</span>';
+    const kontaktW = a.name ? escHtml([a.name, a.strasse, a.ort].filter(Boolean).join(', ')) + (a.email ? ', E-Mail: ' + escHtml(a.email) : '') + (a.telefon ? ', Telefon: ' + escHtml(a.telefon) : '') : '<span class="warnbox">[Name, Anschrift, E-Mail in config.js eintragen]</span>';
+    const pay = escHtml(z.zahlungsanbieter || 'Stripe Payments Europe, Ltd., Irland');
+    document.getElementById('terms-body').innerHTML =
+      '<h3>1. Geltungsbereich und Anbieter</h3><p>Diese Bedingungen gelten für die Nutzung von ' + escHtml(SITE.name) + ' und den Kauf der Vollversion. Anbieter ist ' + anb + ' (siehe Impressum).</p>' +
+      '<h3>2. Leistungen</h3><p>Jeder Test kann kostenlos einmal gemacht werden; dazu gibt es eine Kurzauswertung. Die kostenpflichtige Vollversion schaltet für alle Tests die ausführliche Auswertung frei, auch für bereits gemachte Tests, und gibt im IQ-Test einen zweiten Durchgang mit neuen Aufgaben. Wie oft ein Test gemacht werden kann, steht vor dem Start in der App. Ein abgebrochener Durchgang zählt als gemacht. Alle Tests dienen der Unterhaltung und Selbsteinschätzung; sie sind keine normierten oder medizinischen Tests und ersetzen keine Diagnostik.</p>' +
+      '<h3>3. Konto</h3><p>Für die Teilnahme meldest du dich ' + (Zugang.modus === 'email' ? 'mit deiner E-Mail-Adresse und einem Einmal-Code an. Deine Tests und eine gekaufte Vollversion gelten für diese E-Mail-Adresse.' : 'ohne E-Mail an; Tests und Vollversion gelten für das Gerät und den Browser, mit dem du teilnimmst. Löschst du die Website-Daten im Browser, können wir einen Kauf nur auf Nachweis wiederherstellen.') + ' Mehrere Konten anzulegen, um Limits zu umgehen, ist nicht erlaubt.</p>' +
+      '<h3>4. Vertragsschluss</h3><p>Mit Klick auf „Zahlungspflichtig bestellen“ und dem Abschluss der Zahlung auf der Bezahlseite gibst du ein verbindliches Angebot zum Kauf der Vollversion ab. Der Vertrag kommt zustande, wenn die Zahlung bestätigt und die Vollversion freigeschaltet wird. Du erhältst eine Bestätigung und Rechnung per E-Mail. Die Vertragssprache ist Deutsch.</p>' +
+      '<h3>5. Preise und Zahlung</h3><p>Es gilt der beim Kauf angezeigte Preis (derzeit ' + escHtml(z.preis || '4,99 €') + '). ' + escHtml(z.preisHinweis || 'Alle Preise enthalten die gesetzliche Mehrwertsteuer. Es handelt sich um eine Einmalzahlung ohne Abonnement.') + ' Die Zahlung wickelt ' + pay + ' ab.</p>' +
+      '<h3>6. Widerrufsrecht</h3><p>Verbrauchern steht ein Widerrufsrecht nach Maßgabe der <button type="button" class="linkbtn" data-info="withdrawal">Widerrufsbelehrung</button> zu. Es erlischt, wenn du ausdrücklich zustimmst, dass wir vor Ablauf der Widerrufsfrist mit der Freischaltung beginnen, und bestätigst, dass du dadurch dein Widerrufsrecht verlierst.</p>' +
+      '<h3>7. Creatorcodes</h3><p>Creator (z. B. Streamer) erhalten von uns einen Code. Spieler, die ihn eingeben, erscheinen mit Namen und Ergebnissen im Dashboard dieses Creators. Einzelne Codes können zusätzlich Limits aufheben oder die Vollversion freischalten. Codes sind nicht übertragbar, haben keinen Geldwert und können jederzeit deaktiviert werden. Gewinnspiele oder Preise, die Creator ihrer Community anbieten, liegen allein in deren Verantwortung.</p>' +
+      '<h3>8. Faire Nutzung</h3><p>Die Tests sind ohne Hilfsmittel zu bearbeiten. Manipulationen, etwa an Ergebnissen, Limits oder Ranglisten, sind untersagt. Wir können erkennbar manipulierte Einträge entfernen.</p>' +
+      '<h3>9. Haftung</h3><p>Wir haften unbeschränkt für Vorsatz und grobe Fahrlässigkeit sowie für Schäden aus der Verletzung von Leben, Körper oder Gesundheit. Bei leichter Fahrlässigkeit haften wir nur bei Verletzung wesentlicher Vertragspflichten und begrenzt auf den vorhersehbaren, vertragstypischen Schaden. Die gesetzlichen Gewährleistungsrechte bleiben unberührt.</p>' +
+      '<h3>10. Schlussbestimmungen</h3><p>Es gilt deutsches Recht. Gegenüber Verbrauchern gilt diese Rechtswahl nur, soweit dadurch nicht zwingende Schutzvorschriften des Staates entzogen werden, in dem sie ihren gewöhnlichen Aufenthalt haben.</p>' +
+      '<p class="muted">Stand: ' + escHtml(CONFIG.datenschutzStand || '') + '</p>';
+    document.getElementById('withdrawal-body').innerHTML =
+      '<h3>Widerrufsrecht</h3><p>Du hast das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.</p>' +
+      '<p>Um dein Widerrufsrecht auszuüben, musst du uns (' + kontaktW + ') mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über deinen Entschluss, diesen Vertrag zu widerrufen, informieren. Du kannst dafür das unten stehende Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Zur Wahrung der Widerrufsfrist reicht es aus, dass du die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absendest.</p>' +
+      '<h3>Folgen des Widerrufs</h3><p>Wenn du diesen Vertrag widerrufst, haben wir dir alle Zahlungen, die wir von dir erhalten haben, unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über deinen Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das du bei der ursprünglichen Transaktion eingesetzt hast, es sei denn, mit dir wurde ausdrücklich etwas anderes vereinbart. In keinem Fall werden dir wegen dieser Rückzahlung Entgelte berechnet.</p>' +
+      '<h3>Vorzeitiges Erlöschen des Widerrufsrechts</h3><p>Das Widerrufsrecht erlischt bei einem Vertrag über die Bereitstellung von nicht auf einem körperlichen Datenträger befindlichen digitalen Inhalten, wenn wir mit der Ausführung des Vertrags begonnen haben, nachdem du ausdrücklich zugestimmt hast, dass wir mit der Ausführung vor Ablauf der Widerrufsfrist beginnen, du deine Kenntnis davon bestätigt hast, dass du durch deine Zustimmung mit Beginn der Ausführung dein Widerrufsrecht verlierst, und wir dir eine Bestätigung des Vertrags zur Verfügung gestellt haben.</p>' +
+      '<h3>Muster-Widerrufsformular</h3><p>Wenn du den Vertrag widerrufen willst, dann fülle bitte dieses Formular aus und sende es zurück.</p>' +
+      '<p>An ' + kontaktW + ':<br>Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über die Bereitstellung der folgenden digitalen Inhalte (*)/die Erbringung der folgenden Dienstleistung (*)<br>Bestellt am (*)/erhalten am (*)<br>Name des/der Verbraucher(s)<br>Anschrift des/der Verbraucher(s)<br>Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)<br>Datum<br>(*) Unzutreffendes streichen.</p>';
+    document.getElementById('info-terms').hidden = false;
+    document.getElementById('info-withdrawal').hidden = false;
+  }
 
   const LIBS = [
     ['three.js r128 (Startbildschirm)', 'three.js-Autoren', 'MIT', 'vendor/three/LICENSE.txt'],
