@@ -1,0 +1,29 @@
+/* Prüfstand – Reaktionstest (Klassen mit „rt-“) */
+.rt-stage{
+  position:relative; display:grid; place-items:center; height:clamp(220px, calc(100svh - var(--top) - 330px), 380px);
+  border-radius: var(--r-lg); border:1px solid var(--border-strong); background: var(--surface); cursor:pointer; user-select:none; -webkit-user-select:none;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent; outline:none; transition: background-color .08s linear;
+}
+.rt-stage:focus-visible{ box-shadow: 0 0 0 3px var(--primary-ring); }
+.rt-label{ position:absolute; inset:auto 0 50%; transform:translateY(50%); margin:0; text-align:center; font-size:calc(22px * var(--fs)); font-weight:700; letter-spacing:-.01em; color: var(--text-3); pointer-events:none; }
+.rt-stage[data-s="wait"] .rt-label{ font-size:calc(18px * var(--fs)); font-weight:600; }
+.rt-stage[data-s="go"]{ background:#16A34A; border-color:#16A34A; }
+.rt-stage[data-s="go"] .rt-label{ color:#fff; font-size:calc(34px * var(--fs)); }
+.rt-stage[data-s="early"]{ background: var(--danger-50); border-color: var(--danger); }
+.rt-stage[data-s="early"] .rt-label{ color: var(--danger-text); }
+.rt-stage[data-s="done"] .rt-label{ color: var(--text); font-size:calc(40px * var(--fs)); font-variant-numeric: tabular-nums; }
+.rt-stage[data-s="miss"]{ border-color: var(--danger); }
+.rt-stim{ width:0; height:0; }
+.rt-stim.arrow{ width:132px; height:132px; color: var(--text); }
+.rt-stim.arrow svg{ width:100%; height:100%; }
+.rt-stim.dot{ width:128px; height:128px; border-radius:50%; }
+.rt-stim.dot.go{ background:#16A34A; }
+.rt-stim.dot.stop{ background:#DC2626; }
+.rt-choice{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+.rt-side{
+  font: inherit; display:flex; align-items:center; justify-content:center; gap:10px; min-height:72px; border-radius: var(--r-lg);
+  border:1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size:calc(16px * var(--fs)); font-weight:600; cursor:pointer;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; box-shadow: var(--shadow-sm);
+}
+.rt-side:active{ background: var(--surface-2); }
+.rt-side svg{ width:28px; height:28px; }

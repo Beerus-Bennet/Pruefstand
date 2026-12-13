@@ -36,5 +36,60 @@ self.TESTS = [
     files: ['tests/farbsehen/farbsehen.css', 'tests/farbsehen/farbsehen.js'],
     // Zweckbestimmung – erscheint unter Info & Rechtliches → Hinweise zu den Tests
     hinweis: 'Der Farbsehtest ist ein Selbsttest zur Orientierung und Unterhaltung. Er stellt keine Diagnose und ersetzt keine Untersuchung beim Augenarzt oder Optiker. Bildschirme zeigen Farben unterschiedlich an, Ergebnisse können daher abweichen. Für Führerschein, Berufseignung oder andere amtliche Zwecke ist er nicht geeignet. Alle Tafeln werden bei jedem Durchlauf neu auf dem Gerät berechnet; Abbildungen anderer Farbtests werden nicht verwendet.'
+  },
+  {
+    id: 'reaktion',
+    name: 'Reaktion',
+    titel: 'Reaktionstest',
+    desc: 'Einfache Reaktion, Wahlreaktion und Hemmung – auf die Millisekunde gemessen.',
+    dauer: 'ca. 2 Min.',
+    umfang: '40 Durchgänge',
+    icon: '<path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/>',
+    files: ['tests/gemeinsam/gemeinsam.css', 'tests/gemeinsam/gemeinsam.js', 'tests/reaktion/reaktion.css', 'tests/reaktion/reaktion.js'],
+    hinweis: 'Der Reaktionstest dient der Unterhaltung und Selbsteinschätzung. Bildschirm, Eingabegerät und Browser verzögern jede Messung um einige Millisekunden; Ergebnisse verschiedener Geräte sind daher nur eingeschränkt vergleichbar. Er ist keine medizinische, arbeits- oder verkehrspsychologische Untersuchung und sagt nichts über die Fahrtauglichkeit aus.'
+  },
+  {
+    id: 'gedaechtnis',
+    name: 'Gedächtnis',
+    titel: 'Gedächtnistest',
+    desc: 'Zahlen- und Blockspanne und das Wiedererkennen gelernter Wörter.',
+    dauer: 'ca. 6 Min.',
+    umfang: '4 Teile',
+    icon: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13.5v6M13.5 16.5h6"/>',
+    files: ['tests/gemeinsam/gemeinsam.css', 'tests/gemeinsam/gemeinsam.js', 'tests/gedaechtnis/gedaechtnis.css', 'tests/gedaechtnis/gedaechtnis.js'],
+    hinweis: 'Der Gedächtnistest dient der Unterhaltung und Selbsteinschätzung. Die Einordnung beruht auf groben Durchschnittswerten Erwachsener und ist nicht normiert. Er ist keine neuropsychologische Untersuchung und eignet sich nicht, um Gedächtnisstörungen oder Demenz zu erkennen oder auszuschließen. Alle Aufgaben wurden eigens entwickelt.'
+  },
+  {
+    id: 'hoeren',
+    name: 'Hören',
+    titel: 'Hörtest',
+    desc: 'Hörschwelle beider Ohren bei fünf Tonhöhen und deine obere Hörgrenze. Mit Kopfhörern.',
+    dauer: 'ca. 4 Min.',
+    umfang: '14 Messungen',
+    icon: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.5"/>',
+    files: ['tests/gemeinsam/gemeinsam.css', 'tests/gemeinsam/gemeinsam.js', 'tests/hoeren/hoeren.css', 'tests/hoeren/hoeren.js'],
+    hinweis: 'Der Hörtest ist ein Selbsttest zur Orientierung. Weil Gerät und Kopfhörer nicht kalibriert sind, misst er keine Hörverluste in Dezibel, sondern vergleicht die Ohren und Tonhöhen untereinander. Er stellt keine Diagnose und ersetzt keine Untersuchung beim HNO-Arzt oder Hörakustiker. Bitte mit geringer Lautstärke beginnen und bei Unbehagen abbrechen.'
+  },
+  {
+    id: 'wissen',
+    name: 'Wissen',
+    titel: 'Allgemeinwissen',
+    desc: '20 Fragen aus Geschichte, Geografie, Wissenschaft, Kultur, Politik und Sport.',
+    dauer: 'ca. 6 Min.',
+    umfang: '20 Fragen',
+    icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+    files: ['tests/gemeinsam/gemeinsam.css', 'tests/gemeinsam/gemeinsam.js', 'tests/wissen/wissen.js'],
+    hinweis: 'Das Allgemeinwissensquiz dient der Unterhaltung. Der Wissenswert gibt den Anteil richtiger Antworten an, schwere Fragen zählen stärker; er ist kein normierter Test. Alle Fragen wurden eigens formuliert.'
+  },
+  {
+    id: 'biologie',
+    name: 'Biologie',
+    titel: 'Biologietest',
+    desc: '20 Fragen von der Zelle über Genetik und den menschlichen Körper bis zur Ökologie.',
+    dauer: 'ca. 6 Min.',
+    umfang: '20 Fragen',
+    icon: '<path d="M5 20c0-9.5 5.5-15 15-15 0 9.5-5.5 15-15 15z"/><path d="M5 20 14.5 10.5"/>',
+    files: ['tests/gemeinsam/gemeinsam.css', 'tests/gemeinsam/gemeinsam.js', 'tests/biologie/biologie.js'],
+    hinweis: 'Der Biologietest dient der Unterhaltung und Selbsteinschätzung. Der Wissenswert gibt den Anteil richtiger Antworten an, schwere Fragen zählen stärker; er ist kein normierter Test und keine Schulnote. Alle Fragen wurden eigens formuliert.'
   }
 ];
