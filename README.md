@@ -7,7 +7,7 @@ Eine Website mit sieben Tests im Browser:
 - **Reaktionstest** – einfache Reaktion, Wahlreaktion mit Pfeilen in 8 Richtungen, Farbregeln mit verschieden großen Kreisen (Grün einmal, Rot nicht, Blau doppelt tippen, Gelb halten bis „Stopp“) und Ablenkung durch Nachbarpfeile, 64 Durchgänge, Werte in Millisekunden.
 - **Gedächtnistest** – Zahlenspanne vorwärts und rückwärts, Blockspanne (4×4-Raster) und Wiedererkennen von 12 gelernten Wörtern (Wortpool 92).
 - **Hörtest** – Hörschwelle je Ohr bei 0,5 bis 8 kHz, obere Hörgrenze und Tonhöhenunterscheidung (adaptiv, 12 Durchgänge), Töne live per Web Audio (Kopfhörer nötig).
-- **Allgemeinwissen** und **Biologie** – je 24 Fragen aus einem Pool von 246 bzw. 242, sechs Themenbereiche, 25 Sekunden je Frage.
+- **Allgemeinwissen** und **Biologie** – je 20 Fragen aus einem Pool von 306 bzw. 305, sechs Themenbereiche, 25 Sekunden je Frage.
 
 Vor dem ersten Test geben Teilnehmer einen Namen an und bestätigen Datenschutz und Mindestalter. Nach jedem abgeschlossenen Test gehen Name, Ergebnis und Antworten an eine Supabase-Datenbank, die **nur der Betreiber** lesen kann – in der Admin-Ansicht unter `/admin/`.
 

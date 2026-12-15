@@ -1,7 +1,7 @@
 /* ============================================================
    Prüfstand – Biologietest
    ------------------------------------------------------------
-   24 Fragen je Durchgang aus einem Pool von 242, aus sechs Bereichen, je Bereich
+   20 Fragen je Durchgang aus einem Pool von 305, aus sechs Bereichen, je Bereich
    möglichst eine leichte, mittlere und schwere Frage. Bereits gestellte Fragen
    kommen erst wieder, wenn der Pool aufgebraucht ist. Ablauf in tests/gemeinsam/gemeinsam.js.
    Format: [Bereich, Stufe 1–3, Frage, richtige Antwort, drei falsche Antworten]
@@ -257,16 +257,79 @@ const FRAGEN = [
   ['arten', 3, 'Welche dieser Pflanzen gehört zu den Gräsern?', 'Bambus', 'Bananenstaude', 'Kaktus', 'Farn'],
   ['arten', 3, 'Wie nennt man die Kartoffel botanisch?', 'Sprossknolle', 'Wurzelknolle', 'Zwiebel', 'Beere'],
   ['arten', 3, 'Aus wie vielen Abschnitten besteht der Magen eines Rindes?', '4', '1', '2', '3'],
-  ['arten', 3, 'Welches gasförmige Pflanzenhormon lässt Früchte reifen?', 'Ethylen', 'Auxin', 'Cytokinin', 'Gibberellin']
+  ['arten', 3, 'Welches gasförmige Pflanzenhormon lässt Früchte reifen?', 'Ethylen', 'Auxin', 'Cytokinin', 'Gibberellin'],
+  ['zelle', 1, 'Wie nennt man Lebewesen, die aus vielen Zellen bestehen?', 'Vielzeller', 'Einzeller', 'Bakterien', 'Viren'],
+  ['zelle', 1, 'Wie nennt man die männlichen Keimzellen?', 'Samenzellen (Spermien)', 'Eizellen', 'Blutzellen', 'Stammzellen'],
+  ['zelle', 1, 'Aus wie vielen Zellen besteht ein Bakterium?', 'Aus einer', 'Aus zwei', 'Aus etwa hundert', 'Aus Millionen'],
+  ['zelle', 2, 'Welche Form haben menschliche rote Blutkörperchen?', 'Scheibenförmig, in der Mitte eingedellt', 'Kugelrund', 'Sternförmig', 'Lang und fadenförmig'],
+  ['zelle', 2, 'Wie heißt die Zelle, die bei der Verschmelzung von Ei- und Samenzelle entsteht?', 'Zygote', 'Gamete', 'Stammzelle', 'Spore'],
+  ['zelle', 2, 'Warum zählen Viren meist nicht zu den Lebewesen?', 'Sie haben keinen eigenen Stoffwechsel und vermehren sich nur in Wirtszellen', 'Sie sind zu klein, um sie zu sehen', 'Sie enthalten keine Erbinformation', 'Sie bestehen nur aus Fett'],
+  ['zelle', 2, 'Wie nennt man die einzelligen Verbreitungseinheiten von Pilzen, Moosen und Farnen?', 'Sporen', 'Samen', 'Pollen', 'Knospen'],
+  ['zelle', 3, 'Wer prägte im 17. Jahrhundert den Begriff „Zelle“, als er Kork unter dem Mikroskop betrachtete?', 'Robert Hooke', 'Antoni van Leeuwenhoek', 'Robert Koch', 'Louis Pasteur'],
+  ['zelle', 3, 'Welche Organellen besitzen neben dem Zellkern eine eigene DNA?', 'Mitochondrien und Chloroplasten', 'Ribosomen und Lysosomen', 'Golgi-Apparat und Vakuole', 'Zentriolen und Cytoskelett'],
+  ['zelle', 3, 'Welche Zellen des menschlichen Körpers haben im reifen Zustand keinen Zellkern?', 'Rote Blutkörperchen', 'Nervenzellen', 'Muskelzellen', 'Leberzellen'],
+  ['genetik', 1, 'Wie heißt das Teilgebiet der Biologie, das sich mit der Vererbung beschäftigt?', 'Genetik', 'Ökologie', 'Botanik', 'Zoologie'],
+  ['genetik', 1, 'Wie nennt man die gezielte Kreuzung von Tieren oder Pflanzen, um gewünschte Eigenschaften zu erhalten?', 'Züchtung', 'Mutation', 'Klonen', 'Impfung'],
+  ['genetik', 1, 'Wie nennt man Zwillinge, die aus zwei verschiedenen befruchteten Eizellen entstehen?', 'Zweieiige Zwillinge', 'Eineiige Zwillinge', 'Siamesische Zwillinge', 'Klone'],
+  ['genetik', 2, 'Wie viele Chromosomen enthält eine menschliche Ei- oder Samenzelle?', '23', '46', '22', '44'],
+  ['genetik', 2, 'Wie heißt die Kreuzung aus Pferdestute und Eselhengst?', 'Maultier', 'Maulesel', 'Zebroid', 'Pony'],
+  ['genetik', 2, 'Wie nennt man den Aufbau eines Proteins an den Ribosomen nach der Vorlage der mRNA?', 'Translation', 'Transkription', 'Replikation', 'Mutation'],
+  ['genetik', 2, 'Wie nennt man ein Lebewesen mit zwei verschiedenen Allelen für ein Merkmal?', 'Mischerbig (heterozygot)', 'Reinerbig (homozygot)', 'Haploid', 'Polyploid'],
+  ['genetik', 2, 'Wie viele verschiedene Basen kommen in der DNA vor?', '4', '2', '3', '20'],
+  ['genetik', 3, 'Wer veröffentlichte 1953 das Doppelhelix-Modell der DNA?', 'James Watson und Francis Crick', 'Gregor Mendel und Charles Darwin', 'Robert Koch und Louis Pasteur', 'Max Planck und Niels Bohr'],
+  ['genetik', 3, 'Wie nennt man Zellen oder Lebewesen mit mehr als zwei vollständigen Chromosomensätzen?', 'Polyploid', 'Haploid', 'Diploid', 'Aneuploid'],
+  ['genetik', 3, 'Wie hieß das Schaf, das 1996 als erstes Säugetier aus einer Körperzelle eines erwachsenen Tieres geklont wurde?', 'Dolly', 'Molly', 'Polly', 'Daisy'],
+  ['mensch', 1, 'Welcher Teil des Körpers wird vom Schädel geschützt?', 'Das Gehirn', 'Das Herz', 'Die Lunge', 'Das Rückenmark'],
+  ['mensch', 1, 'Welche Blutzellen bekämpfen vor allem Krankheitserreger?', 'Weiße Blutkörperchen', 'Rote Blutkörperchen', 'Blutplättchen', 'Hautzellen'],
+  ['mensch', 1, 'In welches Organ gelangt die Nahrung direkt nach der Speiseröhre?', 'In den Magen', 'In den Dünndarm', 'In die Leber', 'In die Lunge'],
+  ['mensch', 1, 'Wie viele Lungenflügel hat der Mensch?', '2', '1', '3', '4'],
+  ['mensch', 2, 'Welche Nährstoffe sind die wichtigste schnelle Energiequelle des Körpers?', 'Kohlenhydrate', 'Vitamine', 'Mineralstoffe', 'Ballaststoffe'],
+  ['mensch', 2, 'Für welches Vitamin sind Zitrusfrüchte besonders bekannt?', 'Vitamin C', 'Vitamin D', 'Vitamin B12', 'Vitamin K'],
+  ['mensch', 2, 'Wie nennt man den Teil des Nervensystems, der aus Gehirn und Rückenmark besteht?', 'Zentralnervensystem', 'Vegetatives Nervensystem', 'Peripheres Nervensystem', 'Lymphsystem'],
+  ['mensch', 2, 'Wie heißt der rote Blutfarbstoff, der in den roten Blutkörperchen den Sauerstoff bindet?', 'Hämoglobin', 'Myoglobin', 'Kollagen', 'Keratin'],
+  ['mensch', 3, 'Welche Drüse am Hals bildet Hormone, die den Grundumsatz des Körpers steigern?', 'Die Schilddrüse', 'Die Nebenniere', 'Die Hirnanhangsdrüse', 'Die Thymusdrüse'],
+  ['mensch', 3, 'Welches ist das größte Gelenk des menschlichen Körpers?', 'Das Kniegelenk', 'Das Hüftgelenk', 'Das Schultergelenk', 'Das Ellenbogengelenk'],
+  ['mensch', 3, 'Wo werden beim Erwachsenen die Blutzellen hauptsächlich gebildet?', 'Im roten Knochenmark', 'In der Leber', 'In der Milz', 'Im Herzen'],
+  ['oekologie', 1, 'Welche Tiere lockern und durchmischen den Boden, indem sie Erde und Pflanzenreste fressen?', 'Regenwürmer', 'Ameisen', 'Maulwürfe', 'Schnecken'],
+  ['oekologie', 1, 'Welcher Lebensraum an der Nordseeküste ist von Ebbe und Flut geprägt?', 'Das Wattenmeer', 'Der Bergwald', 'Die Heide', 'Das Hochmoor'],
+  ['oekologie', 1, 'Wie heißt der immergrüne, warme und sehr regenreiche Wald am Amazonas?', 'Tropischer Regenwald', 'Savanne', 'Taiga', 'Steppe'],
+  ['oekologie', 2, 'Wie nennt man die baumlose Kältesteppe im hohen Norden?', 'Tundra', 'Taiga', 'Savanne', 'Prärie'],
+  ['oekologie', 2, 'Wie nennt man die Gesamtheit der winzigen Lebewesen, die im Wasser treiben und kaum selbst schwimmen können?', 'Plankton', 'Nekton', 'Benthos', 'Biofilm'],
+  ['oekologie', 2, 'Was bedeutete „Nachhaltigkeit“ ursprünglich in der Forstwirtschaft?', 'Nicht mehr Holz zu schlagen, als nachwächst', 'Möglichst viel Holz auf einmal zu ernten', 'Nur Nadelbäume zu pflanzen', 'Den Wald ganz unberührt zu lassen'],
+  ['oekologie', 2, 'Wie nennt man den Wettbewerb verschiedener Arten um dieselben Ressourcen?', 'Zwischenartliche Konkurrenz', 'Symbiose', 'Parasitismus', 'Kommensalismus'],
+  ['oekologie', 3, 'Wie nennt man eine Beziehung, bei der ein Partner profitiert und der andere weder Nutzen noch Schaden hat?', 'Kommensalismus', 'Mutualismus', 'Parasitismus', 'Amensalismus'],
+  ['oekologie', 3, 'Was besagt die Allensche Regel?', 'Gleichwarme Tiere haben in kalten Gebieten kleinere Körperanhänge wie Ohren und Schwanz', 'Gleichwarme Tiere sind in kalten Gebieten größer als nahe Verwandte in warmen Gebieten', 'In warmen Gebieten leben mehr Arten als in kalten', 'Räuber- und Beutezahlen schwanken zeitversetzt'],
+  ['oekologie', 3, 'Wie nennt man Umweltfaktoren, die von anderen Lebewesen ausgehen, etwa Fressfeinde oder Konkurrenten?', 'Biotische Faktoren', 'Abiotische Faktoren', 'Limitierende Faktoren', 'Klimafaktoren'],
+  ['oekologie', 3, 'Wie nennt man die Anreicherung schwer abbaubarer Schadstoffe von Stufe zu Stufe der Nahrungskette?', 'Biomagnifikation', 'Eutrophierung', 'Sukzession', 'Mineralisierung'],
+  ['evolution', 1, 'Zu welcher Tiergruppe gehören Pinguine?', 'Vögel', 'Säugetiere', 'Fische', 'Reptilien'],
+  ['evolution', 1, 'Welches dieser Tiere ist ein wirbelloses Tier?', 'Schnecke', 'Frosch', 'Eidechse', 'Forelle'],
+  ['evolution', 1, 'Wie nennt man Säugetiere, deren Junge sich nach der Geburt in einem Beutel weiterentwickeln?', 'Beuteltiere', 'Kloakentiere', 'Nagetiere', 'Huftiere'],
+  ['evolution', 2, 'Welches ausgestorbene Rüsseltier der Eiszeit hatte ein dichtes, langes Fell?', 'Wollhaarmammut', 'Säbelzahnkatze', 'Riesenfaultier', 'Höhlenbär'],
+  ['evolution', 2, 'Auf welcher Inselgruppe beobachtete Darwin unterschiedliche Finken und Riesenschildkröten?', 'Galapagosinseln', 'Kanarische Inseln', 'Hawaii', 'Madagaskar'],
+  ['evolution', 2, 'Wie heißt das Teilgebiet der Biologie, das Lebewesen nach ihrer Verwandtschaft ordnet?', 'Systematik', 'Ökologie', 'Physiologie', 'Ethologie'],
+  ['evolution', 3, 'Wie nennt man die wechselseitige Anpassung zweier Arten aneinander, etwa von Blüten und ihren Bestäubern?', 'Koevolution', 'Gendrift', 'Konvergenz', 'Isolation'],
+  ['evolution', 3, 'Welchen Spitznamen trägt das rund 3,2 Millionen Jahre alte Australopithecus-Skelett aus Äthiopien?', 'Lucy', 'Ötzi', 'Toumaï', 'Turkana Boy'],
+  ['evolution', 3, 'Welcher Fisch galt lange als ausgestorben und wurde 1938 lebend vor Südafrika entdeckt?', 'Quastenflosser', 'Lungenfisch', 'Stör', 'Pfeilhecht'],
+  ['evolution', 3, 'Welche Form der Selektion erklärt auffällige Merkmale wie das Rad des Pfaus?', 'Sexuelle Selektion', 'Künstliche Selektion', 'Gendrift', 'Stabilisierende Selektion'],
+  ['arten', 1, 'Was speichern Kamele in ihren Höckern?', 'Fett', 'Wasser', 'Milch', 'Luft'],
+  ['arten', 1, 'Wie heißt die Larve eines Frosches?', 'Kaulquappe', 'Made', 'Engerling', 'Raupe'],
+  ['arten', 1, 'Welches Tier baut Dämme aus Ästen und Baumstämmen in Bächen und Flüssen?', 'Biber', 'Fischotter', 'Bisamratte', 'Dachs'],
+  ['arten', 2, 'Welcher heimische Nadelbaum wirft seine Nadeln im Herbst ab?', 'Lärche', 'Fichte', 'Kiefer', 'Tanne'],
+  ['arten', 2, 'Welcher Vogel legt seine Eier in die Nester anderer Vögel?', 'Kuckuck', 'Elster', 'Rotkehlchen', 'Haussperling'],
+  ['arten', 2, 'Welche Säugetiere können als einzige aktiv fliegen?', 'Fledertiere', 'Flughörnchen', 'Gleitbeutler', 'Riesengleiter'],
+  ['arten', 2, 'Welches dieser Tiere kann bei Gefahr seinen Schwanz abwerfen?', 'Eidechse', 'Schlange', 'Frosch', 'Igel'],
+  ['arten', 3, 'Welcher Pilz verursacht in Mitteleuropa die meisten tödlichen Pilzvergiftungen?', 'Grüner Knollenblätterpilz', 'Fliegenpilz', 'Satansröhrling', 'Kahler Krempling'],
+  ['arten', 3, 'Wie nennt man mehrjährige Pflanzen, die nicht verholzen und jedes Jahr neu austreiben?', 'Stauden', 'Sträucher', 'Einjährige', 'Lianen'],
+  ['arten', 3, 'Wie heißt der Haarkranz, mit dem Löwenzahnfrüchte durch die Luft schweben?', 'Pappus', 'Granne', 'Kapsel', 'Hülse']
 ];
 TestHub.define('biologie', {
   mount(panel, ctx){
     this._v = PT.quiz(panel, ctx, {
-      key: 'bio', fragen: FRAGEN, proRunde: 24, zeit: 25,
+      key: 'bio', fragen: FRAGEN, proRunde: 20, zeit: 25,
       bereiche: { zelle: 'Zellbiologie', genetik: 'Genetik', mensch: 'Mensch und Körper', oekologie: 'Ökologie', evolution: 'Evolution und Systematik', arten: 'Pflanzen und Tiere' },
       intro: {
         sub: 'Wie gut kennst du dich in der Biologie aus? Du bekommst Fragen von der Zelle bis zum Ökosystem, von leicht bis schwer. Am Ende siehst du deinen Wissenswert, deine Stärken und alle Lösungen.',
-        wie: ['Jeder Durchgang stellt 24 Fragen aus einem Pool von ' + FRAGEN.length + ', aus jedem der sechs Bereiche ungefähr gleich viele. Fragen, die du schon hattest, kommen erst wieder, wenn alle anderen gestellt wurden.',
+        wie: ['Jeder Durchgang stellt 20 Fragen aus einem Pool von ' + FRAGEN.length + ', aus jedem der sechs Bereiche ungefähr gleich viele. Fragen, die du schon hattest, kommen erst wieder, wenn alle anderen gestellt wurden.',
           'Leichte Fragen zählen einfach, mittlere 1,5-fach und schwere doppelt. Daraus entsteht dein Wissenswert von 0 bis 100.']
       }
     });

@@ -1,7 +1,7 @@
 /* ============================================================
    Prüfstand – Allgemeinwissen
    ------------------------------------------------------------
-   24 Fragen je Durchgang aus einem Pool von 246, aus sechs Bereichen, je Bereich
+   20 Fragen je Durchgang aus einem Pool von 306, aus sechs Bereichen, je Bereich
    möglichst eine leichte, mittlere und schwere Frage. Ablauf in tests/gemeinsam/gemeinsam.js.
    Format: [Bereich, Stufe 1–3, Frage, richtige Antwort, drei falsche Antworten]
    Bitte nur zeitlose Fragen aufnehmen (keine „aktuellen“ Rekorde, Amtsinhaber, Titelzahlen).
@@ -261,16 +261,76 @@ const FRAGEN = [
   ['sport', 3, 'In welcher Sportart gibt es die Positionen „Pitcher“ und „Catcher“?', 'Baseball', 'Cricket', 'American Football', 'Lacrosse'],
   ['sport', 3, 'Wie breit ist ein Fußballtor?', '7,32 m', '6 m', '8 m', '7,50 m'],
   ['sport', 3, 'Wie viele Sekunden hat ein Basketballteam nach FIBA-Regeln höchstens für einen Angriff?', '24', '30', '20', '35'],
-  ['sport', 3, 'Wie viele Spieler einer Mannschaft stehen beim Cricket gleichzeitig auf dem Feld?', '11', '9', '12', '13']
+  ['sport', 3, 'Wie viele Spieler einer Mannschaft stehen beim Cricket gleichzeitig auf dem Feld?', '11', '9', '12', '13'],
+  ['geschichte', 1, 'Welche Stadt war von 1961 bis 1989 durch eine Mauer geteilt?', 'Berlin', 'Wien', 'Bonn', 'Prag'],
+  ['geschichte', 1, 'Wer flog 1961 als erster Mensch ins Weltall?', 'Juri Gagarin', 'Neil Armstrong', 'Walentina Tereschkowa', 'Alan Shepard'],
+  ['geschichte', 1, 'Wie nennt man die Epoche zwischen Antike und Neuzeit?', 'Mittelalter', 'Steinzeit', 'Renaissance', 'Barock'],
+  ['geschichte', 2, 'Welcher Feldherr aus Karthago überquerte mit Kriegselefanten die Alpen?', 'Hannibal', 'Hamilkar', 'Scipio', 'Spartacus'],
+  ['geschichte', 2, 'Welches der sieben Weltwunder der Antike steht als einziges noch heute?', 'Die Pyramiden von Gizeh', 'Der Koloss von Rhodos', 'Der Leuchtturm von Alexandria', 'Die Hängenden Gärten von Babylon'],
+  ['geschichte', 2, 'Welcher Staat brachte 1957 mit „Sputnik 1“ den ersten künstlichen Satelliten in eine Erdumlaufbahn?', 'Die Sowjetunion', 'Die USA', 'China', 'Frankreich'],
+  ['geschichte', 2, 'Welcher 1919 unterzeichnete Vertrag regelte den Frieden zwischen Deutschland und den Siegermächten des Ersten Weltkriegs?', 'Der Versailler Vertrag', 'Der Westfälische Friede', 'Der Vertrag von Locarno', 'Der Frieden von Brest-Litowsk'],
+  ['geschichte', 3, 'Unter welcher Dynastie entstand der größte Teil der heute erhaltenen Chinesischen Mauer?', 'Ming-Dynastie', 'Han-Dynastie', 'Qing-Dynastie', 'Tang-Dynastie'],
+  ['geschichte', 3, 'Nach dem Tod welches Kaisers wurde das Römische Reich 395 n. Chr. dauerhaft in West und Ost geteilt?', 'Theodosius I.', 'Konstantin der Große', 'Diokletian', 'Justinian I.'],
+  ['geschichte', 3, 'Für welchen Pharao wurde die größte der Pyramiden von Gizeh errichtet?', 'Cheops', 'Chephren', 'Mykerinos', 'Ramses II.'],
+  ['geografie', 1, 'Was ist die Hauptstadt von Frankreich?', 'Paris', 'Lyon', 'Marseille', 'Nizza'],
+  ['geografie', 1, 'An welches Meer grenzt Deutschland außer an die Nordsee?', 'Ostsee', 'Mittelmeer', 'Schwarzes Meer', 'Adriatisches Meer'],
+  ['geografie', 1, 'Auf welchem Kontinent liegt Indien?', 'Asien', 'Afrika', 'Australien', 'Europa'],
+  ['geografie', 2, 'Was ist die Hauptstadt von Polen?', 'Warschau', 'Krakau', 'Danzig', 'Breslau'],
+  ['geografie', 2, 'Welcher Fluss fließt durch Paris?', 'Seine', 'Loire', 'Rhône', 'Garonne'],
+  ['geografie', 2, 'In welchem Land liegt die Stadt Marrakesch?', 'Marokko', 'Tunesien', 'Algerien', 'Ägypten'],
+  ['geografie', 2, 'Welches ist die größte Insel der Erde, wenn man Australien als Kontinent zählt?', 'Grönland', 'Neuguinea', 'Borneo', 'Madagaskar'],
+  ['geografie', 3, 'Welcher ist der tiefste See der Erde?', 'Baikalsee', 'Tanganjikasee', 'Kaspisches Meer', 'Lago Maggiore'],
+  ['geografie', 3, 'Welche beiden Staaten teilen sich den Titicacasee?', 'Peru und Bolivien', 'Chile und Argentinien', 'Bolivien und Brasilien', 'Peru und Ecuador'],
+  ['geografie', 3, 'Welches Land hat die meisten Einwohner Afrikas?', 'Nigeria', 'Ägypten', 'Äthiopien', 'Südafrika'],
+  ['wissenschaft', 1, 'Welcher Himmelskörper umkreist die Erde?', 'Der Mond', 'Die Sonne', 'Der Mars', 'Die Venus'],
+  ['wissenschaft', 1, 'Wie nennt man den Übergang eines Stoffes von flüssig zu fest?', 'Erstarren', 'Schmelzen', 'Verdampfen', 'Kondensieren'],
+  ['wissenschaft', 1, 'Mit welchem Gerät misst man die Temperatur?', 'Thermometer', 'Barometer', 'Hygrometer', 'Tachometer'],
+  ['wissenschaft', 2, 'Welche Farbe des sichtbaren Lichts hat die kürzeste Wellenlänge?', 'Violett', 'Rot', 'Grün', 'Gelb'],
+  ['wissenschaft', 2, 'Wer meldete 1876 in den USA das Telefon zum Patent an?', 'Alexander Graham Bell', 'Thomas Edison', 'Nikola Tesla', 'Guglielmo Marconi'],
+  ['wissenschaft', 2, 'Welches chemische Symbol hat Silber?', 'Ag', 'Au', 'Si', 'Sr'],
+  ['wissenschaft', 2, 'Wie heißt das positiv geladene Teilchen im Atomkern?', 'Proton', 'Neutron', 'Elektron', 'Photon'],
+  ['wissenschaft', 3, 'Welche physikalische Größe misst man in Pascal?', 'Druck', 'Energie', 'Leistung', 'Ladung'],
+  ['wissenschaft', 3, 'Wie nennt man den direkten Übergang eines Stoffes vom festen in den gasförmigen Zustand?', 'Sublimation', 'Kondensation', 'Verdunstung', 'Resublimation'],
+  ['wissenschaft', 3, 'Welches chemische Element hat die Ordnungszahl 1?', 'Wasserstoff', 'Helium', 'Lithium', 'Sauerstoff'],
+  ['kultur', 1, 'Wer schrieb die Geschichten über „Pippi Langstrumpf“?', 'Astrid Lindgren', 'Selma Lagerlöf', 'Michael Ende', 'Erich Kästner'],
+  ['kultur', 1, 'Welches dieser Instrumente hat schwarze und weiße Tasten?', 'Klavier', 'Geige', 'Harfe', 'Trompete'],
+  ['kultur', 1, 'Welcher in Salzburg geborene Komponist schrieb „Eine kleine Nachtmusik“?', 'Wolfgang Amadeus Mozart', 'Joseph Haydn', 'Franz Schubert', 'Johann Sebastian Bach'],
+  ['kultur', 2, 'Wer schrieb „Die Leiden des jungen Werthers“?', 'Johann Wolfgang von Goethe', 'Friedrich Schiller', 'Gotthold Ephraim Lessing', 'Theodor Fontane'],
+  ['kultur', 2, 'Wer schrieb „Die unendliche Geschichte“?', 'Michael Ende', 'Cornelia Funke', 'Otfried Preußler', 'Erich Kästner'],
+  ['kultur', 2, 'Welchem griechischen Dichter werden „Ilias“ und „Odyssee“ zugeschrieben?', 'Homer', 'Sophokles', 'Platon', 'Euripides'],
+  ['kultur', 2, 'Wer malte „Die Geburt der Venus“?', 'Sandro Botticelli', 'Tizian', 'Raffael', 'Caravaggio'],
+  ['kultur', 3, 'Wer schrieb den Roman „Der Zauberberg“?', 'Thomas Mann', 'Hermann Hesse', 'Robert Musil', 'Alfred Döblin'],
+  ['kultur', 3, 'Wer schrieb „Die Göttliche Komödie“?', 'Dante Alighieri', 'Francesco Petrarca', 'Giovanni Boccaccio', 'Torquato Tasso'],
+  ['kultur', 3, 'Wer komponierte die Oper „Carmen“?', 'Georges Bizet', 'Giuseppe Verdi', 'Giacomo Puccini', 'Jules Massenet'],
+  ['gesellschaft', 1, 'Wie nennt man das Geld, das Angestellte monatlich für ihre Arbeit bekommen?', 'Gehalt', 'Rente', 'Zins', 'Dividende'],
+  ['gesellschaft', 1, 'Wie heißt das gewählte Oberhaupt einer Stadt oder Gemeinde?', 'Bürgermeister', 'Landrat', 'Ministerpräsident', 'Bundesrat'],
+  ['gesellschaft', 1, 'Welche Steuer ist im Preis der meisten Waren im Laden bereits enthalten?', 'Mehrwertsteuer', 'Kfz-Steuer', 'Grundsteuer', 'Hundesteuer'],
+  ['gesellschaft', 2, 'In welcher Stadt hat die Europäische Kommission ihren Sitz?', 'Brüssel', 'Straßburg', 'Luxemburg', 'Frankfurt am Main'],
+  ['gesellschaft', 2, 'Wie nennt man einen Anteil an einem Unternehmen, den man an der Börse kaufen kann?', 'Aktie', 'Anleihe', 'Hypothek', 'Bürgschaft'],
+  ['gesellschaft', 2, 'Wie heißt die Staatsform, in der ein König oder eine Königin Staatsoberhaupt ist?', 'Monarchie', 'Republik', 'Diktatur', 'Oligarchie'],
+  ['gesellschaft', 2, 'Wie nennt man die Parteien im Parlament, die nicht an der Regierung beteiligt sind?', 'Opposition', 'Koalition', 'Fraktion', 'Kabinett'],
+  ['gesellschaft', 3, 'Was misst das Bruttoinlandsprodukt?', 'Den Wert aller in einem Land in einem Zeitraum erzeugten Waren und Dienstleistungen', 'Das gesamte Vermögen aller Einwohner', 'Die Schulden des Staates', 'Den Wert aller Exporte'],
+  ['gesellschaft', 3, 'Welcher Philosoph beschrieb die Gewaltenteilung in seinem Werk „Vom Geist der Gesetze“?', 'Montesquieu', 'John Locke', 'Jean-Jacques Rousseau', 'Thomas Hobbes'],
+  ['gesellschaft', 3, 'Wie nennt man den Zinssatz, den eine Bank für einen Kredit verlangt?', 'Sollzins', 'Habenzins', 'Leitzins', 'Dividende'],
+  ['sport', 1, 'In welchem Abstand finden die Olympischen Sommerspiele regulär statt?', 'Alle 4 Jahre', 'Alle 2 Jahre', 'Jedes Jahr', 'Alle 5 Jahre'],
+  ['sport', 1, 'In welcher Sportart gibt es Slalom und Abfahrt?', 'Ski alpin', 'Rudern', 'Leichtathletik', 'Bobsport'],
+  ['sport', 1, 'In welcher Disziplin überquert man mit Hilfe eines langen Stabes eine Latte?', 'Stabhochsprung', 'Hochsprung', 'Weitsprung', 'Hürdenlauf'],
+  ['sport', 2, 'Welche Augenzahl liegt bei einem gewöhnlichen Würfel der Sechs gegenüber?', '1', '2', '3', '4'],
+  ['sport', 2, 'Wie viele Löcher hat ein regulärer Golfplatz?', '18', '9', '12', '24'],
+  ['sport', 2, 'Aus welchen drei Disziplinen besteht ein Triathlon?', 'Schwimmen, Radfahren, Laufen', 'Laufen, Schießen, Schwimmen', 'Rudern, Radfahren, Laufen', 'Schwimmen, Reiten, Laufen'],
+  ['sport', 2, 'Wie viele Spieler einer Mannschaft stehen beim Eishockey gleichzeitig auf dem Eis, den Torwart eingeschlossen?', '6', '5', '7', '11'],
+  ['sport', 3, 'Wie heißt beim Schach der Zug, bei dem König und Turm gemeinsam bewegt werden?', 'Rochade', 'En passant', 'Gambit', 'Patt'],
+  ['sport', 3, 'Welche Kugel muss beim Poolbillard-Spiel „8-Ball“ als letzte versenkt werden?', 'Die schwarze 8', 'Die weiße Kugel', 'Die 1', 'Die 9'],
+  ['sport', 3, 'Wie viele Punkte ist beim Snooker die schwarze Kugel wert?', '7', '6', '5', '8']
 ];
 TestHub.define('wissen', {
   mount(panel, ctx){
     this._v = PT.quiz(panel, ctx, {
-      key: 'aw', fragen: FRAGEN, proRunde: 24, zeit: 25,
+      key: 'aw', fragen: FRAGEN, proRunde: 20, zeit: 25,
       bereiche: { geschichte: 'Geschichte', geografie: 'Geografie', wissenschaft: 'Naturwissenschaft und Technik', kultur: 'Kunst, Literatur und Musik', gesellschaft: 'Politik und Wirtschaft', sport: 'Sport und Alltag' },
       intro: {
         sub: 'Ein Querschnitt durch Geschichte, Geografie, Wissenschaft, Kultur, Politik und Sport. Die Fragen werden schwerer, je weiter du kommst. Am Ende siehst du deinen Wissenswert, deine stärksten Bereiche und alle Lösungen.',
-        wie: ['Jeder Durchgang stellt 24 Fragen aus einem Pool von ' + FRAGEN.length + ', aus jedem der sechs Bereiche ungefähr gleich viele. Fragen, die du schon hattest, kommen erst wieder, wenn alle anderen gestellt wurden.',
+        wie: ['Jeder Durchgang stellt 20 Fragen aus einem Pool von ' + FRAGEN.length + ', aus jedem der sechs Bereiche ungefähr gleich viele. Fragen, die du schon hattest, kommen erst wieder, wenn alle anderen gestellt wurden.',
           'Leichte Fragen zählen einfach, mittlere 1,5-fach und schwere doppelt. Daraus entsteht dein Wissenswert von 0 bis 100.']
       }
     });
