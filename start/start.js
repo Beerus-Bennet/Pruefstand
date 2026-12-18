@@ -62,14 +62,14 @@ host.innerHTML = `
     <div class="ik-dots"></div>
   </div>
 </div>
-<div id="ik-opened" hidden><div class="ik-zoom"><img alt=""></div></div>`;
+<div id="ik-opened" hidden><div class="ik-zoom"><img alt=""><img class="ik-zoom-blur" alt=""></div></div>`;
 
 const q = sel => host.querySelector(sel);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
 const wideMQ = matchMedia('(min-width: 1000px) and (min-height: 560px)');
 const appTheme = () => root.getAttribute('data-theme') || (darkMQ.matches ? 'dark' : 'light');
-const shot = id => `start/shots/${id}-${appTheme()}.webp`;
+const shot = (id, blur) => `start/shots/${id}-${appTheme()}${blur ? '-blur' : ''}.webp`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = t => 1 - Math.pow(1 - t, 3);
 const CARD_RATIO = 390 / 700;   // Bildschirmfoto oben angeschnitten: größer und besser lesbar
@@ -323,14 +323,22 @@ function replay(){
 }
 // Wischen: in beide Richtungen, mit Finger, Maus, Mausrad oder Tastatur
 {
-  let y0 = null, t0 = 0, dy = 0;
-  // Tippen auf „einfach wischen“ öffnet direkt (Pointer-Capture würde den Klick sonst schlucken)
-  splash.addEventListener('pointerdown', e => { if (revealed || e.target.closest('.ik-hint')) return; y0 = e.clientY; t0 = performance.now(); dy = 0; splash.setPointerCapture(e.pointerId); hello.style.transition = 'none'; hint.style.transition = 'none'; });
+  let y0 = null, t0 = 0, dy = 0, onHint = false;
+  // Wischen geht überall, auch auf „einfach wischen“. Ein bloßes Tippen darauf öffnet direkt
+  // (Pointer-Capture würde den Klick sonst schlucken, daher wird das Tippen hier selbst erkannt).
+  splash.addEventListener('pointerdown', e => {
+    if (revealed || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    onHint = !!e.target.closest('.ik-hint');
+    y0 = e.clientY; t0 = performance.now(); dy = 0;
+    try { splash.setPointerCapture(e.pointerId); } catch (_) {}
+    hello.style.transition = 'none'; hint.style.transition = 'none';
+  });
   splash.addEventListener('pointermove', e => { if (y0 === null) return; dy = e.clientY - y0; setDrag(dy); });
-  const end = () => {
+  const end = e => {
     if (y0 === null) return;
     const v = Math.abs(dy) / Math.max(1, performance.now() - t0);
     y0 = null;
+    if (onHint && Math.abs(dy) < 10 && e.type === 'pointerup') { reveal(); return; }
     if (Math.abs(dy) > innerHeight * 0.12 || (Math.abs(dy) > 30 && v > 0.45)) reveal();
     else {
       hello.style.transition = 'transform .5s cubic-bezier(.2,.8,.2,1), opacity .4s'; hint.style.transition = 'opacity .4s';
@@ -356,6 +364,7 @@ deck.innerHTML = MODES.map((m, i) => `
         <div class="ik-bob" style="animation-delay:${-i * 1.3}s">
           <button class="ik-device" type="button" data-i="${i}" aria-label="${m.name} öffnen">
             <img data-shot="${m.id}" alt="" decoding="async">
+            <span class="ik-cover" aria-hidden="true">${iconSvg(m)}<b>${escT(m.name)}</b></span>
             <span class="ik-shade"></span>
           </button>
         </div>
@@ -371,7 +380,16 @@ const dots = [...q('.ik-dots').children], listBtns = [...q('.ik-modelist').query
 const prevBtn = q('[data-ik="prev"]'), nextBtn = q('[data-ik="next"]');
 let box = { left: 0, top: 0 }, slideW = 1, lastScroll = -1;
 let shotsSet = false;
-function applyShots(){ shotsSet = true; deck.querySelectorAll('img[data-shot]').forEach(img => { img.src = shot(img.dataset.shot); }); }
+// Die Seiten zeigen nur ein verschwommenes Cover mit dem Testnamen; scharf wird der Inhalt erst beim Öffnen.
+// Fehlt das vorbereitete *-blur.webp (start/shots/verwischen.py), wird das scharfe Bild per CSS verwischt.
+function applyShots(){
+  shotsSet = true;
+  deck.querySelectorAll('img[data-shot]').forEach(img => {
+    img.classList.remove('ik-cssblur');
+    img.onerror = () => { img.onerror = null; img.classList.add('ik-cssblur'); img.src = shot(img.dataset.shot); };
+    img.src = shot(img.dataset.shot, true);
+  });
+}
 darkMQ.addEventListener('change', () => { if (shotsSet) applyShots(); });
 new MutationObserver(() => { if (shotsSet) applyShots(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
@@ -523,7 +541,7 @@ new ResizeObserver(sizeCards).observe(stage);
 wideMQ.addEventListener('change', sizeCards);
 
 /* ---------- Bereich öffnen: die Seite wächst auf den ganzen Bildschirm, dann übernimmt die echte App ---------- */
-const opened = q('#ik-opened'), zoom = q('.ik-zoom'), zoomImg = zoom.querySelector('img');
+const opened = q('#ik-opened'), zoom = q('.ik-zoom'), zoomImg = zoom.querySelector('img'), zoomBlur = q('.ik-zoom-blur');
 function targetRect(){
   const vw = innerWidth, vh = innerHeight;
   if (vw < 600) return { x: 0, y: 0, w: vw, h: vh, r: 0 };
@@ -538,6 +556,10 @@ function openMode(i){
   opening = true;
   const m = MODES[i], r = d.getBoundingClientRect();
   zoomImg.src = shot(m.id);
+  // beim Aufziehen wird das Cover scharf: das verschwommene Bild blendet über dem echten aus
+  zoomBlur.src = devices[i].querySelector('img').src;
+  zoomBlur.classList.toggle('ik-cssblur', devices[i].querySelector('img').classList.contains('ik-cssblur'));
+  zoomBlur.style.transition = 'none'; zoomBlur.style.opacity = '1';
   zoom.style.background = appTheme() === 'dark' ? '#0b1020' : '#f6f7fb';
   opened.hidden = false;
   zoom.style.transition = 'none';
@@ -546,9 +568,24 @@ function openMode(i){
   void zoom.offsetWidth;
   zoom.style.transition = reduce.matches ? 'none' : 'transform .55s cubic-bezier(.2,.8,.2,1), width .55s cubic-bezier(.2,.8,.2,1), height .55s cubic-bezier(.2,.8,.2,1), border-radius .55s';
   place(targetRect());
+  zoomBlur.style.transition = reduce.matches ? 'none' : 'opacity .45s ease .08s'; zoomBlur.style.opacity = '0';
   setTimeout(() => {
     if (typeof selectTab === 'function') selectTab(m.id);
-    hide(true, () => { opened.hidden = true; d.style.visibility = ''; opening = false; });
+    // Übergabe ohne Abdunkeln: die echte App liegt schon sichtbar unter dem Bild der Seite,
+    // der Startbildschirm drumherum verschwindet sofort und nur das Bild blendet in die App über.
+    root.classList.add('ik-handoff');
+    if (shellEl()) shellEl().inert = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      opened.style.transition = reduce.matches ? 'none' : 'opacity .35s ease';
+      opened.style.opacity = '0';
+      setTimeout(() => {
+        hide(false, () => {
+          root.classList.remove('ik-handoff');
+          opened.hidden = true; opened.style.transition = 'none'; opened.style.opacity = '';
+          d.style.visibility = ''; opening = false;
+        });
+      }, reduce.matches ? 0 : 360);
+    }));
   }, reduce.matches ? 0 : 560);
 }
 

@@ -6,6 +6,10 @@ html.intro-open #intro{display:block;position:fixed;inset:0;z-index:200;color-sc
 html.intro-open,html.intro-open body{overflow:hidden}
 html.intro-open .shell{visibility:hidden}
 #intro.ik-leaving{opacity:0;pointer-events:none}
+/* Öffnen einer Seite: App schon sichtbar, vom Startbildschirm bleibt nur das aufgezogene Bild, das dann ausblendet */
+html.ik-handoff.intro-open .shell{visibility:visible}
+html.ik-handoff #intro{background:transparent;pointer-events:none}
+html.ik-handoff #intro>:not(#ik-opened){visibility:hidden}
 /* Grundwerte ohne Gewicht (:where), damit die ik-Klassen sie überschreiben */
 :where(#intro *){box-sizing:border-box;min-width:0}
 #intro [hidden]{display:none!important}
@@ -25,7 +29,7 @@ html.intro-open .shell{visibility:hidden}
 .ik-welcome{font-size:clamp(44px,13vw,116px);margin:0;white-space:nowrap}
 .ik-welcome span{display:inline-block;animation:ik-rise 1s cubic-bezier(.2,.8,.2,1) both}
 .ik-sub{margin:16px 0 0;color:var(--muted);font-size:17px;animation:ik-fade 1s ease 1.1s both}
-.ik-hint{justify-self:center;margin:0 0 max(28px,env(safe-area-inset-bottom,0px));padding:14px 22px;border:0;background:none;color:var(--ink);cursor:pointer}
+.ik-hint{justify-self:center;touch-action:none;margin:0 0 max(28px,env(safe-area-inset-bottom,0px));padding:14px 22px;border:0;background:none;color:var(--ink);cursor:pointer}
 .ik-hint-in{display:grid;justify-items:center;gap:10px;opacity:0;animation:ik-fade .9s ease 2.1s forwards}
 .ik-hint b{font-weight:400;font-size:15px;letter-spacing:.01em;color:#dfe6ff}
 .ik-hint .ik-mouse{display:none}
@@ -67,6 +71,11 @@ html.intro-open .shell{visibility:hidden}
 .ik-device{position:relative;display:block;width:var(--cardW);height:var(--cardH);padding:0;border:0;background:#0b1020;border-radius:calc(var(--cardW)*.12);box-shadow:0 0 0 1px rgba(255,255,255,.18),0 0 0 calc(var(--cardW)*.022) #0d1222,0 0 0 calc(var(--cardW)*.027) rgba(255,255,255,.12),0 24px 50px rgba(0,0,0,.5),0 0 60px rgba(79,125,255,.18);cursor:pointer}
 .ik-device img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:inherit;display:block}
 .ik-device::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 30%);pointer-events:none}
+.ik-device{overflow:hidden}
+.ik-cover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:calc(var(--cardW)*.05);padding:0 8%;text-align:center;color:#fff;background:radial-gradient(closest-side,rgba(4,6,12,.45),rgba(4,6,12,.18)),rgba(8,12,28,.22);text-shadow:0 1px 12px rgba(0,0,0,.55);pointer-events:none}
+.ik-cover svg{width:calc(var(--cardW)*.2);height:calc(var(--cardW)*.2);filter:drop-shadow(0 1px 8px rgba(0,0,0,.5))}
+.ik-cover b{font-weight:700;font-size:calc(var(--cardW)*.12);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
+.ik-cssblur{filter:blur(14px) brightness(.85);transform:scale(1.12)}
 .ik-shade{position:absolute;inset:0;border-radius:inherit;background:#04060c;opacity:0;pointer-events:none;will-change:opacity}
 .ik-device:focus-visible{outline:2px solid var(--cyan);outline-offset:8px}
 .ik-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5}
@@ -112,6 +121,7 @@ html.intro-open .shell{visibility:hidden}
 /* ---------- Geöffneter Bereich ---------- */
 #ik-opened{position:fixed;inset:0;z-index:6;pointer-events:none}
 #ik-opened .ik-zoom{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#0b1020;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#ik-opened .ik-zoom .ik-zoom-blur{position:absolute;inset:0}
 #ik-opened .ik-zoom img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 @media (max-width:999px),(max-height:559px){
   .ik-pill{margin-top:max(8px,env(safe-area-inset-top,0px));padding:4px 4px 4px 6px;gap:6px}

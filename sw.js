@@ -4,7 +4,7 @@
    LIB_CACHE nur erhöhen, wenn sich Dateien in vendor/ ändern – dann werden sie neu geladen.
    Die Dateien der Tests kommen automatisch aus tests/tests.js. */
 importScripts('./tests/tests.js');
-const APP_VERSION = '1.4.4';
+const APP_VERSION = '1.4.6';
 const APP_CACHE = 'pruefstand-app-' + APP_VERSION;
 const LIB_CACHE = 'pruefstand-lib-1';
 const KEEP = [APP_CACHE, LIB_CACHE];
@@ -19,7 +19,7 @@ const APP_FILES = [
 ];
 // Dateien der Tests und Vorschaubilder der Bereiche (hell und dunkel)
 for (const t of TESTS) for (const f of (t.files || [])) if (!APP_FILES.includes('./' + f)) APP_FILES.push('./' + f);   // gemeinsame Dateien nur einmal
-for (const id of ['uebersicht', ...TESTS.map(t => t.id)]) for (const th of ['light', 'dark']) APP_FILES.push(`./start/shots/${id}-${th}.webp`);
+for (const id of ['uebersicht', ...TESTS.map(t => t.id)]) for (const th of ['light', 'dark']) APP_FILES.push(`./start/shots/${id}-${th}.webp`, `./start/shots/${id}-${th}-blur.webp`);
 
 const FONT_FILES = [];
 for (const w of [400, 500, 600, 700]) for (const s of ['latin', 'latin-ext']) FONT_FILES.push(`./vendor/fonts/inter-${s}-${w}-normal.woff2`);
