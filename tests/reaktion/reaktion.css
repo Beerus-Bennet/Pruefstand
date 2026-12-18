@@ -46,3 +46,6 @@
 .rt-stage.small{ height:clamp(170px, calc(100svh - var(--top) - 500px), 300px); }
 .rt-stage.small .rt-stim.arrow{ width:104px; height:104px; }
 .rt-pad8 .rt-dir{ aspect-ratio:auto; height:clamp(52px, 8svh, 68px); }
+/* Vor jedem Teil: erst lesen, dann per Tipp starten */
+.rt-stage[data-s="ready"]{ border-style:dashed; border-color: var(--primary); }
+.rt-stage[data-s="ready"] .rt-label{ color: var(--primary); font-size:calc(19px * var(--fs)); font-weight:600; padding:0 24px; line-height:1.35; }
