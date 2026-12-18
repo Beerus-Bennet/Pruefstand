@@ -4,7 +4,7 @@
    20 Aktionen in vier Teilen, jeder Teil beginnt erst nach einem Tipp („Bereit?“):
    1. Einfache Reaktion (5×): Fläche wird nach zufälliger Wartezeit grün – sofort tippen.
    2. Wahlreaktion (5×): Pfeil in eine von 8 Richtungen – passende Taste im 8-Richtungen-Feld drücken.
-   3. Farbregeln (6×): Kreise in wechselnder Größe. Grün = einmal tippen, Rot = nicht tippen,
+   3. Farbregeln (6×): Kreise in wechselnder Größe, Farbmischung und Reihenfolge je Versuch neu. Grün = einmal tippen, Rot = nicht tippen,
       Blau = doppelt tippen, Gelb = gedrückt halten, bis „Stopp“ erscheint, dann loslassen.
    4. Ablenkung (4×): fünf Pfeile, nur der mittlere zählt; die äußeren zeigen gleich oder entgegengesetzt.
    Jede Aktion bekommt 0–100 Punkte (richtig: 20 + bis zu 80 für Tempo, falsch: 0, Rot richtig gebremst: 100).
@@ -15,7 +15,7 @@
    ============================================================ */
 (() => {
 const N1 = 5, N2 = 5, N4 = 4, GO_WIN = 900, NOGO_WIN = 1100, DOUBLE_WIN = 450, RELEASE_WIN = 1500;
-// Teil 3: Anzahl je Farbe
+// Teil 3: Farben und Gesamtzahl (N3); je Versuch kommt jede Farbe mind. einmal vor, der Rest wird zufällig verteilt
 const F3 = { gruen: 2, rot: 2, blau: 1, gelb: 1 };
 const N3 = Object.values(F3).reduce((a, b) => a + b, 0);
 const FARBE = {
@@ -100,16 +100,57 @@ TestHub.define('reaktion', {
     let run = 0, t0 = 0, trials = [], cur = null, R = null;
     const TOTAL = N1 + N2 + N3 + N4;
 
-    // Plan der Durchgänge
-    function plan(){
+    // Plan der Durchgänge – bei jedem Versuch neu gemischt und nie genau wie der letzte Versuch
+    const LAST_KEY = 'pruefstand-reaktion-letzter-ablauf';
+    const rnd = n => Math.floor(Math.random() * n);
+    // Folge der Länge n aus 0..k-1: nie zweimal hintereinander dasselbe, kein Wert öfter als max
+    function folge(n, k, max){
+      for (let tries = 0; tries < 50; tries++) {
+        const out = [], cnt = Array(k).fill(0);
+        for (let i = 0; i < n; i++) {
+          const opts = [...Array(k).keys()].filter(v => v !== out[i - 1] && cnt[v] < max);
+          if (!opts.length) break;
+          const v = opts[rnd(opts.length)]; out.push(v); cnt[v]++;
+        }
+        if (out.length === n) return out;
+      }
+      return PT.shuffle([...Array(k).keys()]).slice(0, n);
+    }
+    function farben(){
+      // Anzahl je Farbe schwankt: jede Farbe mindestens einmal, der Rest zufällig
+      const keys = Object.keys(F3), cols = keys.slice();
+      while (cols.length < N3) cols.push(keys[rnd(keys.length)]);
+      for (let tries = 0; tries < 50; tries++) {
+        const c = PT.shuffle(cols);
+        // nicht mit Rot beginnen und keine Farbe dreimal hintereinander
+        if (c[0] !== 'rot' && !c.some((f, i) => i > 1 && f === c[i - 1] && f === c[i - 2])) return c;
+      }
+      return PT.shuffle(cols);
+    }
+    function entwurf(){
       const p = [];
       for (let k = 0; k < N1; k++) p.push({ teil: 1 });
-      PT.shuffle([...Array(8).keys()]).slice(0, N2).forEach(d => p.push({ teil: 2, dir: d }));
-      let cols = PT.shuffle(Object.entries(F3).flatMap(([f, n]) => Array(n).fill(f)));
-      const g = cols.indexOf('gruen'); cols.splice(g, 1); cols.unshift('gruen');   // erster Reiz immer Grün
-      cols.forEach(f => p.push({ teil: 3, farbe: f, groesse: Math.round(56 + Math.random() * 124) }));
-      PT.shuffle([...Array(N4).keys()].map(k => ({ dir: Math.floor(Math.random() * 8), gleich: k % 2 === 0 })))
-        .forEach(x => p.push({ teil: 4, dir: x.dir, gleich: x.gleich }));
+      folge(N2, 8, 2).forEach(d => p.push({ teil: 2, dir: d }));
+      farben().forEach(f => p.push({ teil: 3, farbe: f, groesse: Math.round(56 + Math.random() * 124) }));
+      // Ablenkung: mindestens einmal gleich und einmal entgegengesetzt, Rest zufällig
+      const gl = PT.shuffle([true, false].concat([...Array(N4 - 2)].map(() => Math.random() < 0.5)));
+      folge(N4, 8, 1).forEach((d, k) => p.push({ teil: 4, dir: d, gleich: gl[k] }));
+      return p;
+    }
+    const merkmal = q => q.map(t => t.teil === 3 ? t.farbe[0] : t.dir + (t.gleich === false ? 'g' : '')).join('');
+    function plan(){
+      let last = '';
+      try { last = localStorage.getItem(LAST_KEY) || ''; } catch (e) {}
+      let p = entwurf();
+      // Teile 2–4 sollen sich jeweils vom letzten Versuch unterscheiden
+      const teilSig = (sig, k) => sig.split('|')[k] || '';
+      const sigTeile = q => [2, 3, 4].map(k => merkmal(q.filter(t => t.teil === k))).join('|');
+      for (let tries = 0; tries < 50; tries++) {
+        const s = sigTeile(p), l = last.includes('|') ? last : '';
+        if (!l || [0, 1, 2].every(k => teilSig(s, k) !== teilSig(l, k))) break;
+        p = entwurf();
+      }
+      try { localStorage.setItem(LAST_KEY, sigTeile(p)); } catch (e) {}
       return p;
     }
     const PH = { 1: ['Teil 1 von 4 · Einfache Reaktion', 'Tippe, sobald die Fläche grün wird.'], 2: ['Teil 2 von 4 · Wahlreaktion', 'Drücke im Pfeilfeld die Richtung, in die der Pfeil zeigt.'],
