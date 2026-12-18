@@ -42,6 +42,17 @@
   .cr-empty{ padding:28px 16px; text-align:center; color: var(--text-3); }
   .cr-note{ font-size:12.5px; color: var(--text-3); margin-top:14px; }
   @media (max-width: 760px){ .cr-kpis{ grid-template-columns: repeat(2, minmax(0,1fr)); } .hide-s{ display:none; } }
+  /* Handy: Wertspalten sichtbar halten – Kopfzeilen dürfen umbrechen, lange Namen werden getrennt */
+  @media (max-width: 520px){
+    table.cr th, table.cr td{ padding:10px 8px; }
+    table.cr th:first-child, table.cr td:first-child{ padding-left:12px; }
+    table.cr th:last-child, table.cr td:last-child{ padding-right:12px; }
+    table.cr th, table.cr th.num{ white-space:normal; letter-spacing:.02em; }
+    table.cr td b{ overflow-wrap:anywhere; }
+    table.cr td:has(> b){ min-width:7.5em; }
+    .hide-xs{ display:none; }
+    .cr-tools input[type=search]{ min-width:0; }
+  }
 </style>
 <script>
 (function(){ try { var s = JSON.parse(localStorage.getItem('pruefstand:einstellungen') || '{}'); if (s.theme === 'light' || s.theme === 'dark') document.documentElement.setAttribute('data-theme', s.theme); } catch (e) {} })();
@@ -215,9 +226,9 @@ function renderDashboard(){
   let tabelle;
   if (view.test) {
     const rl = rangliste(view.test).filter(r => !q || String(r.name).toLowerCase().includes(q));
-    tabelle = rl.length ? `<table class="cr"><thead><tr><th>Rang</th><th>Name</th><th class="num">Bestes Ergebnis</th><th class="hide-s">Einstufung</th><th class="num hide-s">Durchgänge</th><th class="num">Datum</th></tr></thead><tbody>
+    tabelle = rl.length ? `<table class="cr"><thead><tr><th>Rang</th><th>Name</th><th class="num">Bestes Ergebnis</th><th class="hide-s">Einstufung</th><th class="num hide-s">Durchgänge</th><th class="num hide-xs">Datum</th></tr></thead><tbody>
       ${rl.map((r, i) => `<tr class="${i < 3 ? 'p' + (i + 1) : ''}"><td><span class="rk">${i + 1}</span></td><td><b>${esc(r.name)}</b>${D.creators.length > 1 ? `<small>${esc(r.code)}</small>` : ''}</td>
-        <td class="num big">${esc(wertText(r))}</td><td class="hide-s">${esc(r.fazit || '')}</td><td class="num hide-s">${r.n}</td><td class="num">${esc(fmtD(r.zeit))}</td></tr>`).join('')}</tbody></table>`
+        <td class="num big">${esc(wertText(r))}</td><td class="hide-s">${esc(r.fazit || '')}</td><td class="num hide-s">${r.n}</td><td class="num hide-xs">${esc(fmtD(r.zeit))}</td></tr>`).join('')}</tbody></table>`
       : '<div class="cr-empty">Noch keine Ergebnisse in diesem Test.</div>';
   } else {
     const list = ps.filter(p => !q || String(p.name).toLowerCase().includes(q));

@@ -1,6 +1,6 @@
 /* Prüfstand – Gedächtnistest (Klassen mit „gd-“) */
 .gd-words{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-bottom:12px; }
-.gd-words span{ background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); padding:14px 8px; text-align:center; font-size:calc(17px * var(--fs)); font-weight:600; letter-spacing:-.01em; }
+.gd-words span{ background: var(--surface); border:1px solid var(--border); border-radius: var(--r-lg); padding:14px 4px; text-align:center; font-size:min(calc(17px * var(--fs)), 4.5vw); font-weight:600; letter-spacing:-.01em; min-width:0; overflow-wrap:anywhere; }
 .gd-digit{ display:grid; place-items:center; height:clamp(180px, calc(100svh - var(--top) - 360px), 300px); background: var(--surface); border:1px solid var(--border-strong); border-radius: var(--r-lg);
   font-size:calc(110px * var(--fs)); font-weight:700; letter-spacing:-.04em; color: var(--primary); font-variant-numeric: tabular-nums; margin-bottom:10px; }
 .gd-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; width:min(100%, 380px); margin:0 auto 10px; }
