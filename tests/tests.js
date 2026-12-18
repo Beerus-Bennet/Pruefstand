@@ -41,9 +41,9 @@ self.TESTS = [
     id: 'reaktion',
     name: 'Reaktion',
     titel: 'Reaktionstest',
-    desc: 'Einfache Reaktion, Pfeile in 8 Richtungen, Farbregeln und Ablenkung – auf die Millisekunde gemessen.',
-    dauer: 'ca. 4 Min.',
-    umfang: '64 Durchgänge',
+    desc: '20 Aktionen in vier kurzen Teilen: einfache Reaktion, Pfeile, Farbregeln und Ablenkung – ergeben einen Reaktionswert.',
+    dauer: 'ca. 2 Min.',
+    umfang: '20 Aktionen',
     icon: '<path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/>',
     files: ['tests/gemeinsam/gemeinsam.css', 'tests/gemeinsam/gemeinsam.js', 'tests/reaktion/reaktion.css', 'tests/reaktion/reaktion.js'],
     hinweis: 'Der Reaktionstest dient der Unterhaltung und Selbsteinschätzung. Bildschirm, Eingabegerät und Browser verzögern jede Messung um einige Millisekunden; Ergebnisse verschiedener Geräte sind daher nur eingeschränkt vergleichbar. Er ist keine medizinische, arbeits- oder verkehrspsychologische Untersuchung und sagt nichts über die Fahrtauglichkeit aus.'
