@@ -11,12 +11,20 @@
    ============================================================ */
 (() => {
 // Wortpaare aus denselben Themen, damit gelernte und neue Wörter gleich vertraut wirken
-const WORTE = ['Anker', 'Birne', 'Brücke', 'Dackel', 'Eimer', 'Feder', 'Gabel', 'Geige', 'Hafen', 'Hammer', 'Insel', 'Jacke', 'Kerze', 'Kiste', 'Kompass', 'Krone',
-  'Laterne', 'Leiter', 'Löwe', 'Mantel', 'Mühle', 'Nadel', 'Orgel', 'Palme', 'Pinsel', 'Quelle', 'Rakete', 'Sattel', 'Schal', 'Spiegel', 'Stiefel', 'Tasse',
-  'Teppich', 'Tunnel', 'Uhr', 'Vase', 'Wolke', 'Zange', 'Zelt', 'Ziege', 'Apfel', 'Besen', 'Dose', 'Fenster', 'Glocke', 'Helm', 'Igel', 'Koffer',
-  'Ballon', 'Brille', 'Dampfer', 'Drachen', 'Eule', 'Fackel', 'Flöte', 'Garten', 'Gürtel', 'Hase', 'Hütte', 'Kamel', 'Kanne', 'Kissen', 'Korb', 'Leuchtturm',
-  'Muschel', 'Nest', 'Paddel', 'Pfeife', 'Pilz', 'Pinguin', 'Rabe', 'Regal', 'Ring', 'Rose', 'Säge', 'Schaukel', 'Schlitten', 'Schloss', 'Schraube', 'Seil',
-  'Sessel', 'Socke', 'Sonne', 'Stempel', 'Tanne', 'Teller', 'Trommel', 'Turm', 'Waage', 'Wagen', 'Würfel', 'Zitrone'];
+const WORTE = [
+  'Anker', 'Birne', 'Brücke', 'Dackel', 'Eimer', 'Feder', 'Gabel', 'Geige', 'Hafen', 'Hammer', 'Insel', 'Jacke', 'Kerze', 'Kiste', 'Kompass',
+  'Krone', 'Laterne', 'Leiter', 'Löwe', 'Mantel', 'Mühle', 'Nadel', 'Orgel', 'Palme', 'Pinsel', 'Quelle', 'Rakete', 'Sattel', 'Schal', 'Spiegel',
+  'Stiefel', 'Tasse', 'Teppich', 'Tunnel', 'Uhr', 'Vase', 'Wolke', 'Zange', 'Zelt', 'Ziege', 'Apfel', 'Besen', 'Dose', 'Fenster', 'Glocke', 'Helm',
+  'Igel', 'Koffer', 'Ballon', 'Brille', 'Dampfer', 'Drachen', 'Eule', 'Fackel', 'Flöte', 'Garten', 'Gürtel', 'Hase', 'Hütte', 'Kamel', 'Kanne',
+  'Kissen', 'Korb', 'Leuchtturm', 'Muschel', 'Nest', 'Paddel', 'Pfeife', 'Pilz', 'Pinguin', 'Rabe', 'Regal', 'Ring', 'Rose', 'Säge', 'Schaukel',
+  'Schlitten', 'Schloss', 'Schraube', 'Seil', 'Sessel', 'Socke', 'Sonne', 'Stempel', 'Tanne', 'Teller', 'Trommel', 'Turm', 'Waage', 'Wagen',
+  'Würfel', 'Zitrone', 'Adler', 'Ameise', 'Bagger', 'Banane', 'Becher', 'Bett', 'Bleistift', 'Blume', 'Boot', 'Brief', 'Brunnen', 'Bürste', 'Dach',
+  'Daumen', 'Decke', 'Delfin', 'Eichel', 'Elefant', 'Ente', 'Erdbeere', 'Fahne', 'Fass', 'Fisch', 'Flasche', 'Frosch', 'Fuchs', 'Gans', 'Gitarre',
+  'Gurke', 'Handschuh', 'Harfe', 'Hecke', 'Heft', 'Herd', 'Hirsch', 'Honig', 'Hose', 'Hummer', 'Hund', 'Hut', 'Kaktus', 'Kamm', 'Kanu',
+  'Karotte', 'Katze', 'Kessel', 'Kette', 'Kirsche', 'Knopf', 'Kran', 'Krug', 'Kuchen', 'Lampe', 'Lineal', 'Löffel', 'Mauer', 'Maus',
+  'Messer', 'Mond', 'Motorrad', 'Mütze', 'Nuss', 'Ofen', 'Pfanne', 'Pferd', 'Pflaume', 'Pinzette', 'Pyramide', 'Rad', 'Radio', 'Robbe', 'Rucksack',
+  'Sack', 'Schaf', 'Schere', 'Schild', 'Schirm', 'Schlüssel', 'Schnecke', 'Schrank', 'Schwamm', 'Segel', 'Sofa', 'Spinne', 'Stern', 'Stuhl', 'Tafel',
+  'Tiger', 'Tisch', 'Tomate', 'Traktor', 'Traube', 'Treppe', 'Tulpe', 'Vogel', 'Wal', 'Wecker', 'Wiege', 'Zebra', 'Ziegel', 'Zug', 'Zwiebel'];
 const LERN_SEK = 30, N_WORT = 12, START = 3, START_R = 2, MAX_Z = 12, MAX_R = 10, MAX_B = 10, GRID = 16, TEILE = 5;
 function band(v){
   if (v >= 85) return ['Hervorragendes Gedächtnis', 'Lange Folgen und fast alle Wörter: Dein Arbeits- und Wiedererkennungsgedächtnis arbeitet auf sehr hohem Niveau.'];

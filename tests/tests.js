@@ -74,9 +74,9 @@ self.TESTS = [
     id: 'wissen',
     name: 'Wissen',
     titel: 'Allgemeinwissen',
-    desc: '24 Fragen aus Geschichte, Geografie, Wissenschaft, Kultur, Politik und Sport.',
+    desc: '20 Fragen aus Geschichte, Geografie, Wissenschaft, Kultur, Politik und Sport.',
     dauer: 'ca. 8 Min.',
-    umfang: '24 Fragen',
+    umfang: '20 Fragen',
     icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
     files: ['tests/gemeinsam/gemeinsam.css', 'tests/gemeinsam/gemeinsam.js', 'tests/wissen/wissen.js'],
     hinweis: 'Das Allgemeinwissensquiz dient der Unterhaltung. Der Wissenswert gibt den Anteil richtiger Antworten an, schwere Fragen zählen stärker; er ist kein normierter Test. Alle Fragen wurden eigens formuliert.'
@@ -85,9 +85,9 @@ self.TESTS = [
     id: 'biologie',
     name: 'Biologie',
     titel: 'Biologietest',
-    desc: '24 Fragen von der Zelle über Genetik und den menschlichen Körper bis zur Ökologie.',
+    desc: '20 Fragen von der Zelle über Genetik und den menschlichen Körper bis zur Ökologie.',
     dauer: 'ca. 8 Min.',
-    umfang: '24 Fragen',
+    umfang: '20 Fragen',
     icon: '<path d="M5 20c0-9.5 5.5-15 15-15 0 9.5-5.5 15-15 15z"/><path d="M5 20 14.5 10.5"/>',
     files: ['tests/gemeinsam/gemeinsam.css', 'tests/gemeinsam/gemeinsam.js', 'tests/biologie/biologie.js'],
     hinweis: 'Der Biologietest dient der Unterhaltung und Selbsteinschätzung. Der Wissenswert gibt den Anteil richtiger Antworten an, schwere Fragen zählen stärker; er ist kein normierter Test und keine Schulnote. Alle Fragen wurden eigens formuliert.'
