@@ -323,14 +323,22 @@ function replay(){
 }
 // Wischen: in beide Richtungen, mit Finger, Maus, Mausrad oder Tastatur
 {
-  let y0 = null, t0 = 0, dy = 0;
-  // Tippen auf „einfach wischen“ öffnet direkt (Pointer-Capture würde den Klick sonst schlucken)
-  splash.addEventListener('pointerdown', e => { if (revealed || e.target.closest('.ik-hint')) return; y0 = e.clientY; t0 = performance.now(); dy = 0; splash.setPointerCapture(e.pointerId); hello.style.transition = 'none'; hint.style.transition = 'none'; });
+  let y0 = null, t0 = 0, dy = 0, onHint = false;
+  // Wischen geht überall, auch auf „einfach wischen“. Ein bloßes Tippen darauf öffnet direkt
+  // (Pointer-Capture würde den Klick sonst schlucken, daher wird das Tippen hier selbst erkannt).
+  splash.addEventListener('pointerdown', e => {
+    if (revealed || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    onHint = !!e.target.closest('.ik-hint');
+    y0 = e.clientY; t0 = performance.now(); dy = 0;
+    try { splash.setPointerCapture(e.pointerId); } catch (_) {}
+    hello.style.transition = 'none'; hint.style.transition = 'none';
+  });
   splash.addEventListener('pointermove', e => { if (y0 === null) return; dy = e.clientY - y0; setDrag(dy); });
-  const end = () => {
+  const end = e => {
     if (y0 === null) return;
     const v = Math.abs(dy) / Math.max(1, performance.now() - t0);
     y0 = null;
+    if (onHint && Math.abs(dy) < 10 && e.type === 'pointerup') { reveal(); return; }
     if (Math.abs(dy) > innerHeight * 0.12 || (Math.abs(dy) > 30 && v > 0.45)) reveal();
     else {
       hello.style.transition = 'transform .5s cubic-bezier(.2,.8,.2,1), opacity .4s'; hint.style.transition = 'opacity .4s';

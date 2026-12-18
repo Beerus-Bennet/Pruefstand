@@ -25,7 +25,7 @@ html.intro-open .shell{visibility:hidden}
 .ik-welcome{font-size:clamp(44px,13vw,116px);margin:0;white-space:nowrap}
 .ik-welcome span{display:inline-block;animation:ik-rise 1s cubic-bezier(.2,.8,.2,1) both}
 .ik-sub{margin:16px 0 0;color:var(--muted);font-size:17px;animation:ik-fade 1s ease 1.1s both}
-.ik-hint{justify-self:center;margin:0 0 max(28px,env(safe-area-inset-bottom,0px));padding:14px 22px;border:0;background:none;color:var(--ink);cursor:pointer}
+.ik-hint{justify-self:center;touch-action:none;margin:0 0 max(28px,env(safe-area-inset-bottom,0px));padding:14px 22px;border:0;background:none;color:var(--ink);cursor:pointer}
 .ik-hint-in{display:grid;justify-items:center;gap:10px;opacity:0;animation:ik-fade .9s ease 2.1s forwards}
 .ik-hint b{font-weight:400;font-size:15px;letter-spacing:.01em;color:#dfe6ff}
 .ik-hint .ik-mouse{display:none}
