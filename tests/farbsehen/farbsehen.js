@@ -43,6 +43,8 @@ const NUMS = [12, 15, 16, 26, 29, 35, 42, 45, 57, 58, 64, 73, 74, 83, 86, 92, 96
 const STATE = ['im üblichen Bereich', 'Grenzbereich', 'auffällig'];
 // Farbabstufungen: Farbtonabstand in Grad (HSL) je Stufe, von grob nach fein
 const HUE_STEPS = [14, 9, 6, 4.5, 3.5, 2.5, 2, 1.5, 1.2, 1], HUE_N = 16;
+// Feld k (0–15, zeilenweise) als Koordinate: Spalten A–D, Zeilen 1–4, z. B. B3
+const koord = k => 'ABCD'[k % 4] + (Math.floor(k / 4) + 1);
 function hueTrials(){
   return HUE_STEPS.map(d => { const h = Math.random() * 360, s = 45 + Math.random() * 20, l = 50 + Math.random() * 12;
     return { d, h, s, l, odd: Math.floor(Math.random() * HUE_N), sign: Math.random() < 0.5 ? -1 : 1 }; });
@@ -204,7 +206,7 @@ TestHub.define('farbsehen', {
   <div class="btn-row"><button type="button" class="btn" id="fs-again">Nochmal testen</button><button type="button" class="btn secondary" id="fs-copy">Ergebnis kopieren</button></div>
   <p class="hint" id="fs-saved"></p>
   <details class="info" style="margin-top:14px"><summary>Alle Antworten ansehen</summary><div class="fs-scroll"><table class="fs-table">
-    <thead><tr><th>Tafel</th><th>Art</th><th>Zahl</th><th>Antwort</th><th>Ergebnis</th></tr></thead><tbody id="fs-rows"></tbody></table></div></details>
+    <thead><tr><th>Tafel</th><th>Art</th><th>Zahl / Feld</th><th>Antwort</th><th>Ergebnis</th></tr></thead><tbody id="fs-rows"></tbody></table></div></details>
   <p class="hint">Orientierung, keine Diagnose. Für Führerschein, Beruf oder Eignungsprüfungen gelten nur genormte Tests beim Augenarzt oder Optiker.</p>
 </div>`;
     const $ = id => panel.querySelector('#' + id);
@@ -241,10 +243,12 @@ TestHub.define('farbsehen', {
       const t = hues[hi], col = dh => `hsl(${((t.h + dh) % 360 + 360) % 360} ${t.s.toFixed(1)}% ${t.l.toFixed(1)}%)`;
       $('fs-count').textContent = `Farbraster ${hi + 1} von ${hues.length}`;
       $('fs-bar').style.width = ((plates.length + hi) / steps() * 100) + '%';
-      $('fs-hgrid').innerHTML = Array.from({ length: HUE_N }, (_, k) => `<button type="button" data-h="${k}" style="background:${k === t.odd ? col(t.sign * t.d) : col(0)}" aria-label="Feld ${k + 1}"></button>`).join('');
+      $('fs-hgrid').innerHTML = '<span></span>' + 'ABCD'.split('').map(c => `<span class="fs-hl">${c}</span>`).join('') +
+        Array.from({ length: HUE_N }, (_, k) => (k % 4 ? '' : `<span class="fs-hl">${k / 4 + 1}</span>`) + `<button type="button" data-h="${k}" style="background:${k === t.odd ? col(t.sign * t.d) : col(0)}" aria-label="Feld ${koord(k)}"></button>`).join('');
+      tTafel = Date.now();
     }
     function pickHue(k){
-      const t = hues[hi]; hueAns.push({ d: t.d, ok: k === t.odd });
+      const t = hues[hi]; hueAns.push({ d: t.d, ok: k === t.odd, feld: koord(t.odd), wahl: koord(k), sek: Math.round((Date.now() - tTafel) / 100) / 10 });
       hi++;
       if (hi >= hues.length) finish(); else renderHue();
     }
@@ -260,12 +264,12 @@ TestHub.define('farbsehen', {
         <div class="fs-axs">${STATE[R.stA[ax]]}</div></div>`).join('');
       const hueOk = hueAns.filter(x => x.ok).length, fine = hueAns.filter(x => x.ok).reduce((m, x) => Math.min(m, x.d), Infinity), fineV = isFinite(fine) ? fine : null;
       $('fs-hres').innerHTML = `<div class="fs-ax"><div class="fs-axh"><b>${hueBand(fineV)}</b><span>${hueOk} von ${hueAns.length} gefunden</span></div>
-        <div class="fs-dots fs-hdots">${hueAns.map(x => `<i class="${x.ok ? 'on' : ''}" style="--h:var(--primary)" title="${String(x.d).replace('.', ',')}°: ${x.ok ? 'gefunden' : 'nicht gefunden'}"></i>`).join('')}</div>
-        <div class="fs-axs">Feinster gefundener Unterschied: ${fineV == null ? '–' : String(fineV).replace('.', ',') + '° Farbton'}</div></div>`;
+        <div class="fs-dots fs-hdots">${hueAns.map(x => `<i class="${x.ok ? 'on' : ''}" style="--h:var(--primary)" title="Feld ${x.feld}: ${x.ok ? 'gefunden' : 'nicht gefunden'}"></i>`).join('')}</div>
+        <div class="fs-axs">Feinstes gefundenes Raster: ${fineV == null ? '–' : `${HUE_STEPS.indexOf(fineV) + 1} von ${HUE_STEPS.length}`}</div></div>`;
       $('fs-rows').innerHTML = plates.map((p, k) => {
         const a = ans[k] ?? null, art = p.kind === 'demo' ? 'Einstieg' : p.kind === 'catch' ? 'Leertafel' : `${AX[p.ax].k}, Stufe ${p.lv + 1}`;
         return `<tr><td class="n">${k + 1}</td><td>${ctx.escHtml(art)}</td><td class="n">${p.num ?? 'keine'}</td><td class="n">${a === null ? 'keine' : ctx.escHtml(a)}</td><td>${p.ok ? '✓ richtig' : '✗ falsch'}</td></tr>`;
-      }).join('') + hueAns.map((x, k) => `<tr><td class="n">${plates.length + k + 1}</td><td>Farbraster ${k + 1}</td><td class="n">${String(x.d).replace('.', ',')}°</td><td class="n">–</td><td>${x.ok ? '✓ gefunden' : '✗ nicht gefunden'}</td></tr>`).join('');
+      }).join('') + hueAns.map((x, k) => `<tr><td class="n">${plates.length + k + 1}</td><td>Farbraster ${k + 1}</td><td class="n">${x.feld}</td><td class="n">${x.wahl}</td><td>${x.ok ? '✓ gefunden' : '✗ nicht gefunden'}</td></tr>`).join('');
       const saved = R.demoOK && ctx.saveResult({ ansicht: $('fs-result'), score: R.idx, headline: head, parts: [...AX.map((a, ax) => [a.k, `${R.c[ax]}/${R.n[ax]}`]), ['Abstufungen', `${hueOk}/${hueAns.length}`]],
         details: { idx: R.idx, dauerSek: this_t0 ? Math.round((Date.now() - this_t0) / 1000) : null, achsen: AX.map((a, ax) => ({ achse: a.k, richtig: R.c[ax], von: R.n[ax], befund: STATE[R.stA[ax]] })), leertafelOK: !!R.catchOK, farbabstufungen: { gefunden: hueOk, von: hueAns.length, feinsteGrad: fineV, stufen: hueAns },
           tafeln: plates.map((p, k) => ({ art: p.kind === 'demo' ? 'Einstieg' : p.kind === 'catch' ? 'Leertafel' : `${AX[p.ax].k} ${p.lv + 1}`, zahl: p.num ?? null, antwort: ans[k] ?? null, ok: !!p.ok, sek: sek[k] ?? null })) } });
