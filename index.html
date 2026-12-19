@@ -687,7 +687,7 @@ window.BEREICHE = [{
    APP-RAHMEN: Version, Einstellungen, Bereiche, Tests laden,
    Ergebnisse, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '1.5.4';           // gleicher Wert wie in sw.js
+const APP_VERSION = '1.5.5';           // gleicher Wert wie in sw.js
 const CONFIG = window.PRUEFSTAND_CONFIG || {};
 const SITE = Object.assign({ name: 'Prüfstand', tld: '' }, CONFIG.seite);
 const TESTS = window.TESTS || [];
@@ -1057,8 +1057,16 @@ function selectTab(name){
   setRunning(false);
   window.scrollTo(0, 0);
   lsSet('pruefstand:letzter-bereich', name);
-  if (panel.dataset.test) ensureTest(name).then(impl => { if (impl && impl.show && currentTabId === name) impl.show(); });
+  if (!panel.dataset.test) { deferredTab = null; return; }
+  // Liegt die Begrüßung noch darüber, wird der Test erst beim Schließen geladen: sonst läuft das Laden
+  // (Skripte, Stylesheet, Aufbau) mitten in die Animation des Startbildschirms und alles stockt.
+  if (introOpen()) { deferredTab = name; return; }
+  deferredTab = null;
+  ensureTest(name).then(impl => { if (impl && impl.show && currentTabId === name) impl.show(); });
 }
+let deferredTab = null;
+const introOpen = () => document.documentElement.classList.contains('intro-open');
+window.addEventListener('pruefstand:intro-closed', () => { if (deferredTab && deferredTab === currentTabId) selectTab(deferredTab); });
 tabButtons.forEach(btn => btn.addEventListener('click', () => selectTab(btn.dataset.tab)));
 // Doppeltipp auf „Übersicht“: zurück zum Startbildschirm (Testauswahl)
 (() => {

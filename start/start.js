@@ -292,6 +292,7 @@ function showPicker(animate){
   picker.style.opacity = '';
   picker.classList.add('ik-on');
   picker.classList.toggle('ik-enter', !!animate);
+  if (animate) enterUntil = performance.now() + 1400;
   splash.hidden = true;
   sizeCards();
   q('.ik-open').focus({ preventScroll: true });
@@ -494,12 +495,12 @@ function update(){
   }
 }
 // Test der vorderen Seite schon im Hintergrund laden, damit „Öffnen“ ohne Wartezeit aufziehen kann
-let prefetchTimer = 0;
+let prefetchTimer = 0, enterUntil = 0;
 function prefetch(id){
   clearTimeout(prefetchTimer);
   prefetchTimer = setTimeout(() => {
     if (isOpen() && typeof ensureTest === 'function' && (window.TESTS || []).some(t => t.id === id)) ensureTest(id).catch(() => {});
-  }, 350);
+  }, Math.max(350, enterUntil - performance.now()));   // nicht mitten in das Einfliegen der Seiten laden
 }
 // Karten und Ring im selben Bild bewegen: läuft der Ring, liest er die Wischposition selbst ein
 hooks.tick = () => { if (rail.scrollLeft !== lastScroll) update(); };
@@ -627,9 +628,10 @@ function fly(d, shell, done){
 }
 
 /* ---------- Ein- und Ausblenden ---------- */
+// aktiver Bereich – auch einer ohne Knopf in der Tab-Leiste (z. B. Biologie als Startbereich)
 function currentTab(){
-  const b = document.querySelector('nav.tabbar button.active');
-  return b ? b.dataset.tab : MODES[0].id;
+  const p = document.querySelector('.tabpanel.active');
+  return p && p.id.startsWith('tab-') ? p.id.slice(4) : MODES[0].id;
 }
 function show(opts = {}){
   const withSplash = opts.splash !== false;
@@ -668,6 +670,7 @@ function hide(fade, done){
     host.classList.remove('ik-leaving');
     if (shellEl()) shellEl().inert = false;
     scene3d && scene3d.run(false);
+    window.dispatchEvent(new Event('pruefstand:intro-closed'));
     done && done();
   };
   if (!fade || reduce.matches) { finish(); return; }
