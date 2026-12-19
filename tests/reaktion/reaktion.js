@@ -6,7 +6,7 @@
    2. Wahlreaktion (5×): Pfeil in eine von 8 Richtungen – passende Taste im 8-Richtungen-Feld drücken.
    3. Farbregeln (6×): Kreise in wechselnder Größe, Farbmischung und Reihenfolge je Versuch neu. Grün = einmal tippen, Rot = nicht tippen,
       Blau = doppelt tippen, Gelb = gedrückt halten, bis „Stopp“ erscheint, dann loslassen.
-   4. Ablenkung (4×): fünf Pfeile, nur der mittlere zählt; die äußeren zeigen gleich oder entgegengesetzt.
+   4. Ablenkung (4×): fünf Pfeile, nur der mittlere zählt; die äußeren zeigen meist in eine andere Richtung (1× gleich, 3× quer oder entgegengesetzt).
    Jede Aktion bekommt 0–100 Punkte (richtig: 20 + bis zu 80 für Tempo, falsch: 0, Rot richtig gebremst: 100).
    Der Reaktionswert ist der Mittelwert der 20 Aktionen, minus 2 Punkte je Frühstart.
    Zu frühes Drücken zählt als Frühstart; die Aktion wird wiederholt.
@@ -29,7 +29,7 @@ const now = () => performance.now();
 const evT = e => (e && e.timeStamp > 1e3 && e.timeStamp < now() + 50) ? e.timeStamp : now();
 // Pfeil nach oben, gedreht um k × 45°
 const ARROW = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(${k * 45} 12 12)"><path d="M12 20V4M6 10l6-6 6 6"/></g></svg>`;
-const FLANK = tr => `<span class="rt-fl">${[0, 1, 2, 3, 4].map(k => `<i class="${k === 2 ? 'mid' : ''}">${ARROW(k === 2 || tr.gleich ? tr.dir : (tr.dir + 4) % 8)}</i>`).join('')}</span>`;
+const FLANK = tr => `<span class="rt-fl">${[0, 1, 2, 3, 4].map(k => `<i class="${k === 2 ? 'mid' : ''}">${ARROW(k === 2 ? tr.dir : tr.aussen ?? (tr.gleich ? tr.dir : (tr.dir + 4) % 8))}</i>`).join('')}</span>`;
 // 8-Richtungen-Feld (3 × 3, Mitte leer) wie ein Steuerkreuz mit Diagonalen
 const PAD_ORDER = [7, 0, 1, 6, null, 2, 5, 4, 3];
 const isChoice = tr => tr.teil === 2 || tr.teil === 4;
@@ -68,7 +68,7 @@ TestHub.define('reaktion', {
   prep: ['Ruhige Umgebung, Benachrichtigungen aus', 'Am Handy: tippen. Am Computer: Leertaste und Pfeiltasten oder Ziffernblock (8 = oben, 9 = oben rechts …)', 'Vor jedem Teil kurz lesen, dann auf die Fläche tippen, um zu starten', 'Nicht raten – wer zu früh drückt, muss die Aktion wiederholen und verliert 2 Punkte'],
   wie: ['Gemessen wird die Zeit vom Erscheinen des Reizes bis zu deinem Tastendruck oder Tippen, auf die Millisekunde genau. Jede der 20 Aktionen bekommt bis zu 100 Punkte: Eine richtige Reaktion bringt 20 Punkte plus bis zu 80 für das Tempo, eine falsche 0. Wer bei Rot richtig bremst, bekommt die vollen 100. Dein Reaktionswert ist der Durchschnitt aller 20 Aktionen, je Frühstart werden 2 Punkte abgezogen.',
     'Die Wahlreaktion mit acht Richtungen dauert länger als ein einfacher Tipp, weil du erst erkennen und dann die richtige Taste wählen musst. In Teil 3 zählt, ob du die Farbregel richtig anwendest; bei Gelb wird zusätzlich gemessen, wie schnell du nach „Stopp“ loslässt.',
-    'Im letzten Teil zeigen die äußeren Pfeile mal in dieselbe, mal in die Gegenrichtung. Hier zählt, ob du dich davon nicht ablenken lässt.',
+    'Im letzten Teil zeigen die äußeren Pfeile meist in eine andere Richtung als der mittlere. Hier zählt, ob du dich davon nicht ablenken lässt.',
     'Bildschirm, Touchscreen und Browser fügen meist 20 bis 80 Millisekunden hinzu. Ergebnisse vom Handy sind deshalb oft etwas langsamer als am Computer mit Tastatur.'],
   fuss: 'Selbsttest zur Unterhaltung, keine medizinische oder verkehrspsychologische Untersuchung.'
 })}</div>
@@ -132,12 +132,12 @@ TestHub.define('reaktion', {
       for (let k = 0; k < N1; k++) p.push({ teil: 1 });
       folge(N2, 8, 2).forEach(d => p.push({ teil: 2, dir: d }));
       farben().forEach(f => p.push({ teil: 3, farbe: f, groesse: Math.round(56 + Math.random() * 124) }));
-      // Ablenkung: mindestens einmal gleich und einmal entgegengesetzt, Rest zufällig
-      const gl = PT.shuffle([true, false].concat([...Array(N4 - 2)].map(() => Math.random() < 0.5)));
-      folge(N4, 8, 1).forEach((d, k) => p.push({ teil: 4, dir: d, gleich: gl[k] }));
+      // Ablenkung: genau einmal gleich, sonst zeigen die äußeren Pfeile quer oder entgegengesetzt (90°, 135° oder 180° gedreht)
+      const gl = PT.shuffle([true].concat(Array(N4 - 1).fill(false)));
+      folge(N4, 8, 1).forEach((d, k) => p.push({ teil: 4, dir: d, gleich: gl[k], aussen: gl[k] ? d : (d + [2, 3, 4, 5, 6][Math.floor(Math.random() * 5)]) % 8 }));
       return p;
     }
-    const merkmal = q => q.map(t => t.teil === 3 ? t.farbe[0] : t.dir + (t.gleich === false ? 'g' : '')).join('');
+    const merkmal = q => q.map(t => t.teil === 3 ? t.farbe[0] : t.dir + (t.teil === 4 ? '>' + t.aussen : '')).join('');
     function plan(){
       let last = '';
       try { last = localStorage.getItem(LAST_KEY) || ''; } catch (e) {}
@@ -252,7 +252,7 @@ TestHub.define('reaktion', {
       if (tr.teil === 1) { rec = { teil: 1, art: 'Grün', ms, ok: true }; msg = `${ms} ms`; }
       else {
         const ok = side === tr.dir;
-        rec = { teil: tr.teil, art: (tr.teil === 4 ? (tr.gleich ? 'Gleiche Richtung, ' : 'Gegenrichtung, ') : 'Pfeil ') + RICHTUNG[tr.dir], gleich: tr.teil === 4 ? tr.gleich : undefined, ms, ok, gewaehlt: RICHTUNG[side] };
+        rec = { teil: tr.teil, art: (tr.teil === 4 ? (tr.gleich ? 'Gleiche Richtung, ' : `Außen ${RICHTUNG[tr.aussen ?? (tr.dir + 4) % 8]}, Mitte `) : 'Pfeil ') + RICHTUNG[tr.dir], gleich: tr.teil === 4 ? tr.gleich : undefined, ms, ok, gewaehlt: RICHTUNG[side] };
         msg = ok ? `${ms} ms` : `Falsche Richtung (${ms} ms)`;
       }
       setStage(rec.ok ? 'done' : 'miss', tr.teil === 1 ? msg : '');
