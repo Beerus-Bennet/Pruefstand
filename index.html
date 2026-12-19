@@ -274,6 +274,7 @@
     flex:1; background:none; border:none; color: var(--text-3); cursor:pointer; border-radius:10px;
     display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px 4px;
     font-size:calc(11.5px * var(--fs)); font-weight:500;
+    touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;
   }
   nav.tabbar button.active{ color: var(--primary); font-weight:600; }
   nav.tabbar svg{ width:24px; height:24px; }
@@ -684,7 +685,7 @@ window.BEREICHE = [{
    APP-RAHMEN: Version, Einstellungen, Bereiche, Tests laden,
    Ergebnisse, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '1.4.8';           // gleicher Wert wie in sw.js
+const APP_VERSION = '1.5.0';           // gleicher Wert wie in sw.js
 const CONFIG = window.PRUEFSTAND_CONFIG || {};
 const SITE = Object.assign({ name: 'Prüfstand', tld: '' }, CONFIG.seite);
 const TESTS = window.TESTS || [];
@@ -1057,6 +1058,17 @@ function selectTab(name){
   if (panel.dataset.test) ensureTest(name).then(impl => { if (impl && impl.show && currentTabId === name) impl.show(); });
 }
 tabButtons.forEach(btn => btn.addEventListener('click', () => selectTab(btn.dataset.tab)));
+// Doppeltipp auf „Übersicht“: zurück zum Startbildschirm (Testauswahl)
+(() => {
+  const b = document.querySelector('nav.tabbar button[data-tab="uebersicht"]');
+  if (!b) return;
+  let last = 0;
+  b.addEventListener('click', () => {
+    const now = Date.now();
+    if (now - last < 400) { last = 0; if (window.HubIntro) window.HubIntro.show({ splash: false }); }
+    else last = now;
+  });
+})();
 
 /* ---------- Übersicht: alle Tests und gespeicherte Ergebnisse ---------- */
 function renderOverview(){

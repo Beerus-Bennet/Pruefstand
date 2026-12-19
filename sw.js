@@ -4,7 +4,7 @@
    LIB_CACHE nur erhöhen, wenn sich Dateien in vendor/ ändern – dann werden sie neu geladen.
    Die Dateien der Tests kommen automatisch aus tests/tests.js. */
 importScripts('./tests/tests.js');
-const APP_VERSION = '1.4.8';
+const APP_VERSION = '1.5.0';
 const APP_CACHE = 'pruefstand-app-' + APP_VERSION;
 const LIB_CACHE = 'pruefstand-lib-1';
 const KEEP = [APP_CACHE, LIB_CACHE];
