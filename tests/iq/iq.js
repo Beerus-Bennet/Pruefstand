@@ -1146,6 +1146,15 @@ const ACCESS_KEY = "kognia-access-v1", PRICE = "4,99\u00a0€", PAY_DEMO = true;
 const RANK = { "": 0, paid: 1, creator: 2 };
 const codeHash = c => { let h = 0x811c9dc5; for (const ch of c.trim().toLowerCase()) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); };
 const CREATOR_CODES = {}; // Codes stehen nur noch in der Datenbank (Tabelle creators), nicht mehr im öffentlichen Quelltext
+/* Universalcodes, solange config.js → zugang.aktiv aus ist (dann gibt es keine Datenbank-Prüfung).
+   Im Quelltext steht nur der SHA-256-Wert von "pruefstand-creator:<code in Kleinbuchstaben>", nicht der Code selbst. */
+const UNIVERSAL_CODES = { "5c04e918e51262a564d98d26c459c7b3593b079019c01cbb5512e55217f8accc": "Bennet10" };
+async function universalCode(v) {
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("pruefstand-creator:" + v.trim().toLowerCase()));
+    return UNIVERSAL_CODES[[...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("")] || null;
+  } catch (e) { return null; }
+}
 let access = RANK[lsGet(ACCESS_KEY)] ? lsGet(ACCESS_KEY) : "";
 let rerender = null; // re-renders the current result after an unlock
 /* Community: a streamer's code (db doc creators/<code>) unlocks the full result and a 2nd run for
@@ -1185,7 +1194,7 @@ function wireAccess(root) {
     const inp = f.querySelector("input"), v = inp.value, msg = f.querySelector(".msg"), btn = f.querySelector("button");
     const say = (t, ok) => { msg.className = "msg " + (ok ? "ok" : "err"); msg.textContent = t; };
     if (!v.trim()) return say("Bitte gib einen Code ein.");
-    const name = CREATOR_CODES[codeHash(v)];
+    const name = CREATOR_CODES[codeHash(v)] || await universalCode(v);
     if (name) { say(`Code ${name} eingelöst: Du hast jetzt vollen Zugriff.`, true); setTimeout(() => grant("creator", { creator: name }), 700); return; }
     const code = v.trim().toLowerCase();
     if (!CODE_RE.test(code)) return say("Dieser Code ist leider nicht gültig.");
