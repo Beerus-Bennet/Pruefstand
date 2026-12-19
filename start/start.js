@@ -61,8 +61,7 @@ host.innerHTML = `
     <button class="ik-open" type="button" data-ik="open">Öffnen ${svg(ICON.arrow, 2.2)}</button>
     <div class="ik-dots"></div>
   </div>
-</div>
-<div id="ik-opened" hidden><div class="ik-zoom"><img alt=""><img class="ik-zoom-blur" alt=""></div></div>`;
+</div>`;
 
 const q = sel => host.querySelector(sel);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -402,8 +401,25 @@ const projectRing = theta => projectPlane(Math.cos(theta), Math.sin(theta));
 // knapp über dem Ring, der Lichtring liegt komplett darunter und läuft nie durch eine Seite.
 const PATH = { wide: { c: 0.76, r: 0.7, step: Math.PI / 2 }, phone: { c: 0.89, r: 0.85, step: 1.2 } };
 const pathPoint = (th, P) => projectPlane(P.r * Math.cos(th), P.c + P.r * Math.sin(th), geo.hover);
+// Die Beschreibung bekommt immer die Höhe der längsten: sonst ändert sich beim Wechseln die Höhe der
+// Bühne, Karten und Ring würden neu vermessen und springen (Ruckler beim Wischen).
+const descEl = q('.ik-desc');
+let descKey = '';
+function fitDesc(){
+  const key = innerWidth + 'x' + innerHeight + (wideMQ.matches ? 'w' : 'p');
+  if (key === descKey || !descEl.offsetParent) return;
+  descKey = key;
+  const keep = descEl.textContent;
+  descEl.style.minHeight = '0px';
+  let max = 0;
+  MODES.forEach(m => { descEl.textContent = m.desc || ''; max = Math.max(max, descEl.offsetHeight); });
+  descEl.textContent = keep;
+  descEl.style.minHeight = max + 'px';
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { descKey = ''; sizeCards(); });
 function sizeCards(){
   if (!isOpen()) return;     // die Auswahl ist auch unsichtbar schon ausgelegt – der Ring fliegt dorthin
+  fitDesc();
   const r = stage.getBoundingClientRect(), wide = wideMQ.matches;
   if (!r.height) return;
   const P = wide ? PATH.wide : PATH.phone;
@@ -474,7 +490,16 @@ function update(){
     listBtns.forEach((b, i) => b.setAttribute('aria-current', i === idx ? 'true' : 'false'));
     prevBtn.disabled = idx === 0; nextBtn.disabled = idx === MODES.length - 1;
     prevBtn.style.opacity = idx === 0 ? '.3' : ''; nextBtn.style.opacity = idx === MODES.length - 1 ? '.3' : '';
+    prefetch(m.id);
   }
+}
+// Test der vorderen Seite schon im Hintergrund laden, damit „Öffnen“ ohne Wartezeit aufziehen kann
+let prefetchTimer = 0;
+function prefetch(id){
+  clearTimeout(prefetchTimer);
+  prefetchTimer = setTimeout(() => {
+    if (isOpen() && typeof ensureTest === 'function' && (window.TESTS || []).some(t => t.id === id)) ensureTest(id).catch(() => {});
+  }, 350);
 }
 // Karten und Ring im selben Bild bewegen: läuft der Ring, liest er die Wischposition selbst ein
 hooks.tick = () => { if (rail.scrollLeft !== lastScroll) update(); };
@@ -511,7 +536,7 @@ addEventListener('keydown', e => {
     if (['Enter', ' ', 'ArrowDown', 'ArrowUp', 'PageDown'].includes(e.key) && !e.target.closest('button')) { e.preventDefault(); reveal(); }
     return;
   }
-  if (!q('#ik-opened').hidden) return;
+  if (opening) return;
   if (e.key === 'ArrowLeft' || (wideMQ.matches && e.key === 'ArrowUp')) { e.preventDefault(); go(active - 1); }
   if (e.key === 'ArrowRight' || (wideMQ.matches && e.key === 'ArrowDown')) { e.preventDefault(); go(active + 1); }
   if (e.key === 'Escape') { e.preventDefault(); hide(true); }
@@ -540,53 +565,65 @@ stage.addEventListener('pointerleave', () => devices.forEach(d => { d.style.tran
 new ResizeObserver(sizeCards).observe(stage);
 wideMQ.addEventListener('change', sizeCards);
 
-/* ---------- Bereich öffnen: die Seite wächst auf den ganzen Bildschirm, dann übernimmt die echte App ---------- */
-const opened = q('#ik-opened'), zoom = q('.ik-zoom'), zoomImg = zoom.querySelector('img'), zoomBlur = q('.ik-zoom-blur');
-function targetRect(){
-  const vw = innerWidth, vh = innerHeight;
-  if (vw < 600) return { x: 0, y: 0, w: vw, h: vh, r: 0 };
-  const h = vh * 0.94, w = h * 390 / 844;
-  return { x: (vw - w) / 2, y: (vh - h) / 2, w, h, r: 34 };
-}
-function place(rect){ zoom.style.width = rect.w + 'px'; zoom.style.height = rect.h + 'px'; zoom.style.transform = `translate(${rect.x}px,${rect.y}px)`; zoom.style.borderRadius = rect.r + 'px'; }
+/* ---------- Bereich öffnen: die echte App wächst aus der Seite auf den ganzen Bildschirm ----------
+   Kein Bildschirmfoto mehr, das am Ende gegen die App getauscht wird: die App liegt schon fertig unter
+   der Seite, wird per transform (Grafikkarte) aus der Karte aufgezogen und ist sofort bedienbar. */
+const FLY_MS = 560, FLY_EASE = 'cubic-bezier(.22,.8,.24,1)';
 let opening = false;
+function waitReady(id){
+  // schon vorgeladene Tests sind sofort da; sonst höchstens kurz warten, damit nicht erst „lädt …“ aufgezogen wird
+  if (typeof ensureTest !== 'function' || !(window.TESTS || []).some(t => t.id === id)) return Promise.resolve();
+  return Promise.race([ensureTest(id).catch(() => {}), new Promise(r => setTimeout(r, 260))]);
+}
 function openMode(i){
-  const d = devices[i];
+  const d = devices[i], shell = shellEl();
   if (!d || opening) return;
   opening = true;
-  const m = MODES[i], r = d.getBoundingClientRect();
-  zoomImg.src = shot(m.id);
-  // beim Aufziehen wird das Cover scharf: das verschwommene Bild blendet über dem echten aus
-  zoomBlur.src = devices[i].querySelector('img').src;
-  zoomBlur.classList.toggle('ik-cssblur', devices[i].querySelector('img').classList.contains('ik-cssblur'));
-  zoomBlur.style.transition = 'none'; zoomBlur.style.opacity = '1';
-  zoom.style.background = appTheme() === 'dark' ? '#0b1020' : '#f6f7fb';
-  opened.hidden = false;
-  zoom.style.transition = 'none';
-  place({ x: r.left, y: r.top, w: r.width, h: r.height, r: Math.min(r.width, r.height) * 0.12 });
+  const m = MODES[i];
+  if (typeof selectTab === 'function') selectTab(m.id);
+  if (!shell || reduce.matches || typeof shell.animate !== 'function') {
+    hide(false, () => { opening = false; });
+    return;
+  }
+  waitReady(m.id).then(() => fly(d, shell, () => { opening = false; }));
+}
+function fly(d, shell, done){
+  const H = innerHeight;
+  window.scrollTo(0, 0);
+  // Größe der App während des Aufziehens auf den Bildschirm begrenzen (die Tab-Leiste sitzt dann schon richtig)
+  Object.assign(shell.style, { height: H + 'px', overflow: 'hidden', transformOrigin: '0 0', willChange: 'transform' });
+  root.classList.add('ik-zoom');
+  shell.inert = false;
+  const R = shell.getBoundingClientRect(), C = d.getBoundingClientRect();
+  const s = C.width / R.width, r0 = C.width * 0.12, cut = Math.max(0, H - C.height / s);
+  const covers = R.width >= innerWidth - 1;
+  const from = { transform: `translate(${C.left - R.left}px,${C.top - R.top}px) scale(${s})`, clipPath: `inset(0px 0px ${cut}px 0px round ${r0 / s}px)` };
+  const to = { transform: 'translate(0px,0px) scale(1)', clipPath: 'inset(0px 0px 0px 0px round 0px)' };
+  // darüber das verschwommene Cover der Karte, das beim Aufziehen ausblendet
+  const img = d.querySelector('img'), fly = document.createElement('div');
+  fly.className = 'ik-fly';
+  fly.style.cssText = `left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${H}px;--cardW:${R.width}px`;
+  fly.innerHTML = `<img alt="" src="${img.src}"${img.classList.contains('ik-cssblur') ? ' class="ik-cssblur"' : ''}>`;
+  const cover = d.querySelector('.ik-cover').cloneNode(true);
+  cover.style.cssText = `bottom:auto;height:${C.height / s}px`;
+  fly.appendChild(cover);
+  document.body.appendChild(fly);
   d.style.visibility = 'hidden';
-  void zoom.offsetWidth;
-  zoom.style.transition = reduce.matches ? 'none' : 'transform .55s cubic-bezier(.2,.8,.2,1), width .55s cubic-bezier(.2,.8,.2,1), height .55s cubic-bezier(.2,.8,.2,1), border-radius .55s';
-  place(targetRect());
-  zoomBlur.style.transition = reduce.matches ? 'none' : 'opacity .45s ease .08s'; zoomBlur.style.opacity = '0';
-  setTimeout(() => {
-    if (typeof selectTab === 'function') selectTab(m.id);
-    // Übergabe ohne Abdunkeln: die echte App liegt schon sichtbar unter dem Bild der Seite,
-    // der Startbildschirm drumherum verschwindet sofort und nur das Bild blendet in die App über.
-    root.classList.add('ik-handoff');
-    if (shellEl()) shellEl().inert = false;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      opened.style.transition = reduce.matches ? 'none' : 'opacity .35s ease';
-      opened.style.opacity = '0';
-      setTimeout(() => {
-        hide(false, () => {
-          root.classList.remove('ik-handoff');
-          opened.hidden = true; opened.style.transition = 'none'; opened.style.opacity = '';
-          d.style.visibility = ''; opening = false;
-        });
-      }, reduce.matches ? 0 : 360);
-    }));
-  }, reduce.matches ? 0 : 560);
+  host.classList.add('ik-launch');
+  if (!covers) host.classList.add('ik-launch-fade');   // breiter Bildschirm: der Weltraum blendet zur Seite hin aus
+  const opt = { duration: FLY_MS, easing: FLY_EASE, fill: 'both' };
+  const anims = [shell.animate([from, to], opt), fly.animate([from, to], opt),
+    fly.animate([{ opacity: 1 }, { opacity: 1, offset: 0.08 }, { opacity: 0, offset: 0.6 }, { opacity: 0 }], { duration: FLY_MS, fill: 'both' })];
+  anims[0].finished.catch(() => {}).then(() => {
+    hide(false);
+    root.classList.remove('ik-zoom');
+    host.classList.remove('ik-launch', 'ik-launch-fade');
+    ['height', 'overflow', 'transformOrigin', 'willChange'].forEach(k => { shell.style[k] = ''; });
+    anims.forEach(a => a.cancel());
+    fly.remove();
+    d.style.visibility = '';
+    done && done();
+  });
 }
 
 /* ---------- Ein- und Ausblenden ---------- */
