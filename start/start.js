@@ -498,15 +498,17 @@ function update(){
 // Test der vorderen Seite im Hintergrund laden, damit „Öffnen“ ohne Wartezeit aufziehen kann – aber erst,
 // wenn das Karussell eine Weile ruht und der Browser Leerlauf hat. Laden und Aufbauen eines Tests
 // (z. B. IQ) blockiert sonst mitten im schnellen Wischen kurz den Bildschirm.
-let prefetchTimer = 0, prefetchId = null, lastMove = 0;
+let prefetchTimer = 0, prefetchId = null, lastMove = 0, enterUntil = 0;
 const idle = window.requestIdleCallback ? cb => requestIdleCallback(cb, { timeout: 1500 }) : cb => setTimeout(cb, 1);
+// nicht mitten in eine Bewegung oder das Einfliegen der Seiten laden
+const busy = () => performance.now() - lastMove < 800 || performance.now() < enterUntil;
 function prefetch(id){
   prefetchId = id;
   clearTimeout(prefetchTimer);
   prefetchTimer = setTimeout(() => {
-    if (performance.now() - lastMove < 800) { prefetch(prefetchId); return; }
+    if (busy()) { prefetch(prefetchId); return; }
     idle(() => {
-      if (performance.now() - lastMove < 800) { prefetch(prefetchId); return; }
+      if (busy()) { prefetch(prefetchId); return; }
       if (isOpen() && !opening && typeof ensureTest === 'function' && (window.TESTS || []).some(t => t.id === prefetchId)) ensureTest(prefetchId).catch(() => {});
     });
   }, 900);
