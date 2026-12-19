@@ -685,7 +685,7 @@ window.BEREICHE = [{
    APP-RAHMEN: Version, Einstellungen, Bereiche, Tests laden,
    Ergebnisse, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '1.4.9';           // gleicher Wert wie in sw.js
+const APP_VERSION = '1.5.0';           // gleicher Wert wie in sw.js
 const CONFIG = window.PRUEFSTAND_CONFIG || {};
 const SITE = Object.assign({ name: 'Prüfstand', tld: '' }, CONFIG.seite);
 const TESTS = window.TESTS || [];
@@ -876,7 +876,8 @@ const Remote = (() => {
     const h = Zugang.aktiv && row.durchgang_id ? await Zugang.headers() : headers();
     const res = await fetch(url + '/rest/v1/ergebnisse', { method: 'POST', headers: Object.assign(h, { Prefer: 'return=minimal' }), body: JSON.stringify(row) });
     if (res.ok || res.status === 409) return true;          // 409: schon gespeichert (erneuter Versuch)
-    if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) { console.error('Ergebnis abgelehnt', res.status, await res.text().catch(() => '')); return true; }
+    // 401/403: Datenbank verweigert (z. B. Zugriffsregeln falsch eingerichtet) – in der Warteschlange lassen und später erneut senden
+    if (res.status >= 400 && res.status < 500 && ![401, 403, 408, 429].includes(res.status)) { console.error('Ergebnis abgelehnt', res.status, await res.text().catch(() => '')); return true; }
     throw new Error('HTTP ' + res.status);
   }
   function flush(){
