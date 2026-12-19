@@ -111,6 +111,8 @@
     color-scheme: dark;
    } }
   *{ box-sizing:border-box; }
+  /* Kein Zoom per Doppeltipp (iOS), Zwei-Finger-Zoom bleibt möglich; spezifischere touch-action-Regeln gewinnen */
+  :where(*){ touch-action:manipulation; }
   html,body{ margin:0; padding:0; overscroll-behavior-y:none; }
   html{ -webkit-text-size-adjust:100%; scroll-padding-top: calc(var(--top) + 8px); }
   body{
@@ -685,7 +687,7 @@ window.BEREICHE = [{
    APP-RAHMEN: Version, Einstellungen, Bereiche, Tests laden,
    Ergebnisse, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '1.5.3';           // gleicher Wert wie in sw.js
+const APP_VERSION = '1.5.4';           // gleicher Wert wie in sw.js
 const CONFIG = window.PRUEFSTAND_CONFIG || {};
 const SITE = Object.assign({ name: 'Prüfstand', tld: '' }, CONFIG.seite);
 const TESTS = window.TESTS || [];
