@@ -154,7 +154,7 @@ TestHub.define('reaktion', {
       return p;
     }
     const PH = { 1: ['Teil 1 von 4 · Einfache Reaktion', 'Tippe, sobald die Fläche grün wird.'], 2: ['Teil 2 von 4 · Wahlreaktion', 'Drücke im Pfeilfeld die Richtung, in die der Pfeil zeigt.'],
-      3: ['Teil 3 von 4 · Farbregeln', 'Grün: einmal · Rot: nicht · Blau: doppelt · Gelb: halten bis „Stopp“'], 4: ['Teil 4 von 4 · Ablenkung', 'Nur der mittlere Pfeil zählt: Drücke seine Richtung.'] };
+      3: ['Teil 3 von 4 · Farbregeln', 'Grün: einmal tippen · Rot: nicht tippen · Blau: doppelt tippen · Gelb: halten bis „Stopp“'], 4: ['Teil 4 von 4 · Ablenkung', 'Nur der mittlere Pfeil zählt: Drücke seine Richtung.'] };
     const READY = { 1: 'Bereit? Hier tippen zum Starten', 2: 'Bereit? Hier tippen – dann im Pfeilfeld antworten', 3: 'Bereit? Hier tippen zum Starten', 4: 'Bereit? Hier tippen – dann im Pfeilfeld antworten' };
     let queue = [], idx = 0, done = 0, lastTeil = 0;
 
