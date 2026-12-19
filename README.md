@@ -112,4 +112,4 @@ Creator melden sich unter `/creator/` mit einem Code per E-Mail an. Bis ein eige
 
 ## Neue Version veröffentlichen
 
-Bei Änderungen die Versionsnummer in `index.html` (`APP_VERSION`) und `sw.js` erhöhen, damit installierte Apps das Update laden.
+Bei Änderungen die Versionsnummer in `index.html` (`APP_VERSION`) und `sw.js` erhöhen und in `sw.js` die `UPDATE_NOTES` (was ist neu) anpassen. Spieler sehen dann einen Update-Hinweis wie bei einem Spiel und laden das Update mit „Jetzt aktualisieren“ herunter. Ohne neue Versionsnummer kommt keine Änderung an, weil die Seite aus dem Speicher ihrer Version geladen wird.
