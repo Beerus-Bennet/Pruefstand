@@ -457,6 +457,7 @@ function sizeCards(){
 function update(){
   const wide = wideMQ.matches, PP = wide ? PATH.wide : PATH.phone;
   lastScroll = rail.scrollLeft;
+  lastMove = performance.now();
   const pos = lastScroll / slideW;                     // fortlaufende Auswahl (0 … 4)
   geo.sel = pos * PP.step;                             // der Ring dreht genau mit den Seiten mit
   const F = pathPoint(-Math.PI / 2, PP), cw = geo.cardW, ch = geo.cardH;
@@ -494,13 +495,21 @@ function update(){
     prefetch(m.id);
   }
 }
-// Test der vorderen Seite schon im Hintergrund laden, damit „Öffnen“ ohne Wartezeit aufziehen kann
-let prefetchTimer = 0, enterUntil = 0;
+// Test der vorderen Seite im Hintergrund laden, damit „Öffnen“ ohne Wartezeit aufziehen kann – aber erst,
+// wenn das Karussell eine Weile ruht und der Browser Leerlauf hat. Laden und Aufbauen eines Tests
+// (z. B. IQ) blockiert sonst mitten im schnellen Wischen kurz den Bildschirm.
+let prefetchTimer = 0, prefetchId = null, lastMove = 0;
+const idle = window.requestIdleCallback ? cb => requestIdleCallback(cb, { timeout: 1500 }) : cb => setTimeout(cb, 1);
 function prefetch(id){
+  prefetchId = id;
   clearTimeout(prefetchTimer);
   prefetchTimer = setTimeout(() => {
-    if (isOpen() && typeof ensureTest === 'function' && (window.TESTS || []).some(t => t.id === id)) ensureTest(id).catch(() => {});
-  }, Math.max(350, enterUntil - performance.now()));   // nicht mitten in das Einfliegen der Seiten laden
+    if (performance.now() - lastMove < 800) { prefetch(prefetchId); return; }
+    idle(() => {
+      if (performance.now() - lastMove < 800) { prefetch(prefetchId); return; }
+      if (isOpen() && !opening && typeof ensureTest === 'function' && (window.TESTS || []).some(t => t.id === prefetchId)) ensureTest(prefetchId).catch(() => {});
+    });
+  }, 900);
 }
 // Karten und Ring im selben Bild bewegen: läuft der Ring, liest er die Wischposition selbst ein
 hooks.tick = () => { if (rail.scrollLeft !== lastScroll) update(); };
@@ -509,12 +518,20 @@ rail.addEventListener('scroll', () => {
   if (scene3d && scene3d.running) return;
   if (!scrollRaf) scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; update(); });
 }, { passive: true });
+// Ziel der laufenden Pfeil-Bewegung: schnelle Klicks hintereinander zählen weiter, statt auf dieselbe
+// Seite zu zielen, solange die Bewegung die Mitte noch nicht überschritten hat
+let goal = null, goalTimer = 0;
 const go = (i, instant) => {
   i = clamp(i, 0, MODES.length - 1);
+  goal = i;
+  clearTimeout(goalTimer);
+  goalTimer = setTimeout(() => { goal = null; }, 700);
   rail.scrollTo({ left: i * slideW, behavior: instant || reduce.matches ? 'auto' : 'smooth' });
 };
-prevBtn.addEventListener('click', () => go(active - 1));
-nextBtn.addEventListener('click', () => go(active + 1));
+const step = d => go((goal == null ? active : goal) + d);
+rail.addEventListener('pointerdown', () => { goal = null; }, { passive: true });
+prevBtn.addEventListener('click', () => step(-1));
+nextBtn.addEventListener('click', () => step(1));
 dots.forEach(d => d.addEventListener('click', () => go(+d.dataset.i)));
 listBtns.forEach(b => b.addEventListener('click', () => { if (+b.dataset.i === active) openMode(active); else go(+b.dataset.i); }));
 devices.forEach(d => d.addEventListener('click', () => { const i = +d.dataset.i; if (i === active) openMode(i); else go(i); }));
@@ -538,8 +555,8 @@ addEventListener('keydown', e => {
     return;
   }
   if (opening) return;
-  if (e.key === 'ArrowLeft' || (wideMQ.matches && e.key === 'ArrowUp')) { e.preventDefault(); go(active - 1); }
-  if (e.key === 'ArrowRight' || (wideMQ.matches && e.key === 'ArrowDown')) { e.preventDefault(); go(active + 1); }
+  if (e.key === 'ArrowLeft' || (wideMQ.matches && e.key === 'ArrowUp')) { e.preventDefault(); step(-1); }
+  if (e.key === 'ArrowRight' || (wideMQ.matches && e.key === 'ArrowDown')) { e.preventDefault(); step(1); }
   if (e.key === 'Escape') { e.preventDefault(); hide(true); }
 });
 // Laptop: Mausrad dreht das Karussell um eine Seite
@@ -550,7 +567,7 @@ addEventListener('keydown', e => {
     e.preventDefault();
     acc += e.deltaY;
     const now = performance.now();
-    if (Math.abs(acc) > 40 && now > lock) { go(active + Math.sign(acc)); acc = 0; lock = now + 450; }
+    if (Math.abs(acc) > 40 && now > lock) { step(Math.sign(acc)); acc = 0; lock = now + 300; }
   }, { passive: false });
 }
 // leichtes Kippen der vorderen Seite mit der Maus
