@@ -118,11 +118,13 @@ html.ik-handoff #intro>:not(#ik-opened){visibility:hidden}
   .ik-desc{margin:0 0 18px;max-width:34ch;min-height:3em;font-size:16px}
 }
 
-/* ---------- Geöffneter Bereich ---------- */
-#ik-opened{position:fixed;inset:0;z-index:6;pointer-events:none}
-#ik-opened .ik-zoom{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#0b1020;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-#ik-opened .ik-zoom .ik-zoom-blur{position:absolute;inset:0}
-#ik-opened .ik-zoom img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+/* ---------- Bereich öffnen: die echte App wird aus der Seite aufgezogen (start.js fly) ---------- */
+html.ik-zoom.intro-open .shell{visibility:visible;position:relative;z-index:300}
+#intro.ik-launch #ik-picker .ik-pill,#intro.ik-launch #ik-picker .ik-ask,#intro.ik-launch #ik-picker .ik-caption,#intro.ik-launch .ik-nav,#intro.ik-launch .ik-card{opacity:0;transition:opacity .25s ease;animation:none}
+#intro.ik-launch-fade{opacity:0;transition:opacity .5s ease}
+.ik-fly{position:fixed;z-index:301;overflow:hidden;pointer-events:none;background:#0b1020;transform-origin:0 0;will-change:transform,opacity}
+.ik-fly img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.ik-fly .ik-cover{font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;box-sizing:border-box}
 @media (max-width:999px),(max-height:559px){
   .ik-pill{margin-top:max(8px,env(safe-area-inset-top,0px));padding:4px 4px 4px 6px;gap:6px}
   .ik-pill img{width:22px;height:22px;border-radius:7px}
