@@ -7,11 +7,11 @@
    LIB_CACHE nur erhöhen, wenn sich Dateien in vendor/ ändern – dann werden sie neu geladen.
    Die Dateien der Tests kommen automatisch aus tests/tests.js. */
 importScripts('./tests/tests.js');
-const APP_VERSION = '1.5.7';
+const APP_VERSION = '1.5.8';
 // Kurz und spielerfreundlich: was ist neu? (wird im Update-Hinweis gezeigt, höchstens 3–4 Punkte)
 const UPDATE_NOTES = [
-  'Neue Versionen erscheinen jetzt als Update-Hinweis – ein Tipp lädt sie herunter.',
-  'Während eines Tests wartet das Update, bis du fertig bist.'
+  'Jeder Test lässt sich jetzt oben rechts abbrechen – er wird dann nicht gewertet.',
+  'Der Farbsehtest ist kürzer: Die Farbraster am Ende sind weg.'
 ];
 const APP_CACHE = 'pruefstand-app-' + APP_VERSION;
 const LIB_CACHE = 'pruefstand-lib-1';

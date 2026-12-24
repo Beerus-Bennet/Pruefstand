@@ -12,6 +12,7 @@
    ctx.meta              der Eintrag aus tests/tests.js
    ctx.panel             der Bereich (<section>), in den der Test seine Oberfläche schreibt
    ctx.running(an)       Testmodus an/aus: blendet Tab-Leiste und Fußzeile aus
+   ctx.abbrechen(knopf, fn) Rückfrage „nicht gewertet“ am Abbrechen-Knopf (class="ab-btn") zeigen; fn() beendet den Test ohne saveResult
    ctx.isActive()        true, wenn der Test gerade sichtbar ist (für Tastaturkürzel)
    ctx.saveResult(r)     Ergebnis in der Übersicht speichern (nur auf dem Gerät, nur wenn erlaubt)
                          r = { score: 0–100 oder null, headline: 'Kurzfazit', parts: [['Teil', 'Wert'], …] }

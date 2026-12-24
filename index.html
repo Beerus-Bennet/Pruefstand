@@ -297,6 +297,25 @@
   .seg-mini button.active{ background: var(--seg-active); color: var(--text); font-weight:600; box-shadow: 0 1px 2px rgba(15,23,42,.12), 0 0 0 .5px rgba(15,23,42,.05); }
   .seg-full{ display:flex; width:100%; }
   .seg-full button{ flex:1; }
+  /* ---------- Abbrechen-Knopf in den Tests mit kurzer Rückfrage ---------- */
+  .ab-btn.ab-btn{   /* doppelt: gewinnt gegen die eigenen Knopf-Regeln des IQ-Tests */
+    flex-shrink:0; min-height:36px; padding:6px 14px; border-radius:999px; border:1px solid var(--border-strong); background: var(--surface);
+    color: var(--text); font:inherit; font-size:calc(13.5px * var(--fs)); font-weight:600; line-height:1.2; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  }
+  .ab-btn.ab-btn:hover, .ab-btn.ab-btn[aria-expanded="true"]{ background: var(--surface-2); }
+  .ab-pop{
+    position:absolute; right:0; top:calc(100% + 8px); z-index:40; width:min(300px, 100%); padding:14px; text-align:left;
+    background: var(--surface); color: var(--text); border:1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-lg);
+  }
+  .ab-pop.ab-pop p{ margin:0 0 12px; font-size:calc(14px * var(--fs)); font-weight:400; line-height:1.4; color: var(--text-2); }
+  .ab-pop.ab-pop p b{ display:block; margin-bottom:2px; font-size:calc(15px * var(--fs)); font-weight:600; color: var(--text); }
+  .ab-pop div{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .ab-pop.ab-pop button{
+    min-height:42px; padding:6px 8px; border-radius: var(--r, 12px); border:1px solid var(--border-strong); background: var(--surface); color: var(--text);
+    font:inherit; font-size:calc(14px * var(--fs)); font-weight:600; line-height:1.2; cursor:pointer;
+  }
+  .ab-pop.ab-pop button[data-ab="ja"]{ background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
   /* ---------- Hinweise (Toasts) ---------- */
   .toasts{
     position:fixed; left:50%; transform:translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom));
@@ -770,7 +789,7 @@ window.BEREICHE = [{
    APP-RAHMEN: Version, Einstellungen, Bereiche, Tests laden,
    Ergebnisse, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '1.5.7';           // gleicher Wert wie in sw.js
+const APP_VERSION = '1.5.8';           // gleicher Wert wie in sw.js
 const CONFIG = window.PRUEFSTAND_CONFIG || {};
 const SITE = Object.assign({ name: 'Prüfstand', tld: '' }, CONFIG.seite);
 const TESTS = window.TESTS || [];
@@ -1033,12 +1052,42 @@ function snapshotView(el){
   const html = c.outerHTML;
   return html.length > 120000 ? null : html;
 }
-function setRunning(on){ document.documentElement.classList.toggle('test-running', !!on); }
+/* Abbrechen in allen Tests: kleine Rückfrage am Knopf, der Test läuft dahinter weiter (sonst ließe sich die Zeit anhalten).
+   Schließt sich beim Tippen daneben, mit Escape und wenn der Test inzwischen zu Ende ist. */
+let abbruchZu = null;
+function frageAbbruch(btn, beenden){
+  if (abbruchZu) return abbruchZu();
+  const zaehlt = Zugang.aktiv && !Zugang.unbegrenzt();
+  const pop = document.createElement('div');
+  pop.className = 'ab-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Test abbrechen');
+  pop.innerHTML = `<p><b>Test abbrechen?</b>Er endet sofort und wird nicht gewertet.${zaehlt ? ' Der Durchgang gilt trotzdem als genutzt.' : ''}</p>
+    <div><button type="button" data-ab="nein">Weiter testen</button><button type="button" data-ab="ja">Beenden</button></div>`;
+  const daneben = e => { if (!pop.contains(e.target) && !btn.contains(e.target)) zu(); };
+  const esc = e => { if (e.key === 'Escape') zu(); };
+  function zu(){ pop.remove(); btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', daneben, true); document.removeEventListener('keydown', esc, true); abbruchZu = null; }
+  abbruchZu = zu;
+  pop.addEventListener('click', e => {
+    const b = e.target.closest('[data-ab]'); if (!b) return;
+    e.stopPropagation(); zu();
+    if (b.dataset.ab === 'ja') { beenden(); toast('Test beendet, nicht gewertet.', { id: 'abbruch', timeout: 2500 }); }
+  });
+  btn.parentElement.style.position = 'relative';
+  btn.parentElement.appendChild(pop);
+  btn.setAttribute('aria-expanded', 'true');
+  document.addEventListener('pointerdown', daneben, true); document.addEventListener('keydown', esc, true);
+  pop.querySelector('button').focus({ preventScroll: true });
+}
+// Enter und Leertaste auf dem Knopf und in der Rückfrage sind keine Antwort im Test
+window.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.ab-btn, .ab-pop')) e.stopPropagation();
+}, true);
+function setRunning(on){ if (abbruchZu) abbruchZu(); document.documentElement.classList.toggle('test-running', !!on); }
 function makeContext(meta, panel){
   return {
     meta, panel, toast, escHtml, settings: Settings,
     openInfo: section => openInfo(section),
     running: setRunning,
+    abbrechen: frageAbbruch,   // (Knopf, fn): Rückfrage zeigen, bei „Beenden“ fn() aufrufen
     isActive: () => panel.classList.contains('active') && !document.documentElement.classList.contains('intro-open') && settingsEl.hidden && infoEl.hidden,
     remote: Remote,
     participant: Participant,

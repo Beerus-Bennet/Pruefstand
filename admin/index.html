@@ -365,7 +365,7 @@ function iqBlock(d){
 }
 function fsBlock(d){
   const ax = Array.isArray(d.achsen) ? d.achsen : [];
-  // Punkttafeln und danach die Farbraster (Feld = richtige Koordinate A1–D4, Antwort = getipptes Feld)
+  // Punkttafeln und, nur bei Ergebnissen bis Version 1.5.7, die Farbraster (Feld = richtige Koordinate A1–D4, Antwort = getipptes Feld)
   const st = d.farbabstufungen && Array.isArray(d.farbabstufungen.stufen) ? d.farbabstufungen.stufen : [];
   const pl = [...(Array.isArray(d.tafeln) ? d.tafeln : []), ...st.map((x, k) => ({ art: 'Farbraster ' + (k + 1), zahl: x.feld || '–', antwort: x.wahl || '–', ok: x.ok, sek: x.sek ?? null }))];
   return `<div class="ad-meta">${d.dauerSek != null ? `<span>Benötigte Zeit: <b>${esc(dur(d.dauerSek))}</b></span>` : ''}${geraet(d) ? `<span>Gerät: <b>${esc(geraet(d))}</b></span>` : ''}</div><div class="ad-meta">${ax.map(a => `<span>${esc(a.achse)}: <b>${esc(a.richtig)}/${esc(a.von)}</b> · ${esc(a.befund)}</span>`).join('')}${d.leertafelOK === false ? '<span><b>Leertafel nicht bestanden</b></span>' : ''}${d.farbabstufungen ? `<span>Farbabstufungen: <b>${esc(d.farbabstufungen.gefunden)}/${esc(d.farbabstufungen.von)}</b></span>` : ''}</div>

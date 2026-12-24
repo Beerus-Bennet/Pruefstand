@@ -28,9 +28,9 @@ self.TESTS = [
     id: 'farbsehen',
     name: 'Farbsehen',                     // kurz: Tab-Leiste, Begrüßung, Übersicht
     titel: 'Farbsehtest',                  // Überschrift im Test
-    desc: 'Zahlen in Punkttafeln erkennen, Rot-, Grün- und Blau-Gelb-Sehen prüfen und feinste Farbabstufungen finden.',
-    dauer: 'ca. 4 Min.',
-    umfang: '17 Tafeln + 10 Raster',
+    desc: 'Zahlen in Punkttafeln erkennen, Rot-, Grün- und Blau-Gelb-Sehen prüfen.',
+    dauer: 'ca. 2 Min.',
+    umfang: '17 Tafeln',
     // Symbol: SVG-Pfade im 24×24-Raster, als Linie gezeichnet
     icon: '<circle cx="12" cy="12" r="9"/><circle cx="9" cy="9.5" r="1.6"/><circle cx="14.6" cy="9" r="1.3"/><circle cx="12.8" cy="14.6" r="2"/><circle cx="8.2" cy="14.4" r="1.1"/>',
     files: ['tests/farbsehen/farbsehen.css', 'tests/farbsehen/farbsehen.js'],
