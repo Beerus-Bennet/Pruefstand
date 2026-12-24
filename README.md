@@ -4,7 +4,7 @@ Eine Website mit sieben Tests im Browser:
 
 - **Kognia IQ-Test** – 30 adaptive Aufgaben aus einem Pool von 242 in 8 Denkbereichen, IQ-Schätzung per Item-Response-Theorie. 1 Gratis-Durchgang mit Kurzauswertung, mit Vollversion ausführliche Auswertung + 2. Durchgang.
 - **Farbsehtest** – 17 Punkttafeln (Rot-, Grün- und Blau-Gelb-Sehen).
-- **Reaktionstest** – einfache Reaktion, Wahlreaktion mit Pfeilen in 8 Richtungen, Farbregeln mit verschieden großen Kreisen (Grün einmal, Rot nicht, Blau doppelt tippen, Gelb halten bis „Stopp“) und Ablenkung durch Nachbarpfeile; 20 Aktionen ergeben einen Reaktionswert von 0 bis 100 (Zeiten zusätzlich in Millisekunden).
+- **Reaktionstest** – einfache Reaktion, Wahlreaktion mit Pfeilen in 8 Richtungen, Farbregeln mit verschieden großen Kreisen (Grün einmal, Rot nicht, Blau doppelt tippen, Gelb halten bis „Stopp“) und Ablenkung durch Nachbarpfeile; 20 Aktionen ergeben einen Reaktionswert von 0 bis 100 (Zeiten zusätzlich in Millisekunden). Nach jeder Aktion groß „Richtig“ oder „Falsch“, auf Android-Browsern mit Vibration (abschaltbar; iPhone/iPad erlauben Websites keine Vibration).
 - **Gedächtnistest** – Zahlenspanne vorwärts und rückwärts, Blockspanne (4×4-Raster) und Wiedererkennen von 12 gelernten Wörtern (Wortpool 92).
 - **Hörtest** – Hörschwelle je Ohr bei 0,5 bis 8 kHz, obere Hörgrenze und Tonhöhenunterscheidung (adaptiv, 12 Durchgänge), Töne live per Web Audio (Kopfhörer nötig).
 - **Allgemeinwissen** und **Biologie** – je 20 Fragen aus einem Pool von 306 bzw. 305, sechs Themenbereiche, 25 Sekunden je Frage.

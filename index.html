@@ -225,6 +225,8 @@
   }
   .switch input:checked + .track{ background: var(--primary); }
   .switch input:checked + .track + .knob{ transform: translateX(18px); }
+  .switch:has(input:disabled){ opacity:.45; }
+  .switch input:disabled{ cursor:not-allowed; }
   .switch input:focus-visible + .track{ box-shadow: 0 0 0 3px var(--primary-ring); }
 
   /* ---------- Schaltflächen ---------- */
@@ -676,6 +678,14 @@ window.BEREICHE = [{
         <p class="hint" id="set-name-hint">Wird mit deinen Ergebnissen an den Betreiber übermittelt.</p>
       </div>
 
+      <p class="set-group">Rückmeldung im Test</p>
+      <div class="card">
+        <div class="set-row">
+          <span>Vibration<small id="set-vib-hint"></small></span>
+          <label class="switch"><input type="checkbox" id="set-vib" aria-label="Vibration"><span class="track"></span><span class="knob"></span></label>
+        </div>
+      </div>
+
       <p class="set-group">Ergebnisse</p>
       <div class="card">
         <div class="set-row">
@@ -789,7 +799,7 @@ window.BEREICHE = [{
    APP-RAHMEN: Version, Einstellungen, Bereiche, Tests laden,
    Ergebnisse, Offline, Info & Rechtliches
    ============================================================ */
-const APP_VERSION = '1.5.8';           // gleicher Wert wie in sw.js
+const APP_VERSION = '1.5.9';           // gleicher Wert wie in sw.js
 const CONFIG = window.PRUEFSTAND_CONFIG || {};
 const SITE = Object.assign({ name: 'Prüfstand', tld: '' }, CONFIG.seite);
 const TESTS = window.TESTS || [];
@@ -820,7 +830,7 @@ function confirmTap(btn, label, fn){
 
 /* ---------- Einstellungen (werden nur auf diesem Gerät gespeichert) ---------- */
 const SETTINGS_KEY = 'pruefstand:einstellungen';
-const SETTINGS_DEFAULT = { theme: 'system', fontAuto: true, fontScale: 1, start: 'uebersicht', intro: true, saveResults: true };
+const SETTINGS_DEFAULT = { theme: 'system', fontAuto: true, fontScale: 1, start: 'uebersicht', intro: true, saveResults: true, vibration: true };
 const Settings = (() => {
   let s = Object.assign({}, SETTINGS_DEFAULT);
   const saved = lsGet(SETTINGS_KEY);
@@ -834,6 +844,12 @@ const Settings = (() => {
     on(f){ subs.push(f); }
   };
 })();
+// Vibration: nur Android-Browser wie Chrome und Samsung Internet; Safari und alle Browser auf iPhone/iPad bieten sie Websites nicht an
+const kannVibrieren = () => typeof navigator.vibrate === 'function' && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+function vibrieren(muster){
+  if (!Settings.get('vibration') || !kannVibrieren()) return;
+  try { navigator.vibrate(muster); } catch (e) { /* egal */ }
+}
 const isAppleMobile = () => /iP(hone|ad|od)/.test(navigator.platform) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 // Textgröße aus den iPhone-/iPad-Einstellungen (Dynamic Type); andere Geräte: 100 %
 function deviceFontScale(){
@@ -1087,6 +1103,7 @@ function makeContext(meta, panel){
     meta, panel, toast, escHtml, settings: Settings,
     openInfo: section => openInfo(section),
     running: setRunning,
+    vibrieren,                 // (ms oder Muster): nur wenn das Gerät es kann und die Einstellung an ist
     abbrechen: frageAbbruch,   // (Knopf, fn): Rückfrage zeigen, bei „Beenden“ fn() aufrufen
     isActive: () => panel.classList.contains('active') && !document.documentElement.classList.contains('intro-open') && settingsEl.hidden && infoEl.hidden,
     remote: Remote,
@@ -1579,6 +1596,11 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-info
     $('set-start').value = Settings.get('start');
     $('set-intro').checked = Settings.get('intro') !== false;
     $('set-save').checked = !!Settings.get('saveResults');
+    const vib = kannVibrieren();
+    $('set-vib').disabled = !vib;
+    $('set-vib').checked = vib && !!Settings.get('vibration');
+    $('set-vib-hint').textContent = vib ? 'Im Reaktionstest: einmal kurz bei richtig, zweimal lang bei falsch.'
+      : isAppleMobile() ? 'Auf iPhone und iPad nicht möglich, weil Apple Websites keine Vibration erlaubt.' : 'Dieses Gerät oder dieser Browser unterstützt keine Vibration.';
     if (document.activeElement !== $('set-name')) $('set-name').value = Participant.name;
     $('set-name-hint').textContent = Remote.enabled ? 'Wird mit deinen Ergebnissen an den Betreiber übermittelt.' + (Remote.pending() ? ` Noch nicht gesendet: ${Remote.pending()}.` : '') : 'Wird mit deinen Ergebnissen gespeichert.';
     renderSummary();
@@ -1598,6 +1620,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-info
   $('set-start').addEventListener('change', e => Settings.set('start', e.target.value));
   $('set-intro').addEventListener('change', e => Settings.set('intro', e.target.checked));
   $('set-save').addEventListener('change', e => Settings.set('saveResults', e.target.checked));
+  $('set-vib').addEventListener('change', e => { Settings.set('vibration', e.target.checked); vibrieren(45); });
   $('set-name').addEventListener('change', e => { const n = e.target.value.replace(/\s+/g, ' ').trim(); if (n.length >= 2) { Participant.setName(n); if (Zugang.angemeldet) Zugang.rpc('name_setzen', { p_name: n }).catch(() => {}); toast('Name gespeichert.', { id: 'name' }); } else e.target.value = Participant.name; });
   Settings.on(render);
   Results.on(renderSummary);

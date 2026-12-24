@@ -10,6 +10,7 @@
    Jede Aktion bekommt 0–100 Punkte (richtig: 20 + bis zu 80 für Tempo, falsch: 0, Rot richtig gebremst: 100).
    Der Reaktionswert ist der Mittelwert der 20 Aktionen, minus 2 Punkte je Frühstart.
    Zu frühes Drücken zählt als Frühstart; die Aktion wird wiederholt.
+   Nach jeder Aktion zeigt die ganze Fläche „Richtig“ (grün, Haken) oder „Falsch“ (rot, Kreuz, mit Grund), dazu eine Vibration (ctx.vibrieren).
    Zeiten über performance.now() bzw. event.timeStamp, Reizbeginn im requestAnimationFrame.
    Richtungen: 0 = oben, dann im Uhrzeigersinn in 45°-Schritten bis 7 = oben links.
    ============================================================ */
@@ -30,6 +31,13 @@ const evT = e => (e && e.timeStamp > 1e3 && e.timeStamp < now() + 50) ? e.timeSt
 // Pfeil nach oben, gedreht um k × 45°
 const ARROW = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(${k * 45} 12 12)"><path d="M12 20V4M6 10l6-6 6 6"/></g></svg>`;
 const FLANK = tr => `<span class="rt-fl">${[0, 1, 2, 3, 4].map(k => `<i class="${k === 2 ? 'mid' : ''}">${ARROW(k === 2 ? tr.dir : tr.aussen ?? (tr.gleich ? tr.dir : (tr.dir + 4) % 8))}</i>`).join('')}</span>`;
+// Rückmeldung nach jeder Aktion: Symbol, Überschrift, Vibrationsmuster in ms (richtig: einmal kurz, sonst zweimal lang)
+const ZEICHEN = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const RUECK = {
+  done: { titel: 'Richtig', icon: ZEICHEN('M4.5 12.5l5 5 10-11'), vib: 45, ms: 1000 },
+  miss: { titel: 'Falsch', icon: ZEICHEN('M6 6l12 12M18 6L6 18'), vib: [130, 80, 130], ms: 1600 },
+  early: { titel: 'Zu früh', icon: ZEICHEN('M12 4.5v9M12 19v.01'), vib: [130, 80, 130], ms: 1600 }
+};
 // 8-Richtungen-Feld (3 × 3, Mitte leer) wie ein Steuerkreuz mit Diagonalen
 const PAD_ORDER = [7, 0, 1, 6, null, 2, 5, 4, 3];
 const isChoice = tr => tr.teil === 2 || tr.teil === 4;
@@ -74,12 +82,11 @@ TestHub.define('reaktion', {
 })}</div>
 <div id="rt-run" hidden>
   <div class="pt-top"><span id="rt-count"></span><button type="button" class="ab-btn" data-pt="cancel">Abbrechen</button></div>
-  <div class="pt-progress"><i id="rt-bar"></i></div>
+  <div class="rt-verlauf" id="rt-verlauf" aria-hidden="true"></div>
   <p class="pt-phase" id="rt-phase"></p>
   <p class="pt-q" id="rt-task"></p>
-  <div class="rt-stage" id="rt-stage" role="button" tabindex="0" aria-live="assertive"><div class="rt-stim" id="rt-stim"></div><p class="rt-label" id="rt-label"></p></div>
+  <div class="rt-stage" id="rt-stage" role="button" tabindex="0" aria-live="assertive"><div class="rt-stim" id="rt-stim"></div><p class="rt-label" id="rt-label"></p><div class="rt-fb" id="rt-fb" hidden></div></div>
   <div class="rt-pad8" id="rt-choice" hidden>${PAD_ORDER.map(k => k == null ? '<span class="rt-mid" aria-hidden="true"></span>' : `<button type="button" class="rt-dir" data-side="${k}" aria-label="${RICHTUNG[k]}">${ARROW(k)}</button>`).join('')}</div>
-  <p class="pt-msg" id="rt-msg"></p>
 </div>
 <div class="pt-result" id="rt-result" hidden>
   <div class="card pt-score">
@@ -159,11 +166,26 @@ TestHub.define('reaktion', {
     let queue = [], idx = 0, done = 0, lastTeil = 0;
 
     function setStage(state, text){ stage.dataset.s = state; label.textContent = text || ''; }
+    // Verlauf oben: ein Feld je Aktion, grün mit Haken oder rot mit Kreuz (Frühstarts werden wiederholt und zählen hier nicht)
+    function zeigeVerlauf(laeuft){
+      const erg = trials.filter(t => t.art !== 'Frühstart');
+      $('verlauf').innerHTML = Array.from({ length: TOTAL }, (_, k) => erg[k] ? `<i class="${erg[k].ok ? 'gut' : 'schlecht'}">${RUECK[erg[k].ok ? 'done' : 'miss'].icon}</i>` : `<i class="${laeuft && k === erg.length ? 'jetzt' : ''}"></i>`).join('');
+    }
+    // Ganze Fläche einfärben: Symbol, „Richtig“/„Falsch“/„Zu früh“ und darunter Zeit oder Grund
+    function rueckmeldung(art, text){
+      setStage(art, '');
+      stim.innerHTML = ''; stim.className = 'rt-stim';
+      $('fb').innerHTML = `${RUECK[art].icon}<b>${RUECK[art].titel}</b><span>${text}</span>`;
+      $('fb').hidden = false;
+      ctx.vibrieren(RUECK[art].vib);
+    }
     function next(){
       if (idx >= queue.length) return finish();
       const tr = queue[idx], my = run;
       $('count').textContent = `Aktion ${Math.min(done + 1, TOTAL)} von ${TOTAL}`;
-      $('bar').style.width = (done / TOTAL * 100) + '%';
+      zeigeVerlauf(true);
+      $('fb').hidden = true; $('fb').innerHTML = '';
+      $('choice').querySelectorAll('.rt-dir').forEach(b => b.classList.remove('gut', 'schlecht'));
       $('phase').textContent = PH[tr.teil][0]; $('task').textContent = PH[tr.teil][1];
       $('choice').hidden = !isChoice(tr); stage.classList.toggle('small', isChoice(tr));
       stim.innerHTML = ''; stim.className = 'rt-stim'; stim.style.removeProperty('--sz');
@@ -191,23 +213,21 @@ TestHub.define('reaktion', {
       }, delay);
     }
     // Durchgang abschließen und den nächsten planen
-    function after(rec, msg, again){
-      const tr = cur.tr, my = run;
+    function after(rec, msg){
+      const tr = cur.tr, my = run, again = rec.art === 'Frühstart', art = again ? 'early' : rec.ok ? 'done' : 'miss';
       clearTimeout(cur.timer);
       trials.push(rec);
       cur = null;
-      $('msg').textContent = msg;
+      rueckmeldung(art, msg); zeigeVerlauf(false);
       if (again) queue.splice(idx + 1, 0, Object.assign({}, tr)); else done++;
       idx++;
-      setTimeout(() => { if (my === run && V.current === 'run') { $('msg').textContent = ''; next(); } }, again ? 1300 : tr.teil === 1 ? 900 : 700);
+      setTimeout(() => { if (my === run && V.current === 'run') next(); }, RUECK[art].ms);
     }
     // ---- Teil 3: Farbregeln
     const art3 = tr => `${FARBE[tr.farbe].name} (${FARBE[tr.farbe].regel})`;
     function end3(ok, msg, ms, extra){
       const tr = cur.tr;
-      setStage(ok ? 'done' : 'miss', '');
-      stim.classList.remove('halt');
-      after(Object.assign({ teil: 3, art: art3(tr), farbe: tr.farbe, groesse: tr.groesse, ms: ms == null ? null : Math.round(ms), ok }, extra || {}), msg, false);
+      after(Object.assign({ teil: 3, art: art3(tr), farbe: tr.farbe, groesse: tr.groesse, ms: ms == null ? null : Math.round(ms), ok }, extra || {}), msg);
     }
     function noPress3(c){
       if (c.tr.farbe === 'rot') end3(true, 'Gut gebremst.', null);
@@ -243,8 +263,7 @@ TestHub.define('reaktion', {
       const tr = c.tr;
       if (c.state === 'wait') {
         clearTimeout(c.timer);
-        setStage('early', 'Zu früh');
-        return after({ teil: tr.teil, art: 'Frühstart', ms: null, ok: false }, 'Zu früh! Die Aktion wird wiederholt.', true);
+        return after({ teil: tr.teil, art: 'Frühstart', ms: null, ok: false }, 'Die Aktion wird wiederholt.');
       }
       if (tr.teil === 3) return down3(t);
       const ms = t == null ? null : Math.max(0, Math.round(t - c.onset));
@@ -253,10 +272,13 @@ TestHub.define('reaktion', {
       else {
         const ok = side === tr.dir;
         rec = { teil: tr.teil, art: (tr.teil === 4 ? (tr.gleich ? 'Gleiche Richtung, ' : `Außen ${RICHTUNG[tr.aussen ?? (tr.dir + 4) % 8]}, Mitte `) : 'Pfeil ') + RICHTUNG[tr.dir], gleich: tr.teil === 4 ? tr.gleich : undefined, ms, ok, gewaehlt: RICHTUNG[side] };
-        msg = ok ? `${ms} ms` : `Falsche Richtung (${ms} ms)`;
+        msg = ok ? `${ms} ms` : `Richtig war: ${RICHTUNG[tr.dir]}`;
+        // Im Pfeilfeld zeigen: gedrückte Taste grün/rot, bei einem Fehler zusätzlich die richtige grün
+        const taste = k => $('choice').querySelector(`[data-side="${k}"]`);
+        if (!ok) taste(side).classList.add('schlecht');
+        taste(tr.dir).classList.add('gut');
       }
-      setStage(rec.ok ? 'done' : 'miss', tr.teil === 1 ? msg : '');
-      after(rec, msg, false);
+      after(rec, msg);
     }
     function input(side, e){
       if (V.current !== 'run' || !cur) return;
