@@ -49,7 +49,7 @@ TestHub.define('gedaechtnis', {
   fuss: 'Selbsttest zur Unterhaltung, keine neuropsychologische Diagnostik.'
 })}</div>
 <div id="gd-run" hidden>
-  <div class="pt-top"><span id="gd-count"></span><button type="button" class="linkbtn" data-pt="cancel">Abbrechen</button></div>
+  <div class="pt-top"><span id="gd-count"></span><button type="button" class="ab-btn" data-pt="cancel">Abbrechen</button></div>
   <div class="pt-progress"><i id="gd-bar"></i></div>
   <p class="pt-phase" id="gd-phase"></p>
   <p class="pt-q" id="gd-task"></p>
@@ -224,7 +224,7 @@ TestHub.define('gedaechtnis', {
       const bt = e.target.closest('[data-pt]'); if (!bt) return;
       const a = bt.dataset.pt;
       if (a === 'go' || a === 'again') start();
-      else if (a === 'cancel') { run++; if (resolveInput) resolveInput([]); if (onAct) onAct(); mode = ''; V.show('intro'); ctx.toast('Test abgebrochen.', { id: 'gd-cancel', timeout: 2500 }); }
+      else if (a === 'cancel') ctx.abbrechen(bt, () => { run++; if (resolveInput) resolveInput([]); if (onAct) onAct(); mode = ''; V.show('intro'); });
       else if (a === 'copy' && R) PT.copy(ctx, `Gedächtnistest: ${R.idx}/100 · Zahlenspanne ${R.z} · rückwärts ${R.r} · Blockspanne ${R.b} · ${R.hits}/${N_WORT} Wörter erkannt · ${R.head}`);
     });
     this._v = V;

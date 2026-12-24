@@ -73,7 +73,7 @@ TestHub.define('reaktion', {
   fuss: 'Selbsttest zur Unterhaltung, keine medizinische oder verkehrspsychologische Untersuchung.'
 })}</div>
 <div id="rt-run" hidden>
-  <div class="pt-top"><span id="rt-count"></span><button type="button" class="linkbtn" data-pt="cancel">Abbrechen</button></div>
+  <div class="pt-top"><span id="rt-count"></span><button type="button" class="ab-btn" data-pt="cancel">Abbrechen</button></div>
   <div class="pt-progress"><i id="rt-bar"></i></div>
   <p class="pt-phase" id="rt-phase"></p>
   <p class="pt-q" id="rt-task"></p>
@@ -351,7 +351,7 @@ TestHub.define('reaktion', {
       const b = e.target.closest('[data-pt]'); if (!b) return;
       const a = b.dataset.pt;
       if (a === 'go' || a === 'again') start();
-      else if (a === 'cancel') { run++; if (cur) clearTimeout(cur.timer); cur = null; V.show('intro'); ctx.toast('Test abgebrochen.', { id: 'rt-cancel', timeout: 2500 }); }
+      else if (a === 'cancel') ctx.abbrechen(b, () => { run++; if (cur) clearTimeout(cur.timer); cur = null; V.show('intro'); });
       else if (a === 'copy' && R) PT.copy(ctx, `Reaktionstest: ${R.wert} von 100 Punkten (${R.head}) · einfach ${R.m1 ?? '–'} ms · Wahlreaktion ${R.m2 ?? '–'} ms · Farbregeln ${R.ok3}/${R.n3}`);
     });
     this._v = V;

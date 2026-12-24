@@ -3,7 +3,7 @@
 Eine Website mit sieben Tests im Browser:
 
 - **Kognia IQ-Test** – 30 adaptive Aufgaben aus einem Pool von 242 in 8 Denkbereichen, IQ-Schätzung per Item-Response-Theorie. 1 Gratis-Durchgang mit Kurzauswertung, mit Vollversion ausführliche Auswertung + 2. Durchgang.
-- **Farbsehtest** – 17 Punkttafeln (Rot-, Grün- und Blau-Gelb-Sehen) und 10 Farbraster mit immer feineren Farbtonabstufungen.
+- **Farbsehtest** – 17 Punkttafeln (Rot-, Grün- und Blau-Gelb-Sehen).
 - **Reaktionstest** – einfache Reaktion, Wahlreaktion mit Pfeilen in 8 Richtungen, Farbregeln mit verschieden großen Kreisen (Grün einmal, Rot nicht, Blau doppelt tippen, Gelb halten bis „Stopp“) und Ablenkung durch Nachbarpfeile; 20 Aktionen ergeben einen Reaktionswert von 0 bis 100 (Zeiten zusätzlich in Millisekunden).
 - **Gedächtnistest** – Zahlenspanne vorwärts und rückwärts, Blockspanne (4×4-Raster) und Wiedererkennen von 12 gelernten Wörtern (Wortpool 92).
 - **Hörtest** – Hörschwelle je Ohr bei 0,5 bis 8 kHz, obere Hörgrenze und Tonhöhenunterscheidung (adaptiv, 12 Durchgänge), Töne live per Web Audio (Kopfhörer nötig).
@@ -12,6 +12,8 @@ Eine Website mit sieben Tests im Browser:
 Vor dem ersten Test geben Teilnehmer einen Namen an und bestätigen Datenschutz und Mindestalter. Nach jedem abgeschlossenen Test gehen Name, Ergebnis und Antworten an eine Supabase-Datenbank, die **nur der Betreiber** lesen kann – in der Admin-Ansicht unter `/admin/`.
 
 **Frühere Ergebnisse:** In der Übersicht unter „Deine Ergebnisse“ lässt sich jedes Ergebnis antippen und die vollständige Auswertung von damals erneut ansehen. Gespeichert wird sie nur auf dem Gerät (Momentaufnahme der Auswertung, beim IQ-Test die berechneten Werte). Beim IQ-Test gilt dieselbe Regel wie direkt nach dem Test: ausführlich nur mit Vollzugang oder Creatorcode.
+
+**Abbrechen:** Jeder Test lässt sich oben rechts beenden (nach kurzer Rückfrage). Ein abgebrochener Test wird nicht gewertet und nicht gespeichert; im IQ-Test bekommt der Spieler seinen Durchgang zurück. Ausnahme: Mit `zugang.aktiv` zählt die Datenbank den Start weiterhin mit, der Hinweis sagt das dann auch.
 
 Rein statisch (HTML, CSS, JavaScript), läuft auf GitHub Pages, installierbar als App und offline nutzbar.
 

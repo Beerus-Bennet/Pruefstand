@@ -112,7 +112,7 @@ function quiz(panel, ctx, cfg){
     fuss: 'Wissensquiz zur Unterhaltung und Selbsteinschätzung.'
   }, cfg.intro))}</div>
 <div id="${K}-run" hidden>
-  <div class="pt-top"><span id="${K}-count"></span><button type="button" class="linkbtn" data-pt="cancel">Abbrechen</button></div>
+  <div class="pt-top"><span id="${K}-count"></span><button type="button" class="ab-btn" data-pt="cancel">Abbrechen</button></div>
   <div class="pt-progress"><i id="${K}-bar"></i></div>
   <div class="pt-timer" aria-hidden="true"><i id="${K}-timer"></i></div>
   <p class="pt-phase" id="${K}-cat"></p>
@@ -192,7 +192,7 @@ function quiz(panel, ctx, cfg){
     const b = e.target.closest('[data-pt]'); if (!b) return;
     const a = b.dataset.pt;
     if (a === 'go' || a === 'again') start();
-    else if (a === 'cancel') { run++; clearTimeout(timer); V.show('intro'); ctx.toast('Test abgebrochen.', { id: K + '-cancel', timeout: 2500 }); }
+    else if (a === 'cancel') ctx.abbrechen(b, () => { run++; clearTimeout(timer); V.show('intro'); });
     else if (a === 'copy' && R) copy(ctx, `${ctx.meta.titel}: ${R.idx}/100 · ${R.right} von ${total} richtig · ${R.head} · ${dur(R.sec)}`);
   });
   document.addEventListener('keydown', e => {

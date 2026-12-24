@@ -110,7 +110,7 @@ TestHub.define('hoeren', {
   fuss: 'Selbsttest zur Orientierung, kein Hörtest beim HNO-Arzt oder Hörakustiker.'
 })}</div>
 <div id="hr-run" hidden>
-  <div class="pt-top"><span id="hr-count"></span><button type="button" class="linkbtn" data-pt="cancel">Abbrechen</button></div>
+  <div class="pt-top"><span id="hr-count"></span><button type="button" class="ab-btn" data-pt="cancel">Abbrechen</button></div>
   <div class="pt-progress"><i id="hr-bar"></i></div>
   <p class="pt-phase" id="hr-phase"></p>
   <p class="pt-q" id="hr-task"></p>
@@ -301,7 +301,7 @@ TestHub.define('hoeren', {
       const b = e.target.closest('[data-pt]'); if (!b) return;
       const a = b.dataset.pt;
       if (a === 'go' || a === 'again') start();
-      else if (a === 'cancel') cancel('Test abgebrochen.');
+      else if (a === 'cancel') ctx.abbrechen(b, () => cancel());
       else if (a === 'copy' && R) PT.copy(ctx, `Hörtest: Hörwert ${R.idx}/100 · obere Hörgrenze ${khz(R.upper)} · Seitenunterschied ${R.asym} dB · Tonhöhen ab ${R.pThr == null ? '–' : PT.num(R.pThr, 1) + ' %'} · ${R.head}`);
     });
     this._v = V; this._cancel = () => { if (V.current === 'run') cancel('Hörtest abgebrochen.'); };
