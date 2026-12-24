@@ -9,10 +9,6 @@
 .rt-stage[data-s="wait"] .rt-label{ font-size:calc(21px * var(--fs)); font-weight:600; }
 .rt-stage[data-s="go"]{ background:#16A34A; border-color:#16A34A; }
 .rt-stage[data-s="go"] .rt-label{ color:#fff; font-size:calc(34px * var(--fs)); }
-.rt-stage[data-s="early"]{ background: var(--danger-50); border-color: var(--danger); }
-.rt-stage[data-s="early"] .rt-label{ color: var(--danger-text); }
-.rt-stage[data-s="done"] .rt-label{ color: var(--text); font-size:calc(40px * var(--fs)); font-variant-numeric: tabular-nums; }
-.rt-stage[data-s="miss"]{ border-color: var(--danger); }
 .rt-stim{ width:0; height:0; }
 .rt-stim.arrow{ width:clamp(132px, 40vw, 170px); height:clamp(132px, 40vw, 170px); color: var(--text); }
 .rt-stim.arrow svg{ width:100%; height:100%; }
@@ -49,3 +45,26 @@
 /* Vor jedem Teil: erst lesen, dann per Tipp starten */
 .rt-stage[data-s="ready"]{ border-style:dashed; border-color: var(--primary); }
 .rt-stage[data-s="ready"] .rt-label{ color: var(--primary); font-size:calc(22px * var(--fs)); font-weight:600; padding:0 24px; line-height:1.35; }
+/* Rückmeldung nach jeder Aktion: ganze Fläche grün, rot oder orange, immer mit Symbol und Wort (nicht nur Farbe) */
+.rt-stage[data-s="done"]{ background:#15803D; border-color:#15803D; }
+.rt-stage[data-s="miss"]{ background:#B91C1C; border-color:#B91C1C; }
+.rt-stage[data-s="early"]{ background:#B45309; border-color:#B45309; }
+.rt-fb{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:12px 18px; text-align:center; color:#fff; pointer-events:none; }
+.rt-fb[hidden]{ display:none; }
+.rt-fb svg{ width:84px; height:84px; animation: rt-pop .22s ease-out; }
+.rt-fb b{ font-size:calc(30px * var(--fs)); font-weight:700; letter-spacing:-.02em; line-height:1.15; }
+.rt-fb span{ font-size:calc(17px * var(--fs)); font-weight:600; line-height:1.3; font-variant-numeric: tabular-nums; }
+.rt-stage.small .rt-fb svg{ width:64px; height:64px; }
+.rt-stage[data-s="miss"] .rt-fb svg{ animation: rt-shake .32s ease-out; }
+@keyframes rt-pop{ from{ transform:scale(.6); } 70%{ transform:scale(1.1); } to{ transform:none; } }
+@keyframes rt-shake{ 0%, 100%{ transform:none; } 25%{ transform:translateX(-9px); } 50%{ transform:translateX(8px); } 75%{ transform:translateX(-4px); } }
+@media (prefers-reduced-motion: reduce){ .rt-stage .rt-fb svg{ animation:none; } }
+.rt-dir.gut{ background:#15803D; border-color:#15803D; color:#fff; }
+.rt-dir.schlecht{ background:#B91C1C; border-color:#B91C1C; color:#fff; }
+/* Verlauf: ein Feld je Aktion */
+.rt-verlauf{ display:grid; grid-template-columns:repeat(20, 1fr); gap:3px; margin:8px 0 16px; }
+.rt-verlauf i{ display:grid; place-items:center; height:14px; border-radius:4px; background: var(--track); color:#fff; }
+.rt-verlauf i.jetzt{ background: var(--primary); }
+.rt-verlauf i.gut{ background:#15803D; }
+.rt-verlauf i.schlecht{ background:#B91C1C; }
+.rt-verlauf svg{ width:11px; height:11px; stroke-width:4.5; }
